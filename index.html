@@ -110,7 +110,22 @@ button{font-family:inherit;cursor:pointer}
 .pp p.note{margin:0 0 10px;font-size:13px;color:#CFC3E0}
 .prow{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;margin-bottom:8px;background:rgba(255,255,255,.05)}
 .prow b{flex:1}
-.pb{min-height:44px;padding:0 14px;border-radius:12px;border:2px solid #6A5FA8;background:transparent;color:#F3E6CF;font-weight:900;font-size:15px}
+.pb{min-height:44px;padding:0 14px;border-radius:12px;border:2px solid #6A5FA8;background:transparent;color:#F3E6CF;font-weight:900;font-size:15px;cursor:pointer;transition:transform .12s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease;position:relative}
+.pb:hover{border-color:#D9A441;background:rgba(217,164,65,.14);box-shadow:0 0 0 3px rgba(217,164,65,.18);transform:translateY(-1px)}
+.pb:active{transform:scale(.95)}
+.pb:focus-visible{outline:3px solid #F6C766;outline-offset:2px}
+.pb.busy{pointer-events:none;color:transparent!important}
+.pb.busy:after{content:'';position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:3px solid rgba(246,199,102,.35);border-top-color:#F6C766;animation:pspin .7s linear infinite}
+@keyframes pspin{to{transform:rotate(360deg)}}
+.pb.flash{animation:pflash .9s ease}
+@keyframes pflash{0%{box-shadow:0 0 0 0 rgba(63,181,154,.9)}100%{box-shadow:0 0 0 14px rgba(63,181,154,0)}}
+.ptoast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;z-index:200;max-width:90vw;padding:12px 20px;border-radius:14px;background:#163A31;border:2px solid #3FB59A;color:#DFFFF4;font:900 16px 'Nunito',sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .2s ease,transform .2s ease;pointer-events:none}
+.ptoast.on{opacity:1;transform:translate(-50%,0)}
+.ptoast.wait{background:#2A2350;border-color:#D9A441;color:#FFF1C4}
+.ptoast.wait:before{content:'';display:inline-block;width:14px;height:14px;margin-right:9px;vertical-align:-2px;border-radius:50%;border:3px solid rgba(246,199,102,.35);border-top-color:#F6C766;animation:pspin .7s linear infinite}
+.ptoast.err{background:#3A1616;border-color:#E8433A;color:#FFE2DD}
+.pp{transition:box-shadow .3s ease}
+.pp.saved{box-shadow:0 0 0 3px rgba(63,181,154,.7)}
 .pb.main{background:#7A1616;border-color:#D9A441;color:#FBE5B6;width:100%}
 .pb.sly{border-color:#3FB59A;color:#BFF2E4}
 .pb.on{background:#D9A441;border-color:#D9A441;color:#2A170C}
@@ -163,7 +178,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 .pday.today{background:#231B12;color:#F4ECD6;padding:0 .3cqw}
 .pev{font-size:.9cqw;line-height:1.35;padding-left:.3cqw}
 .pev b{font-weight:700}
-.prow{display:flex;justify-content:space-between;gap:.5cqw;font-size:.92cqw;padding:.2cqw 0;border-bottom:1px dotted #8A7B62}
+.nrow{display:flex;justify-content:space-between;gap:.5cqw;font-size:.92cqw;padding:.2cqw 0;border-bottom:1px dotted #8A7B62}
 .pwall{font-size:.9cqw;line-height:1.35;padding:.25cqw 0;border-bottom:1px dotted #8A7B62}
 .pphoto{height:8.5cqw;overflow:hidden;border:1px solid #231B12;filter:sepia(.75) contrast(1.05);background:#3a3024}
 .pphoto img{width:100%;height:100%;object-fit:cover;animation:kenburns 14s ease-in-out infinite alternate}
@@ -697,7 +712,7 @@ function renderHall() {
     var ev = wk.filter(function (e) { return e.day === k; });
     return '<p class="pday' + (k === st.today ? ' today' : '') + '">' + DN[i] + '</p>' + (ev.length ? ev.map(function (e) { return '<div class="pev">' + (e.time ? '<b>' + esc(e.time) + '</b> · ' : '') + esc(e.what) + (e.who && !/^every/i.test(e.who) ? ' <i>(' + esc(e.who) + ')</i>' : '') + '</div>'; }).join('') : '<div class="pev" style="opacity:.55">—</div>');
   }).join('');
-  $('deeds').innerHTML = st.deeds.length ? st.deeds.map(function (d) { return '<div class="prow"><span>' + esc(d.name) + '</span><b>' + d.n + '</b></div>'; }).join('') : '<p class="pbody" style="font-style:italic">Good deeds, Owl Post and jobs done without a reminder will be reported here.</p>';
+  $('deeds').innerHTML = st.deeds.length ? st.deeds.map(function (d) { return '<div class="nrow"><span>' + esc(d.name) + '</span><b>' + d.n + '</b></div>'; }).join('') : '<p class="pbody" style="font-style:italic">Good deeds, Owl Post and jobs done without a reminder will be reported here.</p>';
   var wall = (st.owl && st.owl.wall) || [];
   $('pWall').innerHTML = wall.length ? wall.slice(-8).reverse().map(function (w) { return '<div class="pwall"><b>' + esc(w.from) + '</b> to <b>' + esc(w.to) + '</b>: “' + esc(w.what) + '”</div>'; }).join('') : '<p class="pbody" style="font-style:italic">No owls yet this week. Send one from the Owlery!</p>';
   $('pPrize').textContent = st.prize || 'Ask the Headmaster.';
@@ -840,9 +855,24 @@ function unlock(pin) {
 }
 var P = { deedBoy: null, dutyBoy: null, dutyDay: 'today', dutyTime: 'After school' };
 function prun(fn, args, msg) {
-  google.script.run.withSuccessHandler(function (p) { renderOffice(p); if (msg) ptoast(msg); }).withFailureHandler(function (e) { ptoast(e.message || 'Something went wrong'); })[fn].apply(null, [S.pin].concat(args));
+  var btn = P.lastBtn, sec = btn && btn.closest('.pp'), secIdx = sec ? Array.prototype.indexOf.call(document.querySelectorAll('#office .pp'), sec) : -1, label = btn ? btn.textContent : '';
+  if (btn) btn.classList.add('busy');
+  ptoast('Saving… the owl is on its way', 'wait');
+  google.script.run.withSuccessHandler(function (p) {
+    var y = window.scrollY; renderOffice(p); window.scrollTo(0, y);
+    if (msg) ptoast(msg);
+    var s2 = secIdx >= 0 ? document.querySelectorAll('#office .pp')[secIdx] : null;
+    if (s2) { s2.classList.add('saved'); setTimeout(function () { s2.classList.remove('saved'); }, 900);
+      var same = Array.prototype.filter.call(s2.querySelectorAll('.pb'), function (b) { return b.textContent === label; })[0]; if (same) same.classList.add('flash'); }
+  }).withFailureHandler(function (e) { if (btn) btn.classList.remove('busy'); ptoast(e.message || 'Something went wrong. Try again.', true); })[fn].apply(null, [S.pin].concat(args));
 }
-function ptoast(m) { var el = $('pmsg'); if (el) { el.textContent = m; setTimeout(function () { el.textContent = ''; }, 3000); } }
+function ptoast(m, err) {
+  var el = document.getElementById('ptoastEl');
+  if (!el) { el = document.createElement('div'); el.id = 'ptoastEl'; el.className = 'ptoast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  var wait = err === 'wait';
+  el.textContent = (err ? '' : '✓ ') + m; el.classList.toggle('err', !!err && !wait); el.classList.toggle('wait', wait); el.classList.add('on');
+  clearTimeout(ptoast.t); if (!wait) ptoast.t = setTimeout(function () { el.classList.remove('on'); }, 2800);
+}
 function renderOffice(p) {
   P.data = p; var boys = p.boys.map(function (b) { return b.name; });
   P.deedBoy = P.deedBoy || boys[0]; P.dutyBoy = P.dutyBoy || boys[0];
@@ -889,7 +919,7 @@ function renderOffice(p) {
   h += '<div class="pp"><h2>The Wand Shop <span style="font-size:13px;color:#9FD8B8;font-family:Nunito">· secret</span></h2><p class="note">Each boy taps up to three favorite wands. Pick the one that will choose him. Every other wand fizzles until he picks up yours.</p>'
     + p.boys.map(function (b) {
       var status = b.wand ? 'Chosen by the <b>' + esc(b.wand) + '</b> wand' : b.favs.length ? (b.destined ? 'Ready to try. The <b>' + esc(b.destined) + '</b> wand will choose him.' : '<b style="color:#F6C766">Waiting for you to pick</b>') : 'Hasn\'t picked favorites yet';
-      var chips = b.wand ? '' : b.favs.map(function (f) { var on = f === b.destined; return '<button class="pb' + (on ? ' on' : '') + '" data-dwand="' + esc(f) + '" data-dboy="' + esc(b.name) + '" style="min-height:38px">' + esc(f) + '</button>'; }).join('');
+      var chips = b.wand ? '' : b.favs.map(function (f) { var on = f === b.destined; return '<button class="pb' + (on ? ' on' : '') + '" data-dwand="' + esc(f) + '" data-dboy="' + esc(b.name) + '" style="min-height:38px" title="' + (on ? 'This wand will choose him' : 'Tap to make this the wand that chooses him') + '">' + (on ? '✓ ' : '') + esc(f) + '</button>'; }).join('');
       return '<div class="prow" style="flex-direction:column;align-items:stretch"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(b.name) + '</b><span style="font-size:13px;color:#CFC3E0;text-align:right">' + status + '</span></div>'
         + (chips ? '<div style="display:flex;flex-wrap:wrap;gap:6px">' + chips + '</div>' : '')
         + '<button class="pb" data-wreset="' + esc(b.name) + '" style="min-height:34px;font-size:13px;align-self:flex-start">Let him pick again</button></div>';
@@ -918,7 +948,7 @@ function renderOffice(p) {
 }
 $('office').addEventListener('change', function (e) { var t = e.target; if (t.dataset && t.dataset.house) prun('setHouse', [t.dataset.house, t.value], t.dataset.house + ' will be sorted into ' + t.value); });
 $('office').addEventListener('click', function (e) {
-  var t = e.target.closest('button'); if (!t) return;
+  var t = e.target.closest('button'); if (!t) return; P.lastBtn = t;
   if (t.dataset.revb) { prun('reviveScreen', [t.dataset.revb, t.dataset.revn], t.dataset.revn + ' is available again for ' + t.dataset.revb); return; }
   if (t.dataset.arg) { P.argBoy = t.dataset.arg; renderOffice(P.data); return; }
   if (t.dataset.hurt) { P.hurtBoy = t.dataset.hurt; renderOffice(P.data); return; }
@@ -943,7 +973,8 @@ $('office').addEventListener('click', function (e) {
   }
   else if (t.id === 'sSave') {
     var vals = [['Daily Prophet riddle', $('sRiddle').value], ['Riddle answer', $('sAnswer').value], ['Owl letter', $('sLetter').value], ["This week's prize", $('sPrize').value]];
-    (function next(i) { if (i >= vals.length) { ptoast('Saved'); return; } google.script.run.withSuccessHandler(function (p) { P.data = p; next(i + 1); }).saveSetting(S.pin, vals[i][0], vals[i][1]); })(0);
+    t.classList.add('busy'); ptoast('Saving… the owl is on its way', 'wait');
+    (function next(i) { if (i >= vals.length) { t.classList.remove('busy'); t.classList.add('flash'); ptoast('Saved'); return; } google.script.run.withSuccessHandler(function (p) { P.data = p; next(i + 1); }).saveSetting(S.pin, vals[i][0], vals[i][1]); })(0);
   }
   else if (t.dataset.undo) prun('undoRow', [Number(t.dataset.undo), t.dataset.reason], 'Undone');
   else if (t.dataset.dwand) prun('setDestinedWand', [t.dataset.dboy, t.dataset.dwand], 'The ' + t.dataset.dwand + ' wand will choose ' + t.dataset.dboy);
@@ -1095,6 +1126,9 @@ function calmStep() {
     box.innerHTML = '<h2>What will you do to make it better?</h2><div class="chips2">' + ['Say sorry', 'Give a hug', 'Help my brother', 'Take turns', 'Use kind words', 'Talk to Mom or Dad'].map(function (f) { return '<button data-plan="' + f + '">' + f + '</button>'; }).join('') + '</div><button class="btn" id="calmDone" style="font-size:1.4cqw;margin-top:.6cqw">I\'m ready</button>';
   }
 }
+function pickBadge(i) { if (S.badgeSel === i) return; S.badgeSel = i; renderProfile(); }
+document.addEventListener('mouseover', function (e) { var b = e.target.closest && e.target.closest('#profile [data-badge]'); if (b) pickBadge(Number(b.dataset.badge)); });
+document.addEventListener('focusin', function (e) { var b = e.target.closest && e.target.closest('#profile [data-badge]'); if (b) pickBadge(Number(b.dataset.badge)); });
 function linkLabel(u) { return /docs\.google\.com\/spreadsheets/.test(u) ? ['SHEET', 'Open the sheet (Google Sheet)'] : /docs\.google\.com\/(document|presentation)/.test(u) ? ['DOC', 'Open the plan (Google Doc)'] : ['DOC', 'Open it']; }
 function renderRor() {
   var list = S.st.quests || [];
@@ -1134,7 +1168,7 @@ function renderProfile() {
   $('sortAgain').textContent = b.sorted ? 'Visit the Sorting Hat again' : 'Begin the Sorting Ceremony';
   function tile(x, i) {
     var on = have.indexOf(x[0]) >= 0 || (x[1] === 'mile' && n >= 6), sh = SHAPE[x[1]][0];
-    return '<button class="bdg' + (S.badgeSel === i ? ' sel' : '') + '" data-badge="' + i + '"><span class="o" style="clip-path:' + sh + ';background:' + (on ? '#D9A441' : '#4E4482') + '"><span class="i" style="clip-path:' + sh + ';background:' + (on ? 'radial-gradient(circle at 40% 35%,#A92E2E,#5E1010)' : '#241B45') + '"><svg viewBox="0 0 24 24" style="width:2.2cqw;height:2.2cqw"><path d="' + x[2] + '" stroke="' + (on ? '#F6C766' : '#7D739E') + '" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span><span style="color:' + (on ? '#FFF1C4' : '#A99CC6') + '">' + esc(x[0]) + '</span></button>';
+    return '<button class="bdg' + (S.badgeSel === i ? ' sel' : '') + '" data-badge="' + i + '" aria-label="' + esc(x[0] + ': ' + x[3] + (on ? '. Earned!' : '. Not earned yet')) + '"><span class="o" style="clip-path:' + sh + ';background:' + (on ? '#D9A441' : '#4E4482') + '"><span class="i" style="clip-path:' + sh + ';background:' + (on ? 'radial-gradient(circle at 40% 35%,#A92E2E,#5E1010)' : '#241B45') + '"><svg viewBox="0 0 24 24" style="width:2.2cqw;height:2.2cqw"><path d="' + x[2] + '" stroke="' + (on ? '#F6C766' : '#7D739E') + '" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span><span style="color:' + (on ? '#FFF1C4' : '#A99CC6') + '">' + esc(x[0]) + '</span></button>';
   }
   $('badgeGrid1').innerHTML = BADGES.slice(0, 4).map(function (x, i) { return tile(x, i); }).join('');
   $('badgeGrid2').innerHTML = BADGES.slice(4).map(function (x, i) { return tile(x, i + 4); }).join('');
