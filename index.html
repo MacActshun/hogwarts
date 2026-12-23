@@ -413,6 +413,27 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 @media (max-width:520px){.qrow{flex-wrap:wrap}.qtxt{flex-basis:100%}.qbtns{width:100%}.qbtns .pb{flex:1}}
 .pb#rsGo.sure,.pb.qdel.sure{background:#7A1616;border-color:#E8433A;color:#FFE2DD}
 .where{display:block;margin-top:2px;font-size:12px;font-weight:700;color:#9FD8B8;letter-spacing:0}
+.why{margin:4px 0 6px;border:1px solid #4E4482;border-radius:12px;padding:0 12px;background:rgba(255,255,255,.03)}
+.why summary{cursor:pointer;padding:10px 0;font-weight:800;color:#F6DDA4;list-style:none}
+.why summary::-webkit-details-marker{display:none}
+.why summary:before{content:'📖 '}
+.why p{margin:0 0 10px;font-size:14px;color:#E9DCC4;line-height:1.5}
+.why i{display:block;font-size:12px;color:#A99CC6;font-style:italic;margin-top:2px}
+.bcat{margin-top:12px}
+.bcath{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-weight:900;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#E9B9B9}
+.bcath span:last-child{font-weight:700;letter-spacing:0;text-transform:none;color:#A99CC6;font-size:12.5px}
+.bshape{width:16px;height:16px;background:#D9A441;flex:none}
+.brow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;margin-bottom:6px;background:rgba(255,255,255,.04);border:1px solid transparent}
+.brow.got{border-color:rgba(217,164,65,.55);background:rgba(217,164,65,.08)}
+.bname{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:none;border:0;color:#F3E6CF;cursor:pointer;padding:2px 0;font-family:inherit}
+.bname b{font-size:15px}
+.bname b:after{content:' ⓘ';color:#A99CC6;font-weight:700;font-size:13px}
+.bname span{font-size:12.5px;color:#CFC3E0}
+.bname:hover b{color:#F6C766}
+.bauto{font-size:12.5px;font-weight:800;color:#9FD8B8}
+.bmore{flex-basis:100%;padding:8px 10px;border-radius:10px;background:#F6EBD3;color:#2E2140;font-size:13.5px}
+.bmore p{margin:0 0 4px}.bmore p:last-child{margin:0}
+.bmore b{color:#7A1616}
 .pb.dim{opacity:.45;border-style:dashed}
 .pb:focus-visible,.ptab:focus-visible,.phelp:focus-visible,.ptile:focus-visible{outline:3px solid #F6C766;outline-offset:2px}
 
@@ -1111,7 +1132,7 @@ var OFFICE_HELP = {
   wand: ['Secret: each boy picks up to 3 favorite wands. You choose which one "chooses" him.', 'In the Wand Shop, every wand fizzles until he picks up the one you chose, then it lights up and becomes his cursor.', 'Tap the wand you want under his name. "Let him pick again" starts over.'],
   sort: ['Secret: you choose each boy\'s house.', 'At the Sorting Ceremony the hat spins and always lands on the house you picked.', 'Pick a house from the list. "Sort again" lets him do the ceremony again.'],
   codes: ['A password for each boy\'s page. Anyone who opens his page without it sees a locked castle door.', 'The first time he opens his page on a Chromebook, he types the password once. That Chromebook remembers it after that.', 'Type 3 to 6 numbers and tap Save. Clear the box and tap Save to remove it. Changing it means he types the new one once.'],
-  badges: ['Badges are awards for big moments.', 'Badges show on his profile and can unlock games in the Room of Requirement.', 'Pick the boy, then tap a badge to give it. Tap again to take it back.']
+  badges: ['Badges celebrate character and growth: who he is becoming, not chores done.', 'Badges show on his Profile with what they mean. Some unlock games in the Room of Requirement (set in the Games tab of the Sheet). At 6 badges the Wizard\'s Hat appears by itself.', 'Pick the boy. Tap a badge name to read what it means and a line you can say. Tap Give when you have seen it happen, and tell him why. Tap again to take it back.']
 };
 var HELP_QA = [
   ['What do I do every day?', 'Open the ☀️ Today tab. OK the chores waiting there, tap a good deed when you catch one, and that\'s it.'],
@@ -1308,9 +1329,21 @@ function renderOffice(p) {
     + p.boys.map(function (b) { var c = (p.codes || {})[b.name] || ''; return '<div class="prow"><b>' + esc(b.name) + '<span class="where" style="color:' + (c ? '#9FD8B8' : '#CFC3E0') + '">' + (c ? '🔒 Locked' : 'No password yet') + '</span></b><input class="pin codein" id="code-' + esc(b.name) + '" inputmode="numeric" maxlength="6" placeholder="3–6 numbers" value="' + esc(c) + '" style="width:130px;min-height:42px;text-align:center;letter-spacing:.2em"><button class="pb" data-codeb="' + esc(b.name) + '">Save</button></div>'; }).join('') + '</div>';
   P.badgeBoy = P.badgeBoy || boys[0];
   var bb = p.boys.filter(function (x) { return x.name === P.badgeBoy; })[0] || p.boys[0];
-  h += '<div class="pp"><h2>Badges</h2><div style="display:flex;gap:6px;margin-bottom:8px">' + boys.map(function (b) { return '<button class="pb' + (P.badgeBoy === b ? ' on' : '') + '" data-bboy="' + esc(b) + '" style="flex:1">' + esc(b) + '</button>'; }).join('') + '</div><div class="grid2">'
-    + BADGES.filter(function (x) { return x[1] !== 'mile'; }).map(function (x) { var on = bb.badges.indexOf(x[0]) >= 0; return '<button class="pb' + (on ? ' on' : '') + '" data-award="' + esc(x[0]) + '" data-aon="' + (on ? '0' : '1') + '">' + (on ? '✓ ' : '') + esc(x[0]) + '</button>'; }).join('')
-    + '</div><p class="note" style="margin-top:8px">Tap to award, tap again to take back. The Wizard\'s Hat comes on its own at 6 badges.</p></div>';
+  var nHave = BADGES.filter(function (x) { return x[1] !== 'mile' && bb.badges.indexOf(x[0]) >= 0; }).length;
+  h += '<div class="pp"><h2>Badges</h2><p class="note">Badges celebrate who he is becoming. Give one after you see it happen. Tap a badge to read what it means.</p>'
+    + '<details class="why"><summary>Why badges work, and how to keep them working</summary>' + BADGE_WHY + '</details>'
+    + '<div class="chips" style="display:flex;gap:6px;margin:10px 0 4px">' + boys.map(function (b) { return '<button class="pb' + (P.badgeBoy === b ? ' on' : '') + '" data-bboy="' + esc(b) + '" style="flex:1">' + esc(b) + '</button>'; }).join('') + '</div>'
+    + '<p class="note" style="margin:4px 0 0">' + esc(bb.name) + ' has <b>' + nHave + ' of 6</b> badges toward the Wizard\'s Hat.</p>'
+    + ['char', 'learn', 'trust', 'mile'].map(function (cat) {
+      return '<div class="bcat"><p class="bcath"><span class="bshape" style="clip-path:' + SHAPE[cat][0] + '"></span>' + esc(SHAPE[cat][1]) + '<span>' + esc(BADGE_CAT_NOTE[cat]) + '</span></p>'
+        + BADGES.filter(function (x) { return x[1] === cat; }).map(function (x) {
+          var on = cat === 'mile' ? nHave >= 6 : bb.badges.indexOf(x[0]) >= 0, open = P.badgeOpen === x[0];
+          return '<div class="brow' + (on ? ' got' : '') + '"><button class="bname" data-bopen="' + esc(x[0]) + '" title="' + esc(x[3] + '. Earn it: ' + x[4] + ' Unlocks: ' + x[5]) + '"><b>' + esc(x[0]) + '</b><span>' + esc(x[3]) + '</span></button>'
+            + (cat === 'mile' ? '<span class="bauto">' + (on ? '✓ Earned' : 'Comes on its own') + '</span>' : '<button class="pb' + (on ? ' on' : '') + '" data-award="' + esc(x[0]) + '" data-aon="' + (on ? '0' : '1') + '" title="' + (on ? 'Tap to take it back' : 'Give this badge to ' + esc(bb.name)) + '">' + (on ? '✓ Given' : 'Give') + '</button>')
+            + (open ? '<div class="bmore"><p><b>Earn it:</b> ' + esc(x[4]) + '</p><p><b>Unlocks:</b> ' + esc(x[5]) + '</p>' + (BADGE_SAY[x[0]] ? '<p><b>Say it like this:</b> ' + esc(BADGE_SAY[x[0]]) + '</p>' : '') + '</div>' : '')
+            + '</div>';
+        }).join('') + '</div>';
+    }).join('') + '</div>';
   var qe = P.qEdit ? p.quests.filter(function (q) { return q.row === P.qEdit.row && q.title === P.qEdit.title; })[0] : null; if (!qe) P.qEdit = null;
   h += '<div class="pp"><h2>Room of Requirement quests</h2>' + (p.quests.length ? p.quests.map(function (q) {
       var ed = qe && qe.row === q.row;
@@ -1366,6 +1399,7 @@ $('office').addEventListener('click', function (e) {
     P.dutyBoy = $('dWho').value;
     prun('addExtraDuty', [key, $('dWho').value, $('dTime').value, $('dDuty').value.trim(), Number($('dPts').value), 'Added by a parent'], 'Sent by owl!');
   }
+  else if (t.dataset.bopen) { P.badgeOpen = P.badgeOpen === t.dataset.bopen ? null : t.dataset.bopen; renderOffice(P.data); }
   else if (t.dataset.codeb) { var cb = t.dataset.codeb, cv = $('code-' + cb).value.trim(); if (cv && !/^\d{3,6}$/.test(cv)) { ptoast('Use 3 to 6 numbers', true); return; } prun('setBoyCode', [cb, cv], cv ? cb + '\'s password is saved' : cb + '\'s password is removed'); }
   else if (t.id === 'rsGo') {
     var rb = $('rsBoy').value; if (!rb) { ptoast('Pick a boy first', true); return; }
@@ -1417,6 +1451,22 @@ var BADGES = [
  ['Keeper of the Library','learn','M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13','Reading and learning','Reading books, talking about stories, and trying new kinds of books.','Library quests and choosing the family read-aloud.'],
  ['Keeper of Keys','trust','M15 3a5 5 0 1 1-4.6 7L3 17.4V21h3.6v-2h2v-2h2l1.4-1.4A5 5 0 0 1 15 3zM16.5 7.5h.01','Hard work and responsibility','Doing your jobs well every day without complaining.','One real new responsibility or privilege, chosen by Dad and Mom.'],
  ['Wizard\'s Hat','mile','M12 2l5 13H7zM3 18c2-2 16-2 18 0-2 2-16 2-18 0z','Moving up a year','Earn 6 badges to become a Second-Year Wizard.','New rooms in the castle and harder quests.']];
+var BADGE_CAT_NOTE = { char: 'Character: kindness, courage, serving others', learn: 'Skills: curiosity, reading, making things', trust: 'Responsibility: new privileges come with it', mile: 'Big step: comes by itself at 6 badges' };
+var BADGE_SAY = {
+  'Gryffindor Lion': '"You were scared to try it and you did it anyway. That is what a Gryffindor does."',
+  'Golden Star': '"Nobody asked you to do that. You saw what needed doing and did it."',
+  'Owl Keeper': '"You made your brother feel included today. You are someone people like being around."',
+  'Phoenix Feather': '"You helped and did not even want credit. I noticed. That is a big-hearted thing."',
+  'Potions Apprentice': '"You kept trying different ways until it worked. That is how inventors think."',
+  'Keeper of the Library': '"You stuck with that book even when it got hard. You are becoming a real reader."',
+  'Keeper of Keys': '"You did your jobs all week without reminders. I trust you with something new."',
+  "Wizard's Hat": '"Six badges. Look how much you have grown this year."'
+};
+var BADGE_WHY = '<p><b>1. Surprise him.</b> Give a badge after you catch him doing it, not as a deal ahead of time. In a classic Stanford study, preschoolers who were promised a prize for drawing drew less on their own afterward. Children who got the same prize as a surprise kept their interest.<i>Lepper, Greene &amp; Nisbett, 1973</i></p>'
+  + '<p><b>2. Say what you saw.</b> A badge works because of the message, not the prize. A review of 128 experiments found that specific positive feedback raised motivation, while expected, tangible rewards tended to lower it, especially for children.<i>Deci, Koestner &amp; Ryan, 1999</i></p>'
+  + '<p><b>3. Praise the effort, not the talent.</b> Fifth graders told "you must be smart" chose easier problems and gave up sooner than kids told "you must have worked hard."<i>Mueller &amp; Dweck, 1998</i></p>'
+  + '<p><b>4. Name who he is becoming.</b> Badges are names (Owl Keeper, Keeper of Keys), not tasks. Young children asked to "be a helper" helped more than kids asked "to help."<i>Bryan, Master &amp; Walton, 2014</i> One caution: a later study found that "helper" talk can sting after a child tries and fails, so pair it with "it is okay to try again."<i>Foster-Hanson, Cimpian, Leshin &amp; Rhodes, 2020</i></p>'
+  + '<p><b>5. Keep them rare.</b> About one badge every few weeks per boy keeps each one special. The Wizard\'s Hat at 6 badges marks real growth over months.</p>';
 var SHAPE = { char: ['polygon(50% 0, 100% 14%, 100% 56%, 50% 100%, 0 56%, 0 14%)', "Who I'm becoming"], learn: ['circle(50% at 50% 50%)', 'What I can do'], trust: ['polygon(50% 0, 100% 50%, 50% 100%, 0 50%)', 'Trust'], mile: ['polygon(25% 2%, 75% 2%, 100% 50%, 75% 98%, 25% 98%, 0 50%)', 'Milestone'] };
 var HOUSE = { Gryffindor: ['#B3262A', '#D9A441', 'Brave and daring'], Ravenclaw: ['#1C3E86', '#B8C4D6', 'Wise and curious'], Hufflepuff: ['#E0B12E', '#2A2A2A', 'Loyal and kind'], Slytherin: ['#1D6B3A', '#C0C0C0', 'Clever and determined'] };
 var SORTQ = [['Which would you rather do?', ['Go on a brave adventure', 'Solve a tricky puzzle', 'Help a friend in need', 'Win a big race']], ['Pick a magical creature', ['A golden lion', 'A wise eagle', 'A loyal badger', 'A clever serpent']], ['What matters most to you?', ['Being brave', 'Being smart', 'Being kind', 'Being the best']]];
