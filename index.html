@@ -415,6 +415,18 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 .where{display:block;margin-top:2px;font-size:12px;font-weight:700;color:#9FD8B8;letter-spacing:0}
 .pb.dim{opacity:.45;border-style:dashed}
 .pb:focus-visible,.ptab:focus-visible,.phelp:focus-visible,.ptile:focus-visible{outline:3px solid #F6C766;outline-offset:2px}
+
+#codeGate{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(42,30,80,.97),rgba(10,7,22,.99));font-family:'Nunito',sans-serif}
+#codeGate.on{display:flex}
+.cgbox{width:min(440px,90vw);padding:32px 28px;border-radius:22px;text-align:center;background:linear-gradient(160deg,#F6EBD3,#E9D3A6);color:#2E2140;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 3px rgba(122,22,22,.25)}
+.cgkey{font-size:46px;line-height:1;margin-bottom:6px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+.cgbox h2{margin:0 0 6px;font:700 28px 'Alegreya',serif;color:#7A1616}
+.cgbox p{margin:0 0 14px;font-size:17px;font-weight:700}
+#cgIn{width:100%;box-sizing:border-box;min-height:58px;border-radius:14px;border:3px solid #B98C3A;background:#FFF8E8;color:#2E2140;font:900 30px 'Nunito',sans-serif;text-align:center;letter-spacing:.4em;outline:none}
+#cgIn:focus{border-color:#7A1616}
+.cgbox button{margin-top:14px;width:100%;min-height:54px;border-radius:14px;border:2px solid #D9A441;background:#7A1616;color:#FBE5B6;font:900 18px 'Nunito',sans-serif;cursor:pointer}
+#cgErr{color:#B3261E;min-height:20px;margin:10px 0 0!important;font-size:15px!important}
+.cgnote{font-size:13px!important;font-weight:600!important;color:#6A5A44;margin:8px 0 0!important}
 </style>
 </head>
 <body>
@@ -655,6 +667,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
     <button class="btn" data-close="tour" style="float:right;font-size:1.3cqw">Let's explore!</button><div style="clear:both"></div>
   </div></div>
   <div class="toast" id="toast"></div>
+  <div id="codeGate" role="dialog" aria-modal="true" aria-labelledby="cgWho"><div class="cgbox"><div class="cgkey">🔑</div><h2>The castle door is locked</h2><p id="cgWho">What is the secret password?</p><input id="cgIn" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="• • •" onkeydown="if(event.key==='Enter')submitCodeGate()"><button onclick="submitCodeGate()">Open the door</button><p id="cgErr"></p><p class="cgnote">Dad or Mom set the password. You only need it once on this computer.</p></div></div>
   <span class="tip" id="tip"></span>
   <div class="loading" id="loading">An owl is fetching your castle…</div>
 </div>
@@ -672,6 +685,23 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
+function kidCode(b) { try { return localStorage.getItem('wizCode_' + String(b || '').toLowerCase()) || ''; } catch (e) { return ''; } }
+function showCodeGate(wrong) {
+  var who = (window.S && S.boy) || START_BOY || '';
+  if (wrong) { try { localStorage.removeItem('wizCode_' + who.toLowerCase()); } catch (e) {} }
+  var g = document.getElementById('codeGate'); if (!g) return;
+  document.getElementById('cgWho').textContent = who ? who + ', what is the secret password?' : 'What is the secret password?';
+  document.getElementById('cgErr').textContent = wrong && g.dataset.tried ? 'That is not it. Try again, or ask Dad or Mom.' : '';
+  g.classList.add('on'); var l = document.getElementById('loading'); if (l) l.classList.add('off');
+  setTimeout(function () { var i = document.getElementById('cgIn'); if (i) i.focus(); }, 50);
+}
+function submitCodeGate() {
+  var who = (window.S && S.boy) || START_BOY || '', v = document.getElementById('cgIn').value.trim(), g = document.getElementById('codeGate');
+  if (!v) return;
+  try { localStorage.setItem('wizCode_' + who.toLowerCase(), v); } catch (e) {}
+  g.dataset.tried = '1'; g.classList.remove('on'); document.getElementById('cgIn').value = '';
+  if (typeof load === 'function') load();
+}
 var LOCKED = !!START_BOY; /* a boy's own Chromebook link: no switching to brothers */
 var API = 'https://script.google.com/macros/s/AKfycbxcwoXtRdD8lu1aTJvM4lT9V5w4UK5Zs9TSOzhvVmJ0Xh3e-JpoE2k3FLFJ-Oz7LznA/exec';
 /* Talks to the family Sheet through Apps Script, without any Google sign-in. */
@@ -679,9 +709,9 @@ window.google = { script: { run: (function mk(ok, fail) {
   var o = { withSuccessHandler: function (f) { return mk(f, fail); }, withFailureHandler: function (f) { return mk(ok, f); } };
   return new Proxy(o, { get: function (t, k) { return t[k] || function () {
     var args = Array.prototype.slice.call(arguments);
-    fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: k, args: args }) })
+    fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: k, args: args, code: kidCode(typeof args[0] === 'string' && args[0] ? args[0] : (window.S && S.boy) || START_BOY) }) })
       .then(function (r) { return r.json(); })
-      .then(function (j) { if (j.error) { if (fail) fail({ message: j.error }); } else if (ok) ok(j.result); })
+      .then(function (j) { if (j.error && /^CODE_(NEEDED|WRONG)$/.test(j.error)) { showCodeGate(j.error === 'CODE_WRONG'); return; } if (j.error) { if (fail) fail({ message: j.error }); } else if (ok) ok(j.result); })
       .catch(function (e) { if (fail) fail(e); });
   }; } });
 })() } };
@@ -1064,9 +1094,9 @@ var OFFICE_CARDS = [
   ['mine', 'Dad &amp; Mom', 'owlery'], ['duty', 'Add a one-time duty', 'owlery'],
   ['prophet', 'The Daily Prophet', 'today'], ['cup', 'The House Cup', 'hall'], ['recent', 'Recent points', 'hall'],
   ['quests', 'Room of Requirement quests', 'ror'],
-  ['wand', 'The Wand Shop', 'profiles'], ['sort', 'The Sorting Hat', 'profiles'], ['badges', 'Badges', 'profiles']
+  ['wand', 'The Wand Shop', 'profiles'], ['sort', 'The Sorting Hat', 'profiles'], ['badges', 'Badges', 'profiles'], ['codes', 'Secret codes', 'profiles']
 ];
-var OFFICE_ICON = { ok: '✅', deed: '⭐', argue: '🤝', screen: '📺', mine: '🧹', duty: '📝', cup: '🏆', recent: '↩️', prophet: '📰', quests: '🗝️', wand: '🪄', sort: '🎩', badges: '🏅' };
+var OFFICE_ICON = { ok: '✅', deed: '⭐', argue: '🤝', screen: '📺', mine: '🧹', duty: '📝', cup: '🏆', recent: '↩️', prophet: '📰', quests: '🗝️', wand: '🪄', sort: '🎩', badges: '🏅', codes: '🔑' };
 var OFFICE_HELP = {
   ok: ['When a boy taps "I did it" on a chore, it lands here and waits.', 'Until you OK it, his chore shows a little hourglass. After you tap ✓ OK, the points are added to Gryffindor.', 'Peek to make sure it\'s really done, then tap ✓ OK. "Not yet" sends it back so he can try again. Tired of approving? Turn on Auto-approve and points count right away.'],
   deed: ['Gives a boy +10 for Gryffindor for something good you caught him doing.', 'It shows up in "What our family showed" in the Daily Prophet, with his name.', 'Tap the boy, then tap what he did. That\'s it. Wrong one? Undo it in Great Hall › Recent points.'],
@@ -1080,6 +1110,7 @@ var OFFICE_HELP = {
   quests: ['Quests are bigger jobs for bigger points, like building a fort or helping a neighbor.', 'Active quests appear as parchment cards in the Room of Requirement. He taps "I did it" and it waits for your OK.', 'Add one with a name and points. 👁 Showing / Hidden hides it from the boys but keeps it saved for later. ✏️ Edit changes it. 🗑 deletes it for good (tap twice).'],
   wand: ['Secret: each boy picks up to 3 favorite wands. You choose which one "chooses" him.', 'In the Wand Shop, every wand fizzles until he picks up the one you chose, then it lights up and becomes his cursor.', 'Tap the wand you want under his name. "Let him pick again" starts over.'],
   sort: ['Secret: you choose each boy\'s house.', 'At the Sorting Ceremony the hat spins and always lands on the house you picked.', 'Pick a house from the list. "Sort again" lets him do the ceremony again.'],
+  codes: ['A password for each boy\'s page. Anyone who opens his page without it sees a locked castle door.', 'The first time he opens his page on a Chromebook, he types the password once. That Chromebook remembers it after that.', 'Type 3 to 6 numbers and tap Save. Clear the box and tap Save to remove it. Changing it means he types the new one once.'],
   badges: ['Badges are awards for big moments.', 'Badges show on his profile and can unlock games in the Room of Requirement.', 'Pick the boy, then tap a badge to give it. Tap again to take it back.']
 };
 var HELP_QA = [
@@ -1273,6 +1304,8 @@ function renderOffice(p) {
       return '<div class="prow"><b>' + esc(b.name) + '</b><select class="pin" data-house="' + esc(b.name) + '" style="width:150px;min-height:40px">' + ['Gryffindor', 'Ravenclaw', 'Hufflepuff', 'Slytherin'].map(function (x) { return '<option' + (x === b.house ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>'
         + (b.sorted ? '<button class="pb" data-resort="' + esc(b.name) + '" style="min-height:38px;font-size:13px">Sort again</button>' : '<span style="font-size:12px;color:#CFC3E0">Not sorted yet</span>') + '</div>';
     }).join('') + '</div>';
+  h += '<div class="pp"><h2>Secret codes</h2><p class="note">A password each boy types once on his own Chromebook. It keeps anyone else who finds the website link out of his page. Leave it blank for no password.</p>'
+    + p.boys.map(function (b) { var c = (p.codes || {})[b.name] || ''; return '<div class="prow"><b>' + esc(b.name) + '<span class="where" style="color:' + (c ? '#9FD8B8' : '#CFC3E0') + '">' + (c ? '🔒 Locked' : 'No password yet') + '</span></b><input class="pin codein" id="code-' + esc(b.name) + '" inputmode="numeric" maxlength="6" placeholder="3–6 numbers" value="' + esc(c) + '" style="width:130px;min-height:42px;text-align:center;letter-spacing:.2em"><button class="pb" data-codeb="' + esc(b.name) + '">Save</button></div>'; }).join('') + '</div>';
   P.badgeBoy = P.badgeBoy || boys[0];
   var bb = p.boys.filter(function (x) { return x.name === P.badgeBoy; })[0] || p.boys[0];
   h += '<div class="pp"><h2>Badges</h2><div style="display:flex;gap:6px;margin-bottom:8px">' + boys.map(function (b) { return '<button class="pb' + (P.badgeBoy === b ? ' on' : '') + '" data-bboy="' + esc(b) + '" style="flex:1">' + esc(b) + '</button>'; }).join('') + '</div><div class="grid2">'
@@ -1333,6 +1366,7 @@ $('office').addEventListener('click', function (e) {
     P.dutyBoy = $('dWho').value;
     prun('addExtraDuty', [key, $('dWho').value, $('dTime').value, $('dDuty').value.trim(), Number($('dPts').value), 'Added by a parent'], 'Sent by owl!');
   }
+  else if (t.dataset.codeb) { var cb = t.dataset.codeb, cv = $('code-' + cb).value.trim(); if (cv && !/^\d{3,6}$/.test(cv)) { ptoast('Use 3 to 6 numbers', true); return; } prun('setBoyCode', [cb, cv], cv ? cb + '\'s password is saved' : cb + '\'s password is removed'); }
   else if (t.id === 'rsGo') {
     var rb = $('rsBoy').value; if (!rb) { ptoast('Pick a boy first', true); return; }
     if (!t.classList.contains('sure')) { t.classList.add('sure'); t.textContent = 'Sure?'; setTimeout(function () { if (document.body.contains(t)) { t.classList.remove('sure'); t.textContent = '↺ Reset'; } }, 3500); return; }
@@ -1536,7 +1570,7 @@ function renderRor() {
     var run = sc.running && sc.running.name === x.name;
     if (run) return '<button class="scr run" data-scropen="1">' + esc(x.name) + '<small>Timer running · tap to see it</small></button>';
     if (x.used) return '<div class="scr off">' + esc(x.name) + '<small>Done for today</small></div>';
-    if (x.needChores && sc.choresLeft > 0) return '<div class="scr off"><svg viewBox="0 0 24 24" style="width:1.5cqw;height:1.5cqw" aria-hidden="true"><path d="M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" stroke="#A99CC6" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + esc(x.name) + '</span><small>Finish your chores first · ' + sc.choresLeft + ' to go</small></div>';
+    if (x.needChores && sc.choresLeft > 0) return '<div class="scr off"><svg viewBox="0 0 24 24" style="width:1.5cqw;height:1.5cqw" aria-hidden="true"><path d="M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" stroke="#A99CC6" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + esc(x.name) + '</span><small>' + (sc.choresWaiting && sc.choresWaiting >= sc.choresLeft ? '⏳ Waiting for Dad or Mom\'s OK' : 'Finish your chores first · ' + (sc.choresLeft - (sc.choresWaiting || 0)) + ' to go') + '</small></div>';
     return '<button class="scr" data-scr="' + esc(x.name) + '">' + esc(x.name) + '<small>' + x.minutes + ' min' + (x.setup ? ' + ' + x.setup + ' to set up' : '') + '</small></button>';
   }).join('');
   $('gameGrid').innerHTML = scrHtml + (g.length ? g.map(function (x) {
