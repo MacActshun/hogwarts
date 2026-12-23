@@ -434,7 +434,9 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 .bname span{font-size:12.5px;color:#CFC3E0}
 .bname:hover b{color:#F6C766}
 .bauto{font-size:12.5px;font-weight:800;color:#9FD8B8}
-.bmore{flex-basis:100%;padding:8px 10px;border-radius:10px;background:#F6EBD3;color:#2E2140;font-size:13.5px}
+.bmore{display:none;flex-basis:100%;padding:8px 10px;border-radius:10px;background:#F6EBD3;color:#2E2140;font-size:13.5px}
+.bmore.open{display:block}
+@media (hover:hover){.brow:hover .bmore{display:block}}
 .bmore p{margin:0 0 4px}.bmore p:last-child{margin:0}
 .bmore b{color:#7A1616}
 .pb.dim{opacity:.45;border-style:dashed}
@@ -451,6 +453,8 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 .cgbox button{margin-top:14px;width:100%;min-height:54px;border-radius:14px;border:2px solid #D9A441;background:#7A1616;color:#FBE5B6;font:900 18px 'Nunito',sans-serif;cursor:pointer}
 #cgErr{color:#B3261E;min-height:20px;margin:10px 0 0!important;font-size:15px!important}
 .cgnote{font-size:13px!important;font-weight:600!important;color:#6A5A44;margin:8px 0 0!important}
+
+#newVer{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:400;padding:12px 20px;border-radius:999px;border:2px solid #D9A441;background:#7A1616;color:#FBE5B6;font:900 15px 'Nunito',sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 </style>
 </head>
 <body>
@@ -709,6 +713,14 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
+var APP_VER = '2026-12-23-1305';
+setInterval(function () {
+  fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+    var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER || document.getElementById('newVer')) return;
+    var b = document.createElement('button'); b.id = 'newVer'; b.textContent = '✨ A new version is ready. Tap to update.';
+    b.onclick = function () { location.reload(); }; document.body.appendChild(b);
+  }).catch(function () {});
+}, 90000);
 function kidCode(b) { try { return localStorage.getItem('wizCode_' + String(b || '').toLowerCase()) || ''; } catch (e) { return ''; } }
 function showCodeGate(wrong) {
   var who = (window.S && S.boy) || START_BOY || '';
@@ -1342,7 +1354,7 @@ function renderOffice(p) {
   P.badgeBoy = P.badgeBoy || boys[0];
   var bb = p.boys.filter(function (x) { return x.name === P.badgeBoy; })[0] || p.boys[0];
   var nHave = BADGES.filter(function (x) { return x[1] !== 'mile' && bb.badges.indexOf(x[0]) >= 0; }).length;
-  h += '<div class="pp"><h2>Badges</h2><p class="note">Badges celebrate who he is becoming. Give one after you see it happen. Tap a badge to read what it means.</p>'
+  h += '<div class="pp"><h2>Badges</h2><p class="note">Badges celebrate who he is becoming. Give one after you see it happen. Hover over (or tap) a badge to see what it means.</p>'
     + '<details class="why"><summary>Why badges work, and how to keep them working</summary>' + BADGE_WHY + '</details>'
     + '<div class="chips" style="display:flex;gap:6px;margin:10px 0 4px">' + boys.map(function (b) { return '<button class="pb' + (P.badgeBoy === b ? ' on' : '') + '" data-bboy="' + esc(b) + '" style="flex:1">' + esc(b) + '</button>'; }).join('') + '</div>'
     + '<p class="note" style="margin:4px 0 0">' + esc(bb.name) + ' has <b>' + nHave + ' of 6</b> badges toward the Wizard\'s Hat.</p>'
@@ -1352,7 +1364,7 @@ function renderOffice(p) {
           var on = cat === 'mile' ? nHave >= 6 : bb.badges.indexOf(x[0]) >= 0, open = P.badgeOpen === x[0];
           return '<div class="brow' + (on ? ' got' : '') + '"><button class="bname" data-bopen="' + esc(x[0]) + '" title="' + esc(x[3] + '. Earn it: ' + x[4] + ' Unlocks: ' + x[5]) + '"><b>' + esc(x[0]) + '</b><span>' + esc(x[3]) + '</span></button>'
             + (cat === 'mile' ? '<span class="bauto">' + (on ? '✓ Earned' : 'Comes on its own') + '</span>' : '<button class="pb' + (on ? ' on' : '') + '" data-award="' + esc(x[0]) + '" data-aon="' + (on ? '0' : '1') + '" title="' + (on ? 'Tap to take it back' : 'Give this badge to ' + esc(bb.name)) + '">' + (on ? '✓ Given' : 'Give') + '</button>')
-            + (open ? '<div class="bmore"><p><b>Earn it:</b> ' + esc(x[4]) + '</p><p><b>Unlocks:</b> ' + esc(x[5]) + '</p>' + (BADGE_SAY[x[0]] ? '<p><b>Say it like this:</b> ' + esc(BADGE_SAY[x[0]]) + '</p>' : '') + '</div>' : '')
+            + '<div class="bmore' + (open ? ' open' : '') + '"><p><b>Earn it:</b> ' + esc(x[4]) + '</p><p><b>Unlocks:</b> ' + esc(x[5]) + '</p>' + (BADGE_SAY[x[0]] ? '<p><b>Say it like this:</b> ' + esc(BADGE_SAY[x[0]]) + '</p>' : '') + '</div>'
             + '</div>';
         }).join('') + '</div>';
     }).join('') + '</div>';
