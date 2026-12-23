@@ -214,6 +214,33 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 .timerbox.done{border-color:#E8433A;background:radial-gradient(ellipse at 50% 0%,#4A1A1A 0%,#1A0F14 75%);animation:pulseR 1s ease-in-out infinite}
 .timerbox.done h2{color:#FFB3A8}
 @keyframes pulseR{50%{box-shadow:0 0 4cqw rgba(232,67,58,.75)}}
+.cere{position:absolute;inset:0;overflow:hidden;font-family:'Alegreya',serif;color:#F3E6CF;text-align:center}
+.cbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.45) saturate(1.1);animation:kenburns 30s ease-in-out infinite alternate}
+.cdark{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 0%,rgba(5,3,12,.55) 45%,rgba(5,3,12,.92) 80%);transition:background 1.2s ease}
+.ctitle{position:relative;margin:3.2cqw 0 0;font-size:1.3cqw;letter-spacing:.35em;text-transform:uppercase;color:#E9C98A}
+.cstage{position:absolute;left:50%;top:47%;width:26cqw;height:26cqw;margin:-13cqw 0 0 -13cqw}
+.cstool{position:absolute;left:50%;top:50%;width:10cqw;height:10cqw;margin:-3cqw 0 0 -5cqw}
+.cav{display:flex;align-items:center;justify-content:center;width:10cqw;height:10cqw;border-radius:50%;overflow:hidden;background:#7A1616;color:#F6C766;font-size:5cqw;font-weight:900;box-shadow:0 0 0 .3cqw #D9A441,0 0 3cqw rgba(255,210,120,.35)}
+.cav img{width:100%;height:100%;object-fit:cover}
+.chat{position:absolute;left:50%;top:50%;width:12cqw;height:10cqw;margin:-9.6cqw 0 0 -6cqw;transform:translateY(-40cqw) rotate(-14deg);transition:transform 1.3s cubic-bezier(.3,1.35,.5,1);filter:drop-shadow(0 .6cqw 1cqw rgba(0,0,0,.6))}
+.chat.on{transform:none}
+.chat.think{animation:hatthink 1.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes hatthink{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-.4cqw)}}
+.chat.shout{animation:hatshout .5s ease 2;transform-origin:50% 90%}
+@keyframes hatshout{50%{transform:scale(1.18) translateY(-1cqw)}}
+.corbit{position:absolute;inset:0;opacity:0;transition:opacity .8s ease}
+.corbit.on{opacity:1}
+.corbit span{position:absolute;left:50%;top:50%;width:5cqw;height:5cqw;margin:-2.5cqw 0 0 -2.5cqw;filter:drop-shadow(0 0 1.2cqw var(--g));transition:opacity .25s ease,transform .25s ease;opacity:.45}
+.corbit span.hot{opacity:1;transform:scale(1.25)!important}
+.cwhisper{position:absolute;left:10%;right:10%;bottom:16%;margin:0;min-height:5cqw;font-size:2.2cqw;font-style:italic;color:#FFF1C4;text-shadow:0 .2cqw .8cqw #000;opacity:0;transition:opacity .6s ease}
+.cwhisper.on{opacity:1}
+.cwhisper.shout{font-style:normal;font-weight:900;font-size:5.4cqw;letter-spacing:.06em;bottom:20%}
+#cCta{position:absolute;left:0;right:0;bottom:6%;display:flex;justify-content:center;gap:1cqw}
+#cCta .btn{font-size:1.5cqw}
+.owlsave{position:absolute;left:1.6%;bottom:2.2%;z-index:76;display:flex;align-items:center;gap:.6cqw;padding:.55cqw 1.1cqw;border-radius:999px;background:rgba(30,22,58,.94);border:.15cqw solid #D9A441;color:#FFF1C4;font:800 1.1cqw 'Nunito',sans-serif;box-shadow:0 .5cqw 1.4cqw rgba(0,0,0,.5);opacity:0;transform:translateY(1cqw);transition:opacity .2s ease,transform .2s ease;pointer-events:none}
+.owlsave.on{opacity:1;transform:none}
+.owlsave .owlico{display:inline-block;font-size:1.5cqw;animation:owlflap .5s ease-in-out infinite alternate}
+@keyframes owlflap{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-.35cqw) rotate(8deg)}}
 .sechead{display:flex;align-items:baseline;justify-content:space-between;gap:1cqw}
 .sechead h3{margin:0;font-family:'Alegreya',serif;font-size:2.1cqw;color:#F6C766}
 .sechead span{font-size:1cqw;color:#CFC3E0}
@@ -500,10 +527,17 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
   </div></div>
 
   <!-- SORTING HAT -->
-  <div class="modal" id="sorting"><div class="parch" style="width:56cqw;padding:2cqw 2.4cqw;border-radius:1.4cqw;box-shadow:0 .6cqw 1.8cqw rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;gap:1cqw;text-align:center">
-    <svg class="hatbob" viewBox="0 0 24 24" style="width:9cqw;height:9cqw"><path d="M12 2l5 13H7zM3 18c2-2 16-2 18 0-2 2-16 2-18 0z" fill="#6B4A2A" stroke="#3A230F" stroke-width=".8"/><path d="M9.5 11.5q2.5 1.5 5 0" stroke="#2A170C" stroke-width=".7" fill="none"/></svg>
-    <h2 id="sortTitle" style="margin:0;font-size:2.2cqw;color:#5A1414"></h2>
-    <div id="sortBody" style="display:flex;flex-wrap:wrap;justify-content:center;gap:.8cqw"></div>
+  <div class="modal" id="sorting" style="background:#05030c"><div class="cere" id="cere">
+    <img data-img="w1.jpg" alt="" class="cbg">
+    <div class="cdark"></div>
+    <p class="ctitle">The Sorting Ceremony</p>
+    <div class="cstage">
+      <div class="corbit" id="corbit"></div>
+      <div class="cstool"><span class="cav" id="cAv"></span></div>
+      <svg class="chat" id="cHat" viewBox="0 0 120 100" aria-hidden="true"><path d="M60 6c-6 0-10 8-14 22-3 11-6 22-14 30l-20 12c10 10 82 10 96 0l-22-12c-6-8-9-20-12-34-3-12-7-18-14-18z" fill="#6B4A2A" stroke="#3A2614" stroke-width="2.5" stroke-linejoin="round"/><path d="M38 64c8 5 36 5 46 0" stroke="#3A2614" stroke-width="3" fill="none" stroke-linecap="round"/><path class="chatbrow" d="M50 46c3 2 6 2 9 0M64 44c3 2 6 2 9 0" stroke="#2A1A0C" stroke-width="2.6" fill="none" stroke-linecap="round"/><path class="chatmouth" d="M48 56q12 6 24 0" stroke="#2A1A0C" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
+    </div>
+    <p class="cwhisper" id="cWhisper"></p>
+    <div id="cCta"></div>
   </div></div>
 
   <div class="modal" id="tour"><div class="parch" style="width:46cqw;padding:1.8cqw 2.2cqw;border-radius:1.2cqw;box-shadow:0 .6cqw 1.8cqw rgba(0,0,0,.6)">
@@ -555,9 +589,22 @@ var RULES = [['homework','homework','Homework'],['book time','homework','Book ti
 var S = { cur: {}, boy: START_BOY, st: null, imgs: {}, view: 'home', shoutTo: null, shoutWhy: null, pin: '' };
 var $ = function (id) { return document.getElementById(id); };
 function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+var OWLMSG = { setFavorites: 'An owl is carrying your wands to the wandmaker…', tryWand: 'The wandmaker is watching closely…', sendShoutout: 'Your owl is flying to your brother…', toggleDone: 'An owl is delivering this to the Headmaster…', toggleSelf: 'An owl is delivering this to the Headmaster…', doQuest: 'Sending word to the Headmaster…', finishSorting: 'The Hat is writing your name in the house book…', startScreen: 'Turning the hourglass…', endScreen: 'Checking with the owls…', duelWin: 'Recording your victory…', openOwl: 'Folding your letter away…', finishCalm: 'Sending your note to Dad and Mom…' };
+var OWLN = 0;
+function owlSaving(fn, on) {
+  if (!OWLMSG[fn]) return;
+  var el = document.getElementById('owlSave');
+  if (!el) { el = document.createElement('div'); el.id = 'owlSave'; el.className = 'owlsave'; el.setAttribute('role', 'status'); $('stage').appendChild(el); }
+  OWLN = Math.max(0, OWLN + (on ? 1 : -1));
+  if (on) el.innerHTML = '<span class="owlico">🦉</span>' + OWLMSG[fn];
+  el.classList.toggle('on', OWLN > 0);
+}
 function run(fn, args, ok, tries) {
   tries = tries || 0;
+  if (!tries) owlSaving(fn, true);
+  var ok0 = ok; ok = function (res) { if (OWLMSG[fn]) owlSaving(fn, false); return ok0 && ok0(res); };
   var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) {
+    if (OWLMSG[fn]) owlSaving(fn, false);
     if ((fn === 'getState' || fn === 'getImages') && tries < 4) { setTimeout(function () { run(fn, args, ok, tries + 1); }, 1500 * (tries + 1)); return; }
     var em = (e && e.message) || ''; toast(/Wrong PIN|already|Try again tomorrow|Pick/.test(em) ? em : 'The owl dropped that message. Try again.');
   });
@@ -742,14 +789,14 @@ var TR = { parts: [], last: 0, x: -1, y: -1, vx: 0, vy: 0, run: false };
   size(); window.addEventListener('resize', size);
 })();
 var TRC = ['#FF3B2F', '#E8433A', '#B3262A', '#FFC93C', '#F6C766', '#FFE7A8', '#FF8A3D'];
-function emit(x, y, n, burst, idle) {
+function emit(x, y, n, burst, idle, cols) {
   for (var i = 0; i < n; i++) {
     var a = idle ? -Math.PI / 2 + (Math.random() - .5) * 2.6 : Math.random() * Math.PI * 2;
     var sp = burst ? 40 + Math.random() * 120 : idle ? 28 + Math.random() * 38 : 14 + Math.random() * 30, off = idle ? 5 + Math.random() * 6 : 3;
     TR.parts.push({ x: x + Math.cos(a) * off, y: y + Math.sin(a) * off,
       vx: Math.cos(a) * sp - TR.vx * .04, vy: Math.sin(a) * sp - TR.vy * .04 - (burst ? 20 : 6),
       life: 0, max: (burst ? 1.6 : 1.8) + Math.random() * 1.4, r: (Math.random() < .3 ? 3.2 : 1.6) + Math.random() * 2.2,
-      star: Math.random() < .3, c: TRC[(Math.random() * TRC.length) | 0], tw: Math.random() * 6.28, spin: Math.random() * 6.28 });
+      star: Math.random() < .3, c: (cols || TRC)[(Math.random() * (cols || TRC).length) | 0], tw: Math.random() * 6.28, spin: Math.random() * 6.28 });
   }
   if (TR.parts.length > 240) TR.parts.splice(0, TR.parts.length - 240);
   if (!TR.run) { TR.run = true; TR.t = performance.now(); requestAnimationFrame(tick); }
@@ -1244,18 +1291,73 @@ function renderWandShop() {
   else { var m = wandMeta(wandKey(b.wand)) || []; $('wsBody').innerHTML = '<div style="display:flex;align-items:center;gap:2.4cqw;justify-content:center"><img src="img/wands/' + m[0] + '.svg" alt="" style="width:3.4cqw;height:17cqw;transform:rotate(-20deg);filter:drop-shadow(0 0 1.2cqw #FFD27A)"><div><p style="margin:0;font-size:2.6cqw;font-weight:900;color:#7A1616">The wand chose you, ' + esc(b.name) + '!</p><p style="margin:.4cqw 0 0;font-size:1.3cqw">' + esc(m[1] || b.wand) + ', ' + esc((m[2] || '').toLowerCase()) + ' core, ' + esc(m[3] || '') + ', ' + esc(m[4] || '') + '. ' + esc(m[5] || '') + '.</p></div></div>'; }
 }
 function wandInfo(key) { var m = wandMeta(key); if (m) $('wsInfo').innerHTML = '<b>' + esc(m[1]) + '</b> · ' + esc(m[2]) + ' · ' + esc(m[3]) + ', ' + esc(m[4]) + '. ' + esc(m[5]) + '.'; }
-function renderSorting() {
-  var b = boyObj(), st = S.sortStep;
-  if (st >= 1 && st <= 3) { var q = SORTQ[st - 1]; $('sortTitle').textContent = q[0]; $('sortBody').innerHTML = q[1].map(function (a) { return '<button class="ans" data-ans="1">' + esc(a) + '</button>'; }).join(''); }
-  else if (st === 4) { $('sortTitle').textContent = 'Hmm... difficult. Very difficult...'; $('sortBody').innerHTML = '<p style="margin:0;font-size:1.3cqw">Plenty of courage, I see. A good heart, too...</p>'; }
-  else if (st === 5) { var c = HOUSE[b.house] || HOUSE.Gryffindor; $('sortTitle').innerHTML = 'Better be... <span style="color:' + c[0] + '">' + esc(b.house.toUpperCase()) + '!</span>'; $('sortBody').innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;gap:.8cqw">' + crestSvg(b.house, '10cqw') + '<button class="btn" id="sortDone" style="font-size:1.3cqw">Welcome to ' + esc(b.house) + '!</button></div>'; }
-  else { $('sortTitle').textContent = 'Put me on, and I will tell you where you belong!'; $('sortBody').innerHTML = '<button class="btn" data-ans="1" style="font-size:1.3cqw">I\'m ready</button>'; }
+var CERE = { run: 0 };
+function sortLines(b) {
+  var st = S.st, lines = ['Hmm… ' + b.name + '. Let me see inside your head…'];
+  var deeds = (st.deeds || []).slice(0, 2).map(function (d) { return d.name.toLowerCase(); });
+  if (deeds.length) lines.push('I see you ' + deeds.join('… and ') + ' this week.');
+  var owl = st.owl || {}; if (owl.sent) lines.push('You notice when your brothers do good. ' + owl.sent + (owl.sent === 1 ? ' owl' : ' owls') + ' sent…');
+  if (b.wand) lines.push('And a ' + b.wand + ' wand chose you. Interesting… very interesting.');
+  if ((b.badges || []).length) lines.push('Already wearing the ' + b.badges[0] + '. Not bad, not bad at all.');
+  lines.push(['Plenty of courage, I see. A good heart, too…', 'A sharp mind… and loyal to your family…'][Math.random() < .5 ? 0 : 1]);
+  lines.push('Difficult. Very difficult… but I know where you belong.');
+  return lines.length > 4 ? [lines[0], lines[1], lines[2], lines[lines.length - 1]] : lines;
 }
-function openSorting() { S.sortStep = 0; renderSorting(); $('sorting').classList.add('on'); }
+function renderSorting() {}
+function openSorting() {
+  var b = boyObj(), myRun = ++CERE.run;
+  $('cAv').innerHTML = avatar(b);
+  var hat = $('cHat'); hat.setAttribute('class', 'chat');
+  $('corbit').className = 'corbit'; $('corbit').innerHTML = '';
+  var w = $('cWhisper'); w.className = 'cwhisper'; w.textContent = ''; w.style.color = '';
+  $('cCta').innerHTML = '<button class="btn" id="cereGo">Put on the Sorting Hat</button><button class="btn" data-close="sorting" style="background:#3A2F6B">Not yet</button>';
+  $('sorting').classList.add('on');
+  CERE.go = function () {
+    if (CERE.run !== myRun) return;
+    $('cCta').innerHTML = '';
+    hat.setAttribute('class', 'chat on');
+    var lines = sortLines(b), i = 0, alive = function () { return CERE.run === myRun && $('sorting').classList.contains('on'); };
+    setTimeout(function () { if (!alive()) return; hat.setAttribute('class', 'chat on think'); next(); }, 1500);
+    function say(t) { w.classList.remove('on'); setTimeout(function () { if (!alive()) return; w.textContent = '“' + t + '”'; w.classList.add('on'); }, 450); }
+    function next() {
+      if (!alive()) return;
+      if (i < lines.length) { say(lines[i++]); setTimeout(next, 2700); return; }
+      spin();
+    }
+    function spin() {
+      var houses = ['Gryffindor', 'Ravenclaw', 'Hufflepuff', 'Slytherin'], orb = $('corbit');
+      orb.innerHTML = houses.map(function (hs, k) { var a = k / 4 * Math.PI * 2 - Math.PI / 2, c = HOUSE[hs]; return '<span data-h="' + hs + '" style="--g:' + c[0] + ';transform:translate(' + (Math.cos(a) * 13.5).toFixed(2) + 'cqw,' + (Math.sin(a) * 13.5 + 1.5).toFixed(2) + 'cqw)">' + crestSvg(hs, '5cqw') + '</span>'; }).join('');
+      orb.classList.add('on'); say('Where to put you…');
+      var target = houses.indexOf(b.house); if (target < 0) target = 0;
+      var steps = 18 + target + 4 * 0, k = 0, delay = 90;
+      (function hop() {
+        if (!alive()) return;
+        var spans = orb.querySelectorAll('span'); spans.forEach(function (s, j) { s.classList.toggle('hot', j === k % 4); });
+        var c = HOUSE[houses[k % 4]]; $('cere').querySelector('.cdark').style.background = 'radial-gradient(ellipse at 50% 45%,' + hexA(c[0], .28) + ' 0%,rgba(5,3,12,.6) 45%,rgba(5,3,12,.92) 80%)';
+        if (k >= steps) return reveal();
+        k++; delay *= 1.12; setTimeout(hop, delay);
+      })();
+    }
+    function reveal() {
+      var c = HOUSE[b.house] || HOUSE.Gryffindor;
+      hat.setAttribute('class', 'chat on shout');
+      w.classList.remove('on');
+      setTimeout(function () {
+        if (!alive()) return;
+        w.className = 'cwhisper on shout'; w.style.color = ({ Gryffindor: '#F6C766', Ravenclaw: '#A9C2F5', Hufflepuff: '#F6D04D', Slytherin: '#86DDA2' })[b.house] || '#F6C766'; w.textContent = b.house.toUpperCase() + '!';
+        var r = $('stage').getBoundingClientRect(), s = $('cAv').getBoundingClientRect();
+        for (var n = 0; n < 4; n++) setTimeout(function () { emit(s.left + s.width / 2 - r.left, s.top + s.height / 2 - r.top, 40, true, false, [c[0], c[1], '#FFF1C4']); }, n * 260);
+        $('cCta').innerHTML = '<p style="margin:0 0 .6cqw;font-size:1.6cqw;width:100%;position:absolute;bottom:4.2cqw">' + esc(c[2]) + '. Welcome to ' + esc(b.house) + '!</p><button class="btn" id="sortDone">Join my house!</button>';
+      }, 600);
+    }
+  };
+}
+function hexA(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
 document.addEventListener('click', function (e) {
   var t = e.target.closest('button, a'); if (!t || !S.st) return;
   if (t.id === 'wandPill') { S.favSel = null; renderWandShop(); $('wsInfo').textContent = ''; $('wandShop').classList.add('on'); return; }
   if (t.id === 'sortPrompt' || t.id === 'sortAgain') { openSorting(); return; }
+  if (t.id === 'cereGo') { CERE.go && CERE.go(); return; }
   if (t.id === 'pensGo') { swirlMemory(); return; }
   if (t.dataset.scr) {
     var nm = t.dataset.scr; try { SCR.ctx = SCR.ctx || new (window.AudioContext || window.webkitAudioContext)(); SCR.ctx.resume(); } catch (e) {}
