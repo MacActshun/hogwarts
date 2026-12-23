@@ -458,7 +458,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 #cgErr{color:#B3261E;min-height:20px;margin:10px 0 0!important;font-size:15px!important}
 .cgnote{font-size:13px!important;font-weight:600!important;color:#6A5A44;margin:8px 0 0!important}
 
-#newVer{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:400;padding:12px 20px;border-radius:999px;border:2px solid #D9A441;background:#7A1616;color:#FBE5B6;font:900 15px 'Nunito',sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#newVer{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:400;padding:10px 18px;border-radius:999px;border:2px solid #D9A441;background:#2A2350;color:#FBE5B6;font:900 14px 'Nunito',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none;transition:opacity .6s ease}
 </style>
 </head>
 <body>
@@ -717,14 +717,21 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-23-1315';
+var APP_VER = '2026-12-23-1320';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
-    var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER || document.getElementById('newVer')) return;
-    var b = document.createElement('button'); b.id = 'newVer'; b.textContent = '✨ A new version is ready. Tap to update.';
-    b.onclick = function () { location.reload(); }; document.body.appendChild(b);
+    var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
+    /* update on its own, but only when nobody is in the middle of something */
+    var ae = document.activeElement, typing = ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae.value;
+    var busy = typing || (window.WQ && (WQ.busy || WQ.list.length)) || (window.P && P.busy > 0) || document.querySelector('.modal.on, #codeGate.on, .calm.on, #sorting.on');
+    if (busy) return;
+    try { sessionStorage.setItem('wizUpdated', '1'); } catch (e) {}
+    location.reload();
   }).catch(function () {});
 }, 90000);
+(function () { var u; try { u = sessionStorage.getItem('wizUpdated'); sessionStorage.removeItem('wizUpdated'); } catch (e) {} if (!u) return;
+  window.addEventListener('load', function () { var b = document.createElement('div'); b.id = 'newVer'; b.textContent = '✨ Updated to the newest version'; document.body.appendChild(b); setTimeout(function () { b.style.opacity = '0'; }, 3500); setTimeout(function () { b.remove(); }, 4200); });
+})();
 function kidCode(b) { try { return localStorage.getItem('wizCode_' + String(b || '').toLowerCase()) || ''; } catch (e) { return ''; } }
 function showCodeGate(wrong) {
   var who = (window.S && S.boy) || START_BOY || '';
