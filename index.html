@@ -123,6 +123,7 @@ button{font-family:inherit;cursor:pointer}
 .pnavtop{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .psync{font-size:13px;font-weight:800;color:#9FD8B8}
 .pb.mini{min-height:34px;padding:0 10px;font-size:13px}
+.kidlink{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 .pnavchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .pnavchips::-webkit-scrollbar{display:none}
 .pnc{flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid #4E4482;background:rgba(255,255,255,.04);color:#E9DCC4;font:800 13px 'Nunito',sans-serif;cursor:pointer;transition:background .15s ease,border-color .15s ease}
@@ -972,7 +973,7 @@ function arrangeOffice(p) {
   var byKey = {};
   cards.forEach(function (c) { var t = (c.querySelector('h2') || {}).innerHTML || ''; OFFICE_ORDER.forEach(function (o) { if (o[2] && t.indexOf(o[1]) === 0) { byKey[o[0]] = c; c.id = 'sec-' + o[0]; } }); });
   var pend = (p.pending || []).length;
-  var nav = '<div class="pnav"><div class="pnavtop"><span class="psync" id="psync">Up to date</span><span style="flex:1"></span><button class="pb mini" id="pRefresh" title="Refresh now">⟳ Refresh</button><button class="pb mini" id="pLock" title="Forget the PIN on this phone">Lock</button></div><div class="pnavchips">'
+  var nav = '<div class="pnav"><div class="pnavtop"><span class="psync" id="psync">Up to date</span>' + (p.boys || []).map(function (b) { return '<a class="pb mini kidlink" target="_blank" rel="noopener" title="Open ' + esc(b.name) + '\'s page in a new tab" href="?boy=' + encodeURIComponent(b.name) + '">' + esc(b.name) + ' ↗</a>'; }).join('') + '<span style="flex:1"></span><button class="pb mini" id="pRefresh" title="Refresh now">⟳ Refresh</button><button class="pb mini" id="pLock" title="Forget the PIN on this phone">Lock</button></div><div class="pnavchips">'
     + OFFICE_ORDER.filter(function (o) { return o[2]; }).map(function (o) { return '<button class="pnc' + (o[0] === 'ok' && pend ? ' hot' : '') + '" data-jump="' + o[0] + '">' + o[2] + (o[0] === 'ok' && pend ? ' · ' + pend : '') + '</button>'; }).join('') + '</div></div>';
   var frag = document.createElement('div'), setup = null;
   frag.innerHTML = nav;
