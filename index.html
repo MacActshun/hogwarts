@@ -146,6 +146,55 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 .ccard h4{margin:0;font-family:'Alegreya',serif;font-size:1.5cqw;color:#FBE5B6}
 .ccard p{margin:0;font-size:.95cqw;color:#CFC3E0;line-height:1.4}
 .ccard.done{border-color:#3FB59A;background:rgba(63,181,154,.12)}
+.sechead{display:flex;align-items:baseline;justify-content:space-between;gap:1cqw}
+.sechead h3{margin:0;font-family:'Alegreya',serif;font-size:2.1cqw;color:#F6C766}
+.sechead span{font-size:1cqw;color:#CFC3E0}
+.pnl{background:rgba(26,19,52,.92);border:1px solid rgba(232,184,90,.45);border-radius:1.3cqw;box-shadow:0 .7cqw 1.9cqw rgba(0,0,0,.45);padding:1.2cqw 1.45cqw;font-family:'Nunito',sans-serif;color:#F3E6CF;box-sizing:border-box}
+.ph{margin:0;font-family:'Alegreya',serif;font-size:1.75cqw;color:#F6C766}
+.rorL{position:absolute;left:2.9%;top:14%;width:56%;bottom:4%;display:flex;flex-direction:column;gap:.9cqw;font-family:'Nunito',sans-serif}
+.rorR{position:absolute;left:60.9%;right:2.9%;top:14%;bottom:4%;display:flex;flex-direction:column;gap:1.3cqw}
+.qlist{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:.9cqw;padding-right:.3cqw}
+.qcard{padding:1cqw 1.3cqw;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3cqw 1.2cqw;align-items:center;border-radius:1.2cqw}
+.qcard .k{margin:0;font-size:.88cqw;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#6B3A14}
+.qcard h4{margin:.15cqw 0 0;font-family:'Alegreya',serif;font-size:1.7cqw;color:#5A1414;line-height:1.15}
+.qcard .d{margin:.3cqw 0 0;font-size:1.1cqw;line-height:1.4}
+.qcard .acts{display:flex;flex-direction:column;align-items:stretch;gap:.6cqw;min-width:15.4cqw}
+.qcard .open{display:flex;align-items:center;justify-content:center;gap:.6cqw;min-height:3.2cqw;border-radius:.9cqw;background:#FFF7E6;border:.15cqw solid #8A5A2A;color:#2A170C;font-weight:800;font-size:1.02cqw;text-decoration:none;padding:0 .7cqw}
+.qcard .dn{min-height:3.2cqw;border-radius:.9cqw;background:#7A1616;color:#FBE5B6;border:.15cqw solid #D9A441;font:800 1.02cqw 'Nunito',sans-serif;cursor:pointer}
+.qcard .dn.w{background:#8E7CD8;color:#120C26;border-color:#B9ABF0}
+.qcard .dn.ok{background:#3FB59A;color:#0E2A22;border-color:#3FB59A}
+.ggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75cqw;margin-top:.8cqw}
+.ggrid a,.ggrid .lk{min-height:5.1cqw;border-radius:1cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:.4cqw;box-sizing:border-box}
+.ggrid a{background:rgba(63,181,154,.16);border:.15cqw solid #3FB59A;font-weight:800;font-size:1.17cqw;color:#F6DDA4;text-decoration:none}
+.ggrid a:hover,.ggrid a:focus-visible{background:rgba(63,181,154,.32);color:#fff;outline:none}
+.ggrid .lk{border:.15cqw dashed #4E4482;color:#A99CC6;font-size:.95cqw;font-weight:700;gap:.3cqw}
+.prfL{position:absolute;left:2.9%;top:14%;width:24.2%;bottom:4%;display:flex;flex-direction:column;gap:1.3cqw;font-family:'Nunito',sans-serif}
+.prfM{position:absolute;left:28.7%;width:43.4%;top:14%;bottom:4%;display:flex;flex-direction:column;gap:.7cqw}
+.prfR{position:absolute;left:73.7%;right:2.9%;top:14%;bottom:4%;display:flex;flex-direction:column;gap:.85cqw}
+.idcard{padding:1.3cqw 1.45cqw;display:flex;flex-direction:column;gap:.7cqw;border-radius:1.2cqw}
+.idcard h3{margin:0;font-family:'Alegreya',serif;font-size:2.2cqw;color:#1E120A;line-height:1}
+.idcard #profHouse{margin:.3cqw 0 0;font-weight:800;color:#7A1616;font-size:1.1cqw}
+.bigav{flex:none;width:5.6cqw;height:5.6cqw;border-radius:50%;overflow:hidden;background:#7A1616;display:flex;align-items:center;justify-content:center;font-family:'Alegreya',serif;font-size:2.8cqw;font-weight:900;color:#F6C766;box-shadow:0 0 0 .22cqw #D9A441,0 0 0 .37cqw #7A4A14}
+.bigav img{width:100%;height:100%;object-fit:cover}
+.pbar{height:1cqw;border-radius:.5cqw;background:rgba(90,50,15,.25);overflow:hidden}
+.pbar div{height:100%;background:linear-gradient(90deg,#B3262A,#E0563F)}
+.lbl{margin:0;font-size:1.02cqw;color:#CFC3E0}
+.gal{margin:0;font-family:'Alegreya',serif;font-weight:900;font-size:2.5cqw;color:#FFF1C4;line-height:1}
+.cat{margin:0;font-size:.88cqw;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#E9B9B9}
+.pens{position:relative;border-radius:50%;padding:.7cqw;background:radial-gradient(circle,rgba(170,200,255,.35) 0%,rgba(90,110,200,.15) 60%,rgba(0,0,0,0) 72%)}
+#pensPic{width:100%;aspect-ratio:1/1;border-radius:50%;overflow:hidden;background:#2B2E5A;box-shadow:0 0 0 .3cqw #A9B7E0,0 0 2.2cqw rgba(160,190,255,.6);display:flex;align-items:center;justify-content:center;color:#C9D3F2;font-weight:700;font-size:1.1cqw;text-align:center}
+#pensPic img{width:100%;height:100%;object-fit:cover}
+#pensPic.swirl{animation:swirl 1.2s ease-in-out}
+@keyframes swirl{0%{filter:blur(0) brightness(1);transform:rotate(0)}50%{filter:blur(6px) brightness(1.6);transform:rotate(200deg) scale(.9)}100%{filter:blur(0) brightness(1);transform:rotate(360deg)}}
+.duelbox{width:56cqw;padding:2cqw 2.4cqw;border-radius:1.6cqw;background:radial-gradient(ellipse at 50% 0%,#3A2C66 0%,#1A1433 70%);border:.15cqw solid #D9A441;box-shadow:0 1.4cqw 3.6cqw rgba(0,0,0,.7);display:flex;flex-direction:column;align-items:center;gap:1cqw;text-align:center;font-family:'Nunito',sans-serif;color:#F3E6CF}
+.duelbox h2{margin:0;font-family:'Alegreya',serif;font-size:3.4cqw;color:#F6C766;min-height:4cqw}
+.glass{width:100%;height:1.1cqw;border-radius:.6cqw;background:rgba(255,255,255,.1);overflow:hidden}
+#duelSand{height:100%;width:100%;background:linear-gradient(90deg,#1D6B3A,#3FB56A);transition:width .25s linear}
+.dans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9cqw;width:100%}
+.dans button{min-height:4.6cqw;border-radius:1cqw;background:rgba(255,255,255,.07);color:#FFF1C4;border:.15cqw solid #6A5FA8;font:900 2cqw 'Nunito',sans-serif;cursor:pointer}
+.dans button:hover{border-color:#D9A441}
+.dans button.right{background:#3FB59A;border-color:#3FB59A;color:#0E2A22}
+.dans button.wrong{background:#7A1616;border-color:#B3262A}
 .bgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6cqw}
 .bdg{display:flex;flex-direction:column;align-items:center;gap:.35cqw;padding:.5cqw .2cqw;border-radius:.8cqw;border:0;background:transparent;color:#F3E6CF;font-family:'Nunito',sans-serif;font-size:.85cqw;font-weight:800;text-align:center}
 .bdg:hover,.bdg:focus-visible,.bdg.sel{background:rgba(255,255,255,.07);outline:none}
@@ -290,11 +339,16 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
     <div class="dim"></div>
     <div class="head">
       <button class="back" data-go="home">‹ Castle</button>
-      <div><h2 class="title">Room of Requirement</h2><p class="sub">Special quests from the Headmaster</p></div>
+      <div><h2 class="title">Room of Requirement</h2><p class="sub">Special quests from the Headmaster, games and duels</p></div>
       <div class="kids" data-kids></div>
     </div>
-    <div class="panel" style="left:2.4%;right:2.4%;top:15%;bottom:4%;padding:1.6cqw 1.8cqw;overflow:auto">
-      <div class="cards" id="questList"></div>
+    <div class="rorL">
+      <div class="sechead"><h3>The Headmaster's Quests</h3><span>New quests appear when Dad adds them</span></div>
+      <div id="questList" class="qlist"></div>
+    </div>
+    <div class="rorR">
+      <section class="pnl"><div class="sechead"><h3 style="color:#7FD3C8">The Forbidden Forest</h3><span>Approved games</span></div><div id="gameGrid" class="ggrid"></div></section>
+      <section class="pnl" style="flex:1;display:flex;flex-direction:column;gap:.6cqw"><h3 class="ph">Wizard Duel: Gryffindor vs. Slytherin</h3><p id="duelText" style="margin:0;font-size:1.1cqw;line-height:1.45"></p><button class="btn" id="duelGo" style="margin-top:auto">Start the duel</button></section>
     </div>
   </section>
 
@@ -303,23 +357,52 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
     <div class="dim"></div>
     <div class="head">
       <button class="back" data-go="home">‹ Castle</button>
-      <div><h2 class="title">My Wizard Profile</h2><p class="sub">Your house, your Galleons and your badges</p></div>
+      <div><h2 class="title">My Wizard Profile</h2><p class="sub">Badges, Galleons, the Sorting Hat and the Pensieve</p></div>
       <div class="kids" data-kids></div>
     </div>
-    <div class="panel" style="left:2.4%;top:15%;width:30%;bottom:4%;padding:1.6cqw;display:flex;flex-direction:column;align-items:center;gap:.8cqw;text-align:center">
-      <div id="crest"></div>
-      <h3 id="profName" style="margin:0;font-family:'Alegreya',serif;font-size:2.4cqw;color:#FBE5B6"></h3>
-      <p id="profHouse" style="margin:0;font-size:1.2cqw;font-weight:900"></p>
-      <div class="parch" style="width:100%;padding:1cqw;border-radius:1cqw"><p style="margin:0;font-size:.9cqw;font-weight:900;color:#7A4A14;letter-spacing:.08em">GALLEONS</p><p id="profGal" style="margin:.2cqw 0 0;font-family:'Alegreya',serif;font-size:2.8cqw;font-weight:900;color:#7A1616"></p><p style="margin:0;font-size:.85cqw">Given by Dad and Mom</p></div>
-      <p id="profWand" style="margin:0;font-size:1.05cqw;color:#CFC3E0"></p>
-      <button class="btn" id="sortAgain" style="margin-top:auto">Watch my Sorting again</button>
+    <div class="prfL">
+      <section class="parch idcard">
+        <div style="display:flex;align-items:center;gap:1cqw"><span class="bigav" id="profAv"></span><div><h3 id="profName"></h3><p id="profHouse"></p></div></div>
+        <div class="pbar" role="progressbar" aria-label="Progress to Second-Year"><div id="profBar"></div></div>
+        <p id="badgeCount" style="margin:0;font-size:1.02cqw"></p>
+        <p id="profWand" style="margin:0;font-size:1cqw;font-weight:800;color:#6B3A14"></p>
+      </section>
+      <section class="pnl" style="display:flex;align-items:center;gap:1.2cqw">
+        <svg viewBox="0 0 58 58" aria-hidden="true" style="width:4.2cqw;height:4.2cqw;flex:none"><ellipse cx="29" cy="44" rx="20" ry="6" fill="#B07A1E"/><rect x="9" y="30" width="40" height="14" fill="#D9A441"/><ellipse cx="29" cy="30" rx="20" ry="6" fill="#F6C766"/><ellipse cx="29" cy="22" rx="16" ry="5" fill="#F6C766" stroke="#B07A1E"/></svg>
+        <div style="flex:1"><p class="lbl">Galleons · from Dad and Mom</p><p id="profGal" class="gal"></p><p id="profGoal" class="lbl" style="margin-top:.3cqw"></p></div>
+      </section>
+      <section class="pnl" style="flex:1;display:flex;flex-direction:column;gap:.6cqw">
+        <div style="display:flex;align-items:center;gap:.7cqw"><svg viewBox="0 0 24 24" style="width:2.2cqw;height:2.2cqw" aria-hidden="true"><path d="M12 2l5 13H7zM3 18c2-2 16-2 18 0-2 2-16 2-18 0z" stroke="#F6C766" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h3 class="ph" style="font-size:1.6cqw">The Sorting Hat</h3></div>
+        <p id="sortText" style="margin:0;font-size:1.1cqw;line-height:1.45"></p>
+        <button class="btn" id="sortAgain" style="margin-top:auto"></button>
+      </section>
     </div>
-    <div class="panel" style="left:34.4%;right:2.4%;top:15%;bottom:4%;padding:1.4cqw 1.8cqw;display:flex;flex-direction:column;gap:.7cqw">
-      <div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="margin:0;font-family:'Alegreya',serif;font-size:1.9cqw;color:#F6C766">My badges</h3><span id="badgeCount" style="font-size:.95cqw;color:#CFC3E0;font-weight:800"></span></div>
-      <div class="bgrid" id="badgeGrid"></div>
-      <div class="parch" id="badgeInfo" style="margin-top:auto;padding:1cqw 1.3cqw;border-radius:1cqw;font-size:1cqw;line-height:1.45"></div>
-    </div>
+    <section class="pnl prfM">
+      <div class="sechead"><h3>My badges</h3><span>Tap a badge</span></div>
+      <p class="cat">Who I'm becoming</p>
+      <div class="bgrid" id="badgeGrid1"></div>
+      <div class="bgrid cat" style="margin-top:.2cqw"><span style="grid-column:span 2">What I can do</span><span>Trust</span><span>Milestone</span></div>
+      <div class="bgrid" id="badgeGrid2"></div>
+      <div class="parch" id="badgeInfo" style="margin-top:auto;padding:.9cqw 1.2cqw;border-radius:1cqw;font-size:1.02cqw;line-height:1.4"></div>
+    </section>
+    <section class="pnl prfR">
+      <h3 class="ph" style="color:#9FC4FF">The Pensieve</h3>
+      <p style="margin:0;font-size:1.05cqw;color:#CFC3E0">Swirl the silver memories to see a moment from your life.</p>
+      <div class="pens"><div id="pensPic"><span>Memory photo</span></div></div>
+      <p id="pensCap" style="margin:0;min-height:1.4cqw;text-align:center;font-size:1.05cqw;font-weight:800;color:#E3E9FF"></p>
+      <button class="btn" id="pensGo" style="background:#3A4A8F;color:#fff;border-color:#A9B7E0">Swirl for a memory</button>
+      <a id="pensAlbum" target="_blank" rel="noopener" style="text-align:center;font-weight:800;font-size:1.05cqw;color:#F6DDA4"></a>
+    </section>
   </section>
+
+  <!-- WIZARD DUEL -->
+  <div class="modal" id="duel"><div class="duelbox">
+    <p id="duelTop" class="cat" style="margin:0;color:#CFC3E0"></p>
+    <div class="glass"><div id="duelSand"></div></div>
+    <h2 id="duelQ"></h2>
+    <div id="duelAns" class="dans"></div>
+    <div id="duelEnd" style="display:none;flex-direction:column;align-items:center;gap:.8cqw"></div>
+  </div></div>
 
   <!-- WAND SHOP -->
   <div class="modal" id="wandShop"><div class="parch" style="width:88cqw;padding:1.4cqw 1.8cqw;border-radius:1.4cqw;box-shadow:0 .6cqw 1.8cqw rgba(0,0,0,.6);display:flex;flex-direction:column;gap:.8cqw">
@@ -571,7 +654,7 @@ document.addEventListener('click', function (e) {
   if (t.dataset.go) { e.preventDefault(); show(t.dataset.go); return; }
   if (t.dataset.soon) { toast('The castle elves are still building ' + t.dataset.soon + '. Coming soon!'); return; }
   if (t.dataset.boy) { S.boy = t.dataset.boy; S.shoutTo = null; load(); return; }
-  if (t.dataset.close) { $(t.dataset.close).classList.remove('on'); return; }
+  if (t.dataset.close) { if (t.dataset.close === 'duel' && DUEL) { DUEL.done = true; clearInterval(DUEL.t); } $(t.dataset.close).classList.remove('on'); return; }
   if (t.dataset.done || t.dataset.self) {
     var id = t.dataset.done || t.dataset.self, it = findItem(id); if (!it) return;
     var wasDone = t.dataset.done ? it.done : it.self;
@@ -657,7 +740,7 @@ function renderOffice(p) {
     + BADGES.filter(function (x) { return x[1] !== 'mile'; }).map(function (x) { var on = bb.badges.indexOf(x[0]) >= 0; return '<button class="pb' + (on ? ' on' : '') + '" data-award="' + esc(x[0]) + '" data-aon="' + (on ? '0' : '1') + '">' + (on ? '✓ ' : '') + esc(x[0]) + '</button>'; }).join('')
     + '</div><p class="note" style="margin-top:8px">Tap to award, tap again to take back. The Wizard\'s Hat comes on its own at 6 badges.</p></div>';
   h += '<div class="pp"><h2>Room of Requirement quests</h2>' + (p.quests.length ? p.quests.map(function (q) { return '<div class="prow"><b style="font-size:14px">' + esc(q.title) + ' <span style="color:#CFC3E0;font-weight:700">· ' + esc(q.who || 'Everyone') + (q.pts ? ' · +' + q.pts : '') + '</span></b><button class="pb' + (q.active ? ' on' : '') + '" data-qrow="' + q.row + '" data-qon="' + (q.active ? '0' : '1') + '" style="min-height:36px;font-size:13px">' + (q.active ? 'Showing' : 'Hidden') + '</button></div>'; }).join('') : '<p class="note">No quests yet.</p>')
-    + '<label class="l">New quest</label><input id="qTitle" class="pin" placeholder="Build a fort for your brothers"><label class="l">What to do</label><input id="qDesc" class="pin" placeholder="Use blankets and chairs. Invite Jack in."><label class="l">Link (Google Doc, Sheet or site, optional)</label><input id="qLink" class="pin" placeholder="https://docs.google.com/..."><div class="grid2"><div><label class="l">Who</label><select id="qWho" class="pin">' + ['Everyone'].concat(boys).map(function (b) { return '<option>' + esc(b) + '</option>'; }).join('') + '</select></div><div><label class="l">Points</label><input id="qPts" class="pin" type="number" value="15"></div></div><div style="height:10px"></div><button class="pb main" id="qAdd">Add quest</button></div>';
+    + '<label class="l">New quest</label><input id="qTitle" class="pin" placeholder="Build a fort for your brothers"><label class="l">Kind (small label, optional)</label><input id="qKind" class="pin" placeholder="Wizard\'s Workshop, Kindness quest, Leadership quest…"><label class="l">What to do</label><input id="qDesc" class="pin" placeholder="Use blankets and chairs. Invite Jack in."><label class="l">Link (Google Doc, Sheet or site, optional)</label><input id="qLink" class="pin" placeholder="https://docs.google.com/..."><div class="grid2"><div><label class="l">Who</label><select id="qWho" class="pin">' + ['Everyone'].concat(boys).map(function (b) { return '<option>' + esc(b) + '</option>'; }).join('') + '</select></div><div><label class="l">Points</label><input id="qPts" class="pin" type="number" value="15"></div></div><div style="height:10px"></div><button class="pb main" id="qAdd">Add quest</button></div>';
   h += '<div class="pp"><h2>Award a good deed · +10</h2><div style="display:flex;gap:6px;margin-bottom:8px">' + boys.map(function (b) { return '<button class="pb' + (P.deedBoy === b ? ' on' : '') + '" data-deedboy="' + esc(b) + '" style="flex:1">' + esc(b) + '</button>'; }).join('') + '</div><div class="grid2">'
     + ['Helped a brother', 'Helped Mom', 'Took initiative', 'No complaining', 'Brave bite', 'Was kind', 'Owl letter mission'].map(function (d) { return '<button class="pb" data-deed="' + d + '">' + d + '</button>'; }).join('') + '</div></div>';
   h += '<div class="pp"><h2>Add a one-time duty</h2><label class="l">Duty</label><input id="dDuty" class="pin" placeholder="Eat all of your lunch"><div class="grid2"><div><label class="l">Who</label><select id="dWho" class="pin">' + boys.concat(['Everyone']).map(function (b) { return '<option' + (P.dutyBoy === b ? ' selected' : '') + '>' + esc(b) + '</option>'; }).join('') + '</select></div><div><label class="l">When</label><select id="dDay" class="pin"><option value="today">Today</option><option value="tomorrow">Tomorrow</option></select></div></div>'
@@ -695,7 +778,7 @@ $('office').addEventListener('click', function (e) {
   else if (t.dataset.bboy) { P.badgeBoy = t.dataset.bboy; renderOffice(P.data); }
   else if (t.dataset.award) prun('awardBadge', [P.badgeBoy, t.dataset.award, t.dataset.aon === '1'], t.dataset.aon === '1' ? t.dataset.award + ' awarded to ' + P.badgeBoy + '!' : 'Badge taken back');
   else if (t.dataset.qrow) prun('setQuestActive', [Number(t.dataset.qrow), t.dataset.qon === '1'], 'Quest updated');
-  else if (t.id === 'qAdd') prun('addQuest', [$('qTitle').value.trim(), $('qDesc').value.trim(), $('qLink').value.trim(), Number($('qPts').value), $('qWho').value], 'Quest added');
+  else if (t.id === 'qAdd') prun('addQuest', [$('qTitle').value.trim(), $('qDesc').value.trim(), $('qLink').value.trim(), Number($('qPts').value), $('qWho').value, $('qKind').value.trim()], 'Quest added');
 });
 
 
@@ -748,32 +831,97 @@ function renderClasses() {
       + '</div></div></section>';
   }).join('') : '<p style="font-size:1.3cqw;grid-column:1/-1">No classes yet. Dad or Mom can add them in the Classes tab.</p>';
 }
+function linkLabel(u) { return /docs\.google\.com\/spreadsheets/.test(u) ? ['SHEET', 'Open the sheet (Google Sheet)'] : /docs\.google\.com\/(document|presentation)/.test(u) ? ['DOC', 'Open the plan (Google Doc)'] : ['DOC', 'Open it']; }
 function renderRor() {
   var list = S.st.quests || [];
   $('questList').innerHTML = list.length ? list.map(function (q) {
-    return '<div class="ccard' + (q.done ? ' done' : '') + '"><h4>' + esc(q.title) + '</h4><p>' + esc(q.desc) + '</p>'
-      + '<div style="display:flex;gap:.6cqw;align-items:center;margin-top:auto;flex-wrap:wrap">'
-      + (q.link ? '<a class="chip" href="' + esc(q.link) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Open it</a>' : '')
-      + '<button class="btn" data-quest="' + esc(q.id) + '" style="' + (q.wait ? 'background:#8E7CD8;color:#120C26;border-color:#B9ABF0' : q.done ? 'background:#3FB59A;color:#0E2A22;border-color:#3FB59A' : '') + '">' + (q.wait ? '⏳ Waiting for Dad or Mom' : q.done ? 'Done today! ✓' : 'I did it!') + '</button>'
-      + (q.pts ? '<b style="color:#F6C766;font-size:1cqw">+' + q.pts + '</b>' : '') + '</div></div>';
-  }).join('') : '<p style="font-size:1.3cqw">The room is quiet today. Check back for new quests!</p>';
+    var L = q.link ? linkLabel(q.link) : null;
+    return '<article class="parch qcard"><div><p class="k">' + esc((q.kind ? q.kind + ' · ' : '') + 'for ' + q.who) + '</p><h4>' + esc(q.title) + '</h4>' + (q.desc ? '<p class="d">' + esc(q.desc) + '</p>' : '') + '</div>'
+      + '<div class="acts">' + (L ? '<a class="open" href="' + esc(q.link) + '" target="_blank" rel="noopener">' + (L[0] === 'SHEET' ? '<svg viewBox="0 0 24 24" style="width:1.5cqw;height:1.5cqw" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16" stroke="#2A170C" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg viewBox="0 0 24 24" style="width:1.5cqw;height:1.5cqw" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" stroke="#2A170C" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>') + esc(L[1]) + '</a>' : '')
+      + '<button class="dn' + (q.wait ? ' w' : q.done ? ' ok' : '') + '" data-quest="' + esc(q.id) + '">' + (q.wait ? '⏳ Waiting for Dad or Mom' : q.done ? 'Done today! ✓' : 'Done!' + (q.pts ? ' +' + q.pts + ' for Gryffindor' : '')) + '</button></div></article>';
+  }).join('') : '<div class="pnl"><p style="margin:0;font-size:1.2cqw">The room is quiet today. Check back soon. The Headmaster is planning something!</p></div>';
+  var g = S.st.games || [];
+  $('gameGrid').innerHTML = g.length ? g.map(function (x) {
+    return x.locked ? '<div class="lk"><svg viewBox="0 0 24 24" style="width:1.5cqw;height:1.5cqw" aria-hidden="true"><path d="M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" stroke="#A99CC6" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + esc(x.name) + '<br>Unlocks with ' + esc(x.lock) + '</span></div>' : '<a href="' + esc(x.link) + '" target="_blank" rel="noopener">' + esc(x.name) + '</a>';
+  }).join('') : '<p style="grid-column:1/-1;margin:0;font-size:1.05cqw;color:#CFC3E0">No games yet. Dad or Mom can add them in the Games tab.</p>';
+  var lvl = duelLevel();
+  $('duelText').textContent = 'Work as a team: answer 10 ' + (lvl === 0 ? 'counting puzzles' : 'math facts') + ' before Slytherin\'s hourglass runs out.' + (S.st.duelDone ? ' You already beat Slytherin today. Play again for fun!' : ' Win to earn +10 for Gryffindor.');
 }
 function renderProfile() {
   var b = boyObj(), c = HOUSE[b.house] || HOUSE.Gryffindor;
-  $('crest').innerHTML = crestSvg(b.house, '9cqw');
+  $('profAv').innerHTML = avatar(b);
   $('profName').textContent = b.name;
-  $('profHouse').innerHTML = '<span style="color:' + c[1] + '">' + esc(b.house) + '</span> <span style="color:#CFC3E0;font-weight:700">· ' + c[2] + '</span>';
-  $('profGal').textContent = (b.galleons || 0).toLocaleString();
-  $('profWand').textContent = b.wand ? 'Wand: ' + b.wand : 'No wand yet. Visit the Wand Shop!';
-  $('sortAgain').style.display = b.sorted ? 'inline-flex' : 'none';
   var have = b.badges || [], n = BADGES.filter(function (x) { return x[1] !== 'mile' && have.indexOf(x[0]) >= 0; }).length;
+  var year = n >= 6 ? 'Second-Year Wizard' : 'First-Year Wizard';
+  $('profHouse').innerHTML = (b.sorted ? esc(b.house) + ' · ' : '') + year;
+  $('profBar').style.width = Math.min(100, Math.round(n / 6 * 100)) + '%';
   $('badgeCount').textContent = n + ' of 6 badges toward the Wizard\'s Hat';
-  $('badgeGrid').innerHTML = BADGES.map(function (x, i) {
+  $('profWand').textContent = b.wand ? 'Wand: ' + b.wand : 'No wand yet. Visit the Wand Shop!';
+  $('profGal').textContent = (b.galleons || 0).toLocaleString();
+  $('profGoal').textContent = b.goalFor ? 'Saving for: ' + b.goalFor + (b.goal ? ' · ' + b.galleons + ' of ' + b.goal : '') : 'Spend them or save them for something big.';
+  $('sortText').innerHTML = b.sorted ? 'The Hat has spoken: you belong in <b style="color:' + (b.house === 'Gryffindor' ? '#F6C766' : c[1]) + '">' + esc(b.house) + '</b>!' : 'You haven\'t been sorted yet. Put on the Hat and find your house!';
+  $('sortAgain').textContent = b.sorted ? 'Visit the Sorting Hat again' : 'Begin the Sorting Ceremony';
+  function tile(x, i) {
     var on = have.indexOf(x[0]) >= 0 || (x[1] === 'mile' && n >= 6), sh = SHAPE[x[1]][0];
-    return '<button class="bdg' + (S.badgeSel === i ? ' sel' : '') + '" data-badge="' + i + '"><span class="o" style="clip-path:' + sh + ';background:' + (on ? '#D9A441' : '#4E4482') + '"><span class="i" style="clip-path:' + sh + ';background:' + (on ? 'radial-gradient(circle at 40% 35%,#A92E2E,#5E1010)' : '#241B45') + '"><svg viewBox="0 0 24 24" style="width:2.2cqw;height:2.2cqw"><path d="' + x[2] + '" stroke="' + (on ? '#F6C766' : '#7D739E') + '" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>' + esc(x[0]) + '</button>';
-  }).join('');
+    return '<button class="bdg' + (S.badgeSel === i ? ' sel' : '') + '" data-badge="' + i + '"><span class="o" style="clip-path:' + sh + ';background:' + (on ? '#D9A441' : '#4E4482') + '"><span class="i" style="clip-path:' + sh + ';background:' + (on ? 'radial-gradient(circle at 40% 35%,#A92E2E,#5E1010)' : '#241B45') + '"><svg viewBox="0 0 24 24" style="width:2.2cqw;height:2.2cqw"><path d="' + x[2] + '" stroke="' + (on ? '#F6C766' : '#7D739E') + '" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span><span style="color:' + (on ? '#FFF1C4' : '#A99CC6') + '">' + esc(x[0]) + '</span></button>';
+  }
+  $('badgeGrid1').innerHTML = BADGES.slice(0, 4).map(function (x, i) { return tile(x, i); }).join('');
+  $('badgeGrid2').innerHTML = BADGES.slice(4).map(function (x, i) { return tile(x, i + 4); }).join('');
   var x = BADGES[S.badgeSel], earned = have.indexOf(x[0]) >= 0 || (x[1] === 'mile' && n >= 6);
-  $('badgeInfo').innerHTML = '<b style="font-family:Alegreya,serif;font-size:1.5cqw;color:#5A1414">' + esc(x[0]) + '</b> <span style="color:#6B3A14">· ' + SHAPE[x[1]][1] + ' · ' + (earned ? 'Earned!' : 'Not yet') + '</span><br><b style="color:#7A1616">Builds:</b> ' + esc(x[3]) + '<br><b>Earn it by:</b> ' + esc(x[4]) + '<br><b>Unlocks:</b> ' + esc(x[5]);
+  $('badgeInfo').innerHTML = '<b style="font-family:Alegreya,serif;font-size:1.6cqw;color:#5A1414">' + esc(x[0]) + '</b> <span style="color:#6B3A14">· ' + SHAPE[x[1]][1] + ' · ' + (earned ? 'Earned!' : 'Not earned yet') + '</span><br><b style="color:#7A1616">Builds:</b> ' + esc(x[3]) + '<br><b>Earn it by:</b> ' + esc(x[4]) + '<br><b>Unlocks:</b> ' + esc(x[5]);
+  var a = $('pensAlbum'); if (b.album) { a.href = b.album; a.textContent = 'Open ' + b.name + '\'s memory album'; a.style.display = ''; } else a.style.display = 'none';
+  if (!S.pensShown) { $('pensPic').innerHTML = '<span>' + ((S.st.memories || []).length ? 'Swirl to see a memory' : 'No memories yet.<br>Dad or Mom can add them.') + '</span>'; $('pensCap').textContent = ''; }
+}
+function swirlMemory() {
+  var m = S.st.memories || []; if (!m.length) { toast('Dad or Mom can add memories in the Memories tab'); return; }
+  var pick = m[Math.floor(Math.random() * m.length)]; if (m.length > 1) while (pick === S.pensLast) pick = m[Math.floor(Math.random() * m.length)];
+  S.pensLast = pick; S.pensShown = true;
+  var el = $('pensPic'); el.classList.remove('swirl'); void el.offsetWidth; el.classList.add('swirl');
+  function put(src) { setTimeout(function () { el.innerHTML = src ? '<img src="' + src + '" alt="">' : '<span>That memory is hiding.</span>'; $('pensCap').textContent = pick.caption || ''; }, 600); }
+  if (/^https?:/.test(pick.photo)) put(pick.photo);
+  else if (S.imgs[pick.photo]) put(S.imgs[pick.photo]);
+  else google.script.run.withSuccessHandler(function (r) { if (r && r[pick.photo]) S.imgs[pick.photo] = r[pick.photo]; put(r && r[pick.photo]); }).getImages([pick.photo]);
+}
+function duelLevel() { var v = boyObj().view || 'Words'; return v === 'Pictures' ? 0 : v === 'Short words' ? 1 : 2; }
+function duelQuestion(lvl) {
+  var q, ans;
+  if (lvl === 0) { ans = 1 + Math.floor(Math.random() * 5); q = '★'.repeat(ans); }
+  else if (lvl === 1) { var a = Math.floor(Math.random() * 6), b = Math.floor(Math.random() * 5); ans = a + b; q = a + ' + ' + b; }
+  else { var t = Math.floor(Math.random() * 3), x = 2 + Math.floor(Math.random() * 8), y = 2 + Math.floor(Math.random() * 8);
+    if (t === 0) { ans = x + y; q = x + ' + ' + y; } else if (t === 1) { var s = x + y; ans = x; q = s + ' − ' + y; } else { ans = x * y; q = x + ' × ' + y; } }
+  var opts = [ans]; while (opts.length < 4) { var o = ans + Math.floor(Math.random() * 7) - 3; if (o >= (lvl === 0 ? 1 : 0) && opts.indexOf(o) < 0) opts.push(o); }
+  opts.sort(function () { return Math.random() - .5 });
+  return { q: q, ans: ans, opts: opts };
+}
+var DUEL = null;
+function startDuel() {
+  var lvl = duelLevel(), secs = lvl === 0 ? 75 : lvl === 1 ? 70 : 60;
+  DUEL = { lvl: lvl, n: 0, total: 10, secs: secs, left: secs, done: false };
+  $('duelEnd').style.display = 'none'; $('duelAns').style.display = 'grid'; $('duel').classList.add('on');
+  clearInterval(DUEL.t); DUEL.t = setInterval(function () { if (!DUEL || DUEL.done) return; DUEL.left -= .25; $('duelSand').style.width = Math.max(0, DUEL.left / DUEL.secs * 100) + '%'; if (DUEL.left <= 0) endDuel(false); }, 250);
+  nextDuelQ();
+}
+function nextDuelQ() {
+  var d = DUEL; d.cur = duelQuestion(d.lvl);
+  $('duelTop').textContent = (d.lvl === 0 ? 'How many stars? · ' : 'Spell ') + (d.n + 1) + ' of ' + d.total + ' · Slytherin\'s hourglass is running!';
+  $('duelQ').textContent = d.cur.q + (d.lvl === 0 ? '' : ' = ?');
+  $('duelAns').innerHTML = d.cur.opts.map(function (o) { return '<button data-duel="' + o + '">' + o + '</button>'; }).join('');
+}
+function answerDuel(btn) {
+  var d = DUEL; if (!d || d.done || d.lock) return;
+  var v = Number(btn.dataset.duel);
+  if (v === d.cur.ans) { btn.classList.add('right'); burstAt(btn); d.lock = true; setTimeout(function () { d.lock = false; d.n++; if (d.n >= d.total) endDuel(true); else nextDuelQ(); }, 350); }
+  else { btn.classList.add('wrong'); d.left = Math.max(0, d.left - 3); }
+}
+function endDuel(win) {
+  var d = DUEL; d.done = true; clearInterval(d.t);
+  $('duelAns').style.display = 'none'; $('duelQ').textContent = win ? 'Gryffindor wins!' : 'Slytherin wins this time…';
+  $('duelTop').textContent = win ? 'You answered all ' + d.total + ' before the sand ran out!' : 'You answered ' + d.n + ' of ' + d.total + '. Practice and try again!';
+  var already = S.st.duelDone;
+  $('duelEnd').innerHTML = (win ? '<p style="margin:0;font-size:1.3cqw">' + (already ? 'You already earned today\'s duel points. Great practice!' : (S.st.auto ? '+10 for Gryffindor!' : '+10 for Gryffindor once Dad or Mom OK it.')) + '</p>' : '')
+    + '<div style="display:flex;gap:.8cqw"><button class="btn" data-duelagain="1">Duel again</button><button class="btn" data-close="duel">Close</button></div>';
+  $('duelEnd').style.display = 'flex';
+  if (win) { burstAt($('duelQ')); if (!already) run('duelWin', [S.boy, 10], function (st) { S.st = st; render(); }); }
 }
 function renderWandShop() {
   var b = boyObj(), st = b.wandStage, favs = b.favs || [];
@@ -800,6 +948,9 @@ document.addEventListener('click', function (e) {
   var t = e.target.closest('button, a'); if (!t || !S.st) return;
   if (t.id === 'wandPill') { S.favSel = null; renderWandShop(); $('wsInfo').textContent = ''; $('wandShop').classList.add('on'); return; }
   if (t.id === 'sortPrompt' || t.id === 'sortAgain') { openSorting(); return; }
+  if (t.id === 'pensGo') { swirlMemory(); return; }
+  if (t.id === 'duelGo' || t.dataset.duelagain) { startDuel(); return; }
+  if (t.dataset.duel != null && t.closest('#duel')) { answerDuel(t); return; }
   if (t.dataset.badge) { S.badgeSel = Number(t.dataset.badge); renderProfile(); return; }
   if (t.dataset.lesson) { var L = (S.st.classes || []).filter(function (x) { return x.id === t.dataset.lesson; })[0]; if (!L) return; if (L.done && !L.wait && !S.st.auto) { toast('Dad or Mom already approved this one!'); return; } if (!L.done) burstAt(t); L.done = !L.done; L.wait = L.done && !S.st.auto; renderClasses(); run('doQuest', [S.boy, L.id, 'Lesson: ' + L.name, L.pts], function (st) { S.st = st; render(); }); return; }
   if (t.dataset.quest) { var q = (S.st.quests || []).filter(function (x) { return x.id === t.dataset.quest; })[0]; if (!q) return; if (q.done && !q.wait && !S.st.auto) { toast('Dad or Mom already approved this one!'); return; } if (!q.done) burstAt(t); q.done = !q.done; q.wait = q.done && !S.st.auto; renderRor(); run('doQuest', [S.boy, q.id, q.title, q.pts], function (st) { S.st = st; render(); }); return; }
