@@ -692,14 +692,15 @@ function show(view) {
 function render() {
   if (!S.st) return;
   var b = boyObj();
-  var key = WANDS[(b.wand || '').toLowerCase()];
-  $('stage').className = 'stage' + (key ? ' w-' + key : '');
-  if (key && !S.cur[key]) { S.cur[key] = 1; var cst = document.createElement('style'); cst.textContent = '.w-' + key + ',.w-' + key + ' *{cursor:url(img/cursors/' + key + '.svg) 2 2,auto!important}'; document.head.appendChild(cst); }
+  var key = WANDS[(b.wand || '').toLowerCase()] || 'starter';
+  $('stage').className = 'stage';
+  document.body.className = document.body.className.replace(/\bw-\S+/g, '').trim() + ' w-' + key;
+  if (!S.cur[key]) { S.cur[key] = 1; var cst = document.createElement('style'); cst.textContent = 'body.w-' + key + ',body.w-' + key + ' *:not(#parent):not(#parent *){cursor:url(img/cursors/' + key + '.svg) 2 2,auto!important}'; document.head.appendChild(cst); }
   // home
   $('cardName').textContent = b.name; $('kidCard').setAttribute('aria-label', LOCKED ? 'Open my Wizard Profile' : 'Switch wizard'); $('cardHouse').textContent = b.house || 'Gryffindor';
   $('cardAv').innerHTML = avatar(b);
   $('wandPill').textContent = b.wand ? 'Wand: ' + b.wand : ({ pick: 'Choose your wand ✨', wait: 'The wandmaker is thinking…', 'try': 'Your wand is ready to try!' })[b.wandStage] || 'Choose your wand';
-  $('sortPrompt').style.display = b.sorted ? 'none' : 'block';
+  $('sortPrompt').style.display = 'block'; $('sortPrompt').textContent = b.sorted ? 'Visit the Sorting Hat' : 'Put on the Sorting Hat!'; $('sortPrompt').classList.toggle('glow', !b.sorted);
   var q = nextQuest();
   $('questWhen').textContent = '✦ Your Next Quest' + (q.when ? ' · ' + q.when : '');
   $('questText').textContent = q.text; $('questText').style.fontSize = q.text.length > 24 ? '1.4cqw' : '1.75cqw';
