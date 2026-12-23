@@ -579,7 +579,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 <div id="parent">
   <div style="display:flex;justify-content:space-between;align-items:center"><h1>Headmaster's Office</h1><a href="#" id="toCastle" style="color:#F6DDA4;font-weight:800">Castle ›</a></div>
   <p style="margin:0;color:#CFC3E0">For Dad &amp; Mom only</p>
-  <div id="pinBox" class="pp"><h2>Enter your PIN</h2><input id="pinIn" class="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><div style="height:10px"></div><button class="pb main" id="pinGo">Open</button><p id="pinErr" style="color:#FF9C9C;font-weight:800"></p></div>
+  <div id="pinWait" class="pp" style="display:none"><h2>Opening the office…</h2><p class="note">The owls are fetching today's news.</p></div><div id="pinBox" class="pp"><h2>Enter your PIN</h2><input id="pinIn" class="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><div style="height:10px"></div><button class="pb main" id="pinGo">Open</button><p id="pinErr" style="color:#FF9C9C;font-weight:800"></p></div>
   <div id="office" style="display:none"></div>
 </div>
 
@@ -928,16 +928,18 @@ function findItem(id) { var f = null; S.st.slots.forEach(function (s) { s.items.
 /* ---------- Headmaster's Office ---------- */
 function openParent() {
   $('kidsWrap').style.display = 'none'; $('parent').classList.add('on'); stopAlarm(); document.body.className = document.body.className.replace(/\bw-\S+/g, '').trim(); $('scrModal').classList.remove('on');
-  try { S.pin = localStorage.getItem('wizPin') || sessionStorage.getItem('wizPin') || ''; } catch (e) {}
-  if (S.pin) unlock(S.pin);
+  try { S.pin = localStorage.getItem('wizPin') || sessionStorage.getItem('wizPin') || ''; var at = Number(localStorage.getItem('wizPinAt') || 0); if (S.pin && Date.now() - at > 24 * 3600000) { localStorage.removeItem('wizPin'); sessionStorage.removeItem('wizPin'); S.pin = ''; } } catch (e) {}
+  if (S.pin) { $('pinBox').style.display = 'none'; $('pinWait').style.display = ''; unlock(S.pin); }
 }
 $('pinGo').addEventListener('click', function () { unlock($('pinIn').value); });
 $('pinIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') unlock(this.value); });
 function unlock(pin) {
   google.script.run.withSuccessHandler(function (p) {
-    S.pin = pin; try { localStorage.setItem('wizPin', pin); } catch (e) {}
-    $('pinBox').style.display = 'none'; $('office').style.display = 'block'; renderOffice(p); startAutoRefresh();
-  }).withFailureHandler(function () { $('pinErr').textContent = 'That PIN did not work.'; try { localStorage.removeItem('wizPin'); sessionStorage.removeItem('wizPin'); } catch (e) {} }).parentState(pin);
+    var fresh = S.pin !== pin || !localStorage.getItem('wizPinAt'); S.pin = pin; try { localStorage.setItem('wizPin', pin); if (fresh) localStorage.setItem('wizPinAt', String(Date.now())); } catch (e) {}
+    $('pinWait').style.display = 'none'; $('pinBox').style.display = 'none'; $('office').style.display = 'block'; renderOffice(p); startAutoRefresh();
+  }).withFailureHandler(function (err) { $('pinWait').style.display = 'none'; $('pinBox').style.display = '';
+    if (/wrong pin/i.test(String(err && err.message || err))) { $('pinErr').textContent = 'That PIN did not work.'; try { localStorage.removeItem('wizPin'); localStorage.removeItem('wizPinAt'); sessionStorage.removeItem('wizPin'); } catch (e) {} S.pin = ''; }
+    else { $('pinErr').textContent = 'The owls could not reach the castle. Press Open to try again.'; $('pinIn').value = S.pin || pin; } }).parentState(pin);
 }
 var P = { deedBoy: null, dutyBoy: null, dutyDay: 'today', dutyTime: 'After school' };
 function prun(fn, args, msg) {
@@ -1086,7 +1088,7 @@ $('office').addEventListener('click', function (e) {
   var t = e.target.closest('button'); if (!t) return; P.lastBtn = t;
   if (t.dataset.jump) { var k = t.dataset.jump, sec = $('sec-' + k); if (sec && sec.closest('details') && !sec.closest('details').open) { sec.closest('details').open = true; P.setupOpen = true; } if (sec) window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY - 118, behavior: 'smooth' }); return; }
   if (t.id === 'pRefresh') { refreshOffice(true); return; }
-  if (t.id === 'pLock') { try { localStorage.removeItem('wizPin'); sessionStorage.removeItem('wizPin'); } catch (e2) {} S.pin = ''; $('office').style.display = 'none'; $('pinBox').style.display = ''; $('pinIn').value = ''; $('pinErr').textContent = 'Locked. Enter the PIN to open the office.'; return; }
+  if (t.id === 'pLock') { try { localStorage.removeItem('wizPin'); localStorage.removeItem('wizPinAt'); sessionStorage.removeItem('wizPin'); } catch (e2) {} S.pin = ''; $('office').style.display = 'none'; $('pinBox').style.display = ''; $('pinIn').value = ''; $('pinErr').textContent = 'Locked. Enter the PIN to open the office.'; return; }
   if (t.id === 'muteGo') { try { localStorage.setItem('wizMute', pMuted() ? '0' : '1'); } catch (e2) {} parentBeep(); renderOffice(P.data); ptoast(pMuted() ? 'Beeping muted on this device' : 'Beeping is on for this device'); return; }
   if (t.dataset.stopb) { prun('stopScreen', [t.dataset.stopb], t.dataset.stopb + '\'s timer is stopped'); return; }
   if (t.dataset.revb) { prun('reviveScreen', [t.dataset.revb, t.dataset.revn], t.dataset.revn + ' is available again for ' + t.dataset.revb); return; }
