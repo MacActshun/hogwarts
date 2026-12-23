@@ -694,7 +694,7 @@ function render() {
   var b = boyObj();
   var key = WANDS[(b.wand || '').toLowerCase()] || 'starter';
   $('stage').className = 'stage';
-  document.body.className = document.body.className.replace(/\bw-\S+/g, '').trim() + ' w-' + key;
+  document.body.className = document.body.className.replace(/\bw-\S+/g, '').trim() + ($('parent').classList.contains('on') ? '' : ' w-' + key);
   if (!S.cur[key]) { S.cur[key] = 1; var cst = document.createElement('style'); cst.textContent = 'body.w-' + key + ',body.w-' + key + ' *:not(#parent):not(#parent *){cursor:url(img/cursors/' + key + '.svg) 2 2,auto!important}'; document.head.appendChild(cst); }
   // home
   $('cardName').textContent = b.name; $('kidCard').setAttribute('aria-label', LOCKED ? 'Open my Wizard Profile' : 'Switch wizard'); $('cardHouse').textContent = b.house || 'Gryffindor';
@@ -926,7 +926,7 @@ function findItem(id) { var f = null; S.st.slots.forEach(function (s) { s.items.
 
 /* ---------- Headmaster's Office ---------- */
 function openParent() {
-  $('kidsWrap').style.display = 'none'; $('parent').classList.add('on'); stopAlarm(); $('scrModal').classList.remove('on');
+  $('kidsWrap').style.display = 'none'; $('parent').classList.add('on'); stopAlarm(); document.body.className = document.body.className.replace(/\bw-\S+/g, '').trim(); $('scrModal').classList.remove('on');
   try { S.pin = localStorage.getItem('wizPin') || sessionStorage.getItem('wizPin') || ''; } catch (e) {}
   if (S.pin) unlock(S.pin);
 }
