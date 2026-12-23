@@ -111,6 +111,25 @@ label.l{display:block;font-size:13px;font-weight:800;color:#CFC3E0;margin:10px 0
 
 /* new rooms */
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2cqw}
+.lesson{position:absolute;left:2.9%;right:2.9%;top:14.5%;padding:1.1cqw 1.6cqw;display:flex;align-items:center;gap:1.2cqw;border-radius:1.2cqw;background:radial-gradient(ellipse at 45% 35%,#FBE5B6 0%,#F0CD93 60%,#DDAA6A 100%);color:#2A170C;box-shadow:0 .6cqw 1.6cqw rgba(0,0,0,.5),inset 0 0 0 .15cqw rgba(130,80,25,.35);font-family:'Nunito',sans-serif}
+.lesson .lk{margin:0;font-size:.95cqw;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#6B3A14}
+.lesson .lt{margin:.15cqw 0 0;font-family:'Alegreya',serif;font-size:1.75cqw;font-weight:800;color:#2A170C}
+.lesson a,.lesson button{min-height:3.2cqw;padding:0 1.3cqw;border-radius:.9cqw;font:800 1.15cqw 'Nunito',sans-serif;display:inline-flex;align-items:center;cursor:pointer;text-decoration:none}
+.lesson a{background:#FFF6E0;color:#5A1414;border:.15cqw solid #B8862E}
+.lesson button{background:#7A1616;color:#FBE5B6;border:.15cqw solid #D9A441}
+.lesson button.done{background:#3FB59A;color:#0E2A22;border-color:#3FB59A}
+.classgrid{position:absolute;left:2.9%;right:2.9%;top:28%;bottom:4%;display:grid;gap:1.3cqw}
+.classgrid.nolesson{top:15%}
+.cls{display:flex;flex-direction:column;overflow:hidden;background:rgba(26,19,52,.94);border:1px solid rgba(232,184,90,.45);border-radius:1.3cqw;box-shadow:0 .7cqw 1.9cqw rgba(0,0,0,.45);font-family:'Nunito',sans-serif;min-height:0}
+.cls .ic{flex:none;height:8cqw;display:flex;align-items:center;justify-content:center}
+.cls .ic svg{width:4cqw;height:4cqw}
+.cls .bd{padding:.3cqw 1.3cqw 1.3cqw;display:flex;flex-direction:column;gap:.7cqw;flex:1;min-height:0}
+.cls h3{margin:0;font-family:'Alegreya',serif;font-size:1.85cqw;color:#FFF1C4;line-height:1.05}
+.cls .ds{margin:0;font-size:1.1cqw;color:#CFC3E0}
+.cls .ln{margin-top:auto;display:flex;flex-direction:column;gap:.6cqw;overflow:auto}
+.cls .ln a,.cls .ln span{display:flex;align-items:center;justify-content:center;min-height:3.2cqw;border-radius:.9cqw;background:rgba(255,255,255,.08);border:.15cqw solid var(--c);font-weight:800;font-size:1.1cqw;color:#F6DDA4;text-decoration:none;text-align:center;padding:0 .6cqw}
+.cls .ln a:hover,.cls .ln a:focus-visible{background:rgba(255,255,255,.18);color:#fff;outline:none;box-shadow:0 0 1cqw var(--c)}
+.cls .ln span{opacity:.6;font-weight:700;font-size:1cqw}
 .ccard{display:flex;flex-direction:column;gap:.5cqw;padding:1.2cqw 1.3cqw;border-radius:1.2cqw;background:rgba(255,255,255,.06);border:1px solid rgba(110,95,170,.55);color:#F3E6CF;text-decoration:none;font-family:'Nunito',sans-serif}
 a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw rgba(255,205,110,.45);outline:none}
 .ccard h4{margin:0;font-family:'Alegreya',serif;font-size:1.5cqw;color:#FBE5B6}
@@ -248,12 +267,11 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
     <div class="dim"></div>
     <div class="head">
       <button class="back" data-go="home">‹ Castle</button>
-      <div><h2 class="title">Hogwarts Classes</h2><p class="sub">Your school and learning spells</p></div>
+      <div><h2 class="title">Hogwarts Classes</h2><p class="sub">Learn, practice, master</p></div>
       <div class="kids" data-kids></div>
     </div>
-    <div class="panel" style="left:2.4%;right:2.4%;top:15%;bottom:4%;padding:1.6cqw 1.8cqw;overflow:auto">
-      <div class="cards" id="classList"></div>
-    </div>
+    <div id="lessonBar" class="lesson" hidden></div>
+    <div id="classList" class="classgrid"></div>
   </section>
 
   <!-- ROOM OF REQUIREMENT -->
@@ -674,12 +692,36 @@ S.badgeSel = 0; S.favSel = null; S.sortStep = 0;
 function crestSvg(house, size) { var c = HOUSE[house] || HOUSE.Gryffindor; return '<svg viewBox="0 0 24 24" style="width:' + size + ';height:' + size + '"><path d="M12 2l8 3v6c0 5.5-3.5 9.5-8 11-4.5-1.5-8-5.5-8-11V5z" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1.4"/><path d="M12 7l1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 13.2l-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" fill="' + c[1] + '"/></svg>'; }
 function wandKey(name) { return WANDS[(name || '').toLowerCase()]; }
 function wandMeta(key) { for (var i = 0; i < WMETA.length; i++) if (WMETA[i][0] === key) return WMETA[i]; return null; }
+var CLASSMETA = {
+  'School': { c: '#E8B85A', d: 'Your school sign-in', i: '<path d="M3 10l9-5 9 5-9 5zM7 12v4c0 1.5 2.5 3 5 3s5-1.5 5-3v-4" />' },
+  'Charms': { c: '#5B7CF0', d: 'Coding and computers', i: '<path d="M4 7l4 4-4 4M11 17h9" />' },
+  'The Library': { c: '#D9A441', d: 'Reading and stories', i: '<path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13" />' },
+  'Arithmancy': { c: '#3FB59A', d: 'Math and puzzles', i: '<path d="M5 5h6M8 2v6M14 5h6M5 16h6M14 15l5 5M19 15l-5 5" />' },
+  'Potions': { c: '#B65ADB', d: 'Science and experiments', i: '<path d="M9 3h6M10 3v5L5.5 17a3 3 0 0 0 2.7 4.3h7.6a3 3 0 0 0 2.7-4.3L14 8V3M7.5 14h9" />' },
+  'Magical Creatures': { c: '#E07A3E', d: 'Animals and nature', i: '<path d="M7 10a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM17 10a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM10 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM14 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM12 11c-3 0-6 4.5-6 7 0 1.7 1.5 2.5 3 2.5s2-.8 3-.8 1.5.8 3 .8 3-.8 3-2.5c0-2.5-3-7-6-7z" />' }
+};
+var CLASSORDER = ['School', 'Charms', 'The Library', 'Arithmancy', 'Potions', 'Magical Creatures'];
 function renderClasses() {
-  var list = S.st.classes || [];
-  $('classList').innerHTML = list.length ? list.map(function (c) {
-    if (!c.link) return '<div class="ccard"><h4>' + esc(c.name) + '</h4><p>Dad or Mom will add the link soon.</p></div>';
-    return '<a class="ccard" href="' + esc(c.link) + '" target="_blank" rel="noopener"><h4>' + esc(c.name) + '</h4><p>' + esc(c.note || 'Tap to open') + '</p></a>';
-  }).join('') : '<p style="font-size:1.3cqw">No classes yet. Dad or Mom can add them in the Classes tab.</p>';
+  var list = S.st.classes || [], groups = {}, order = [];
+  list.forEach(function (c) { if (!groups[c.cls]) { groups[c.cls] = []; order.push(c.cls); } groups[c.cls].push(c); });
+  order.sort(function (a, b) { var x = CLASSORDER.indexOf(a), y = CLASSORDER.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
+  var lesson = list.filter(function (c) { return c.lesson; })[0], bar = $('lessonBar'), grid = $('classList');
+  if (lesson) {
+    bar.hidden = false;
+    bar.innerHTML = '<svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;width:2.4cqw;height:2.4cqw"><path d="M12 2.5l2.9 6.2 6.6.7-5 4.5 1.4 6.6L12 17.2l-5.9 3.3 1.4-6.6-5-4.5 6.6-.7z" fill="#7A1616"/></svg>'
+      + '<div style="flex:1"><p class="lk">Today\'s lesson</p><p class="lt">' + esc(lesson.cls) + ': ' + esc(lesson.note || lesson.name) + '</p></div>'
+      + (lesson.link ? '<a href="' + esc(lesson.link) + '" target="_blank" rel="noopener">Open ' + esc(lesson.name) + '</a>' : '')
+      + (lesson.pts ? '<button data-lesson="' + esc(lesson.id) + '" class="' + (lesson.done ? 'done' : '') + '">' + (lesson.done ? 'Done today! ✓' : 'I finished! +' + lesson.pts) + '</button>' : '');
+  } else { bar.hidden = true; bar.innerHTML = ''; }
+  grid.classList.toggle('nolesson', !lesson);
+  grid.style.gridTemplateColumns = 'repeat(' + Math.max(order.length, 1) + ', minmax(0, 1fr))';
+  grid.innerHTML = order.length ? order.map(function (k) {
+    var m = CLASSMETA[k] || { c: '#8E7CD8', d: '', i: '<path d="M12 3l2.5 6 6.5.5-5 4.3 1.6 6.4L12 17l-5.6 3.2L8 13.8 3 9.5 9.5 9z" />' };
+    return '<section class="cls" style="--c:' + m.c + '"><div class="ic" style="background:radial-gradient(circle at 50% 60%,' + m.c + ' 0%,rgba(30,22,58,0) 75%)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#FFF1C4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + m.i + '</svg></div>'
+      + '<div class="bd"><h3>' + esc(k) + '</h3><p class="ds">' + esc(m.d) + '</p><div class="ln">'
+      + groups[k].map(function (c) { return c.link ? '<a href="' + esc(c.link) + '" target="_blank" rel="noopener">' + esc(c.name) + '</a>' : '<span>' + esc(c.name) + ' (link coming soon)</span>'; }).join('')
+      + '</div></div></section>';
+  }).join('') : '<p style="font-size:1.3cqw;grid-column:1/-1">No classes yet. Dad or Mom can add them in the Classes tab.</p>';
 }
 function renderRor() {
   var list = S.st.quests || [];
@@ -734,6 +776,7 @@ document.addEventListener('click', function (e) {
   if (t.id === 'wandPill') { S.favSel = null; renderWandShop(); $('wsInfo').textContent = ''; $('wandShop').classList.add('on'); return; }
   if (t.id === 'sortPrompt' || t.id === 'sortAgain') { openSorting(); return; }
   if (t.dataset.badge) { S.badgeSel = Number(t.dataset.badge); renderProfile(); return; }
+  if (t.dataset.lesson) { var L = (S.st.classes || []).filter(function (x) { return x.id === t.dataset.lesson; })[0]; if (!L) return; if (!L.done) burstAt(t); L.done = !L.done; renderClasses(); run('doQuest', [S.boy, L.id, 'Lesson: ' + L.name, L.pts], function (st) { S.st = st; render(); }); return; }
   if (t.dataset.quest) { var q = (S.st.quests || []).filter(function (x) { return x.id === t.dataset.quest; })[0]; if (!q) return; if (!q.done) burstAt(t); q.done = !q.done; renderRor(); run('doQuest', [S.boy, q.id, q.title, q.pts], function (st) { S.st = st; render(); }); return; }
   if (t.dataset.wand) {
     var b = boyObj(), m = wandMeta(t.dataset.wand); wandInfo(t.dataset.wand);
