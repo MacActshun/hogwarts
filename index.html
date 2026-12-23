@@ -258,8 +258,12 @@ var RULES = [['homework','homework','Homework'],['book time','homework','Book ti
 var S = { cur: {}, boy: START_BOY, st: null, imgs: {}, view: 'home', shoutTo: null, shoutWhy: null, pin: '' };
 var $ = function (id) { return document.getElementById(id); };
 function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-function run(fn, args, ok) {
-  var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) { toast(e && e.message === 'Wrong PIN' ? 'Wrong PIN' : 'The owl dropped that message. Try again.'); if (fn !== 'getState') console.log(e); });
+function run(fn, args, ok, tries) {
+  tries = tries || 0;
+  var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) {
+    if ((fn === 'getState' || fn === 'getImages') && tries < 4) { setTimeout(function () { run(fn, args, ok, tries + 1); }, 1500 * (tries + 1)); return; }
+    toast(e && e.message === 'Wrong PIN' ? 'Wrong PIN' : 'The owl dropped that message. Try again.');
+  });
   r[fn].apply(r, args);
 }
 function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('on'); }, 2600); }
