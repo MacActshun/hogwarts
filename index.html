@@ -119,6 +119,22 @@ button{font-family:inherit;cursor:pointer}
 @keyframes pspin{to{transform:rotate(360deg)}}
 .pb.flash{animation:pflash .9s ease}
 @keyframes pflash{0%{box-shadow:0 0 0 0 rgba(63,181,154,.9)}100%{box-shadow:0 0 0 14px rgba(63,181,154,0)}}
+.pnav{position:sticky;top:0;z-index:50;margin:0 -14px 6px;padding:8px 14px 8px;background:rgba(20,15,38,.96);border-bottom:1px solid rgba(232,184,90,.35);backdrop-filter:blur(6px)}
+.pnavtop{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.psync{font-size:13px;font-weight:800;color:#9FD8B8}
+.pb.mini{min-height:34px;padding:0 10px;font-size:13px}
+.pnavchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.pnavchips::-webkit-scrollbar{display:none}
+.pnc{flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid #4E4482;background:rgba(255,255,255,.04);color:#E9DCC4;font:800 13px 'Nunito',sans-serif;cursor:pointer;transition:background .15s ease,border-color .15s ease}
+.pnc:hover{border-color:#D9A441;background:rgba(217,164,65,.14)}
+.pnc.hot{background:#D9A441;border-color:#D9A441;color:#2A170C}
+.pgrp{margin:22px 2px 6px;font:900 13px 'Nunito',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#E9B9B9}
+.psetup{margin-top:8px}
+.psetup>summary{cursor:pointer;list-style:none;padding:12px 14px;border:1.5px dashed #4E4482;border-radius:14px;margin:22px 0 8px}
+.psetup>summary::-webkit-details-marker{display:none}
+.psetup>summary:before{content:'▸ ';color:#D9A441}
+.psetup[open]>summary:before{content:'▾ '}
+.psetup>summary span{display:block;margin-top:3px;font-size:12px;letter-spacing:0;text-transform:none;font-weight:700;color:#A99CC6}
 .ptoast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;z-index:200;max-width:90vw;padding:12px 20px;border-radius:14px;background:#163A31;border:2px solid #3FB59A;color:#DFFFF4;font:900 16px 'Nunito',sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .2s ease,transform .2s ease;pointer-events:none}
 .ptoast.on{opacity:1;transform:translate(-50%,0)}
 .ptoast.wait{background:#2A2350;border-color:#D9A441;color:#FFF1C4}
@@ -597,12 +613,32 @@ function owlSaving(fn, on) {
   if (!el) { el = document.createElement('div'); el.id = 'owlSave'; el.className = 'owlsave'; el.setAttribute('role', 'status'); $('stage').appendChild(el); }
   OWLN = Math.max(0, OWLN + (on ? 1 : -1));
   if (on) el.innerHTML = '<span class="owlico">🦉</span>' + OWLMSG[fn];
-  el.classList.toggle('on', OWLN > 0);
+  el.classList.toggle('on', OWLN > 0 || (typeof WQ !== 'undefined' && (WQ.busy || WQ.list.length > 0)));
+}
+/* check-offs: show instantly, save one at a time, take the Sheet's answer only when the line is empty */
+var WQ = { list: [], busy: false, last: null, err: false };
+function qrun(fn, args) { WQ.list.push([fn, args]); owlQueue(); if (!WQ.busy) qnext(); }
+function owlQueue() {
+  var n = WQ.list.length + (WQ.busy ? 1 : 0), el = document.getElementById('owlSave');
+  if (!el) { el = document.createElement('div'); el.id = 'owlSave'; el.className = 'owlsave'; el.setAttribute('role', 'status'); $('stage').appendChild(el); }
+  if (n) el.innerHTML = '<span class="owlico">🦉</span>' + (n > 1 ? 'Owls are carrying ' + n + ' messages to the Headmaster…' : 'An owl is delivering this to the Headmaster…');
+  el.classList.toggle('on', n > 0 || OWLN > 0);
+}
+function qnext() {
+  if (!WQ.list.length) {
+    WQ.busy = false; owlQueue();
+    if (WQ.err) { WQ.err = false; WQ.last = null; run('getState', [S.boy, S.st && S.st.dateKey], function (st) { S.st = st; render(); }); return; }
+    if (WQ.last) { S.st = WQ.last; WQ.last = null; render(); }
+    return;
+  }
+  WQ.busy = true; var j = WQ.list.shift(); owlQueue();
+  google.script.run.withSuccessHandler(function (st) { WQ.last = st; qnext(); })
+    .withFailureHandler(function (e) { WQ.err = true; var em = (e && e.message) || ''; if (/already|Dad or Mom/.test(em)) toast(em); qnext(); })[j[0]].apply(null, j[1]);
 }
 function run(fn, args, ok, tries) {
   tries = tries || 0;
   if (!tries) owlSaving(fn, true);
-  var ok0 = ok; ok = function (res) { if (OWLMSG[fn]) owlSaving(fn, false); return ok0 && ok0(res); };
+  var ok0 = ok; ok = function (res) { if (OWLMSG[fn]) owlSaving(fn, false); if (fn === 'getState' && (WQ.busy || WQ.list.length)) return; return ok0 && ok0(res); };
   var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) {
     if (OWLMSG[fn]) owlSaving(fn, false);
     if ((fn === 'getState' || fn === 'getImages') && tries < 4) { setTimeout(function () { run(fn, args, ok, tries + 1); }, 1500 * (tries + 1)); return; }
@@ -868,7 +904,7 @@ document.addEventListener('click', function (e) {
     if (t.dataset.done) it.done = !it.done; else { it.self = !it.self; if (it.self) it.done = true; }
     it.wait = it.done && !S.st.auto;
     renderOwlery(); $('questText') && render();
-    run(t.dataset.done ? 'toggleDone' : 'toggleSelf', [S.boy, id, it.label, it.pts], function (st) { S.st = st; render(); });
+    qrun(t.dataset.done ? 'toggleDone' : 'toggleSelf', [S.boy, id, it.label, it.pts]);
     return;
   }
   if (t.dataset.to) { S.shoutTo = t.dataset.to; renderOwlery(); return; }
@@ -890,29 +926,29 @@ function findItem(id) { var f = null; S.st.slots.forEach(function (s) { s.items.
 /* ---------- Headmaster's Office ---------- */
 function openParent() {
   $('kidsWrap').style.display = 'none'; $('parent').classList.add('on');
-  try { S.pin = sessionStorage.getItem('wizPin') || ''; } catch (e) {}
+  try { S.pin = localStorage.getItem('wizPin') || sessionStorage.getItem('wizPin') || ''; } catch (e) {}
   if (S.pin) unlock(S.pin);
 }
 $('pinGo').addEventListener('click', function () { unlock($('pinIn').value); });
 $('pinIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') unlock(this.value); });
 function unlock(pin) {
   google.script.run.withSuccessHandler(function (p) {
-    S.pin = pin; try { sessionStorage.setItem('wizPin', pin); } catch (e) {}
-    $('pinBox').style.display = 'none'; $('office').style.display = 'block'; renderOffice(p);
-  }).withFailureHandler(function () { $('pinErr').textContent = 'That PIN did not work.'; try { sessionStorage.removeItem('wizPin'); } catch (e) {} }).parentState(pin);
+    S.pin = pin; try { localStorage.setItem('wizPin', pin); } catch (e) {}
+    $('pinBox').style.display = 'none'; $('office').style.display = 'block'; renderOffice(p); startAutoRefresh();
+  }).withFailureHandler(function () { $('pinErr').textContent = 'That PIN did not work.'; try { localStorage.removeItem('wizPin'); sessionStorage.removeItem('wizPin'); } catch (e) {} }).parentState(pin);
 }
 var P = { deedBoy: null, dutyBoy: null, dutyDay: 'today', dutyTime: 'After school' };
 function prun(fn, args, msg) {
   var btn = P.lastBtn, sec = btn && btn.closest('.pp'), secIdx = sec ? Array.prototype.indexOf.call(document.querySelectorAll('#office .pp'), sec) : -1, label = btn ? btn.textContent : '';
   if (btn) btn.classList.add('busy');
-  ptoast('Saving… the owl is on its way', 'wait');
-  google.script.run.withSuccessHandler(function (p) {
+  ptoast('Saving… the owl is on its way', 'wait'); P.busy = (P.busy || 0) + 1;
+  google.script.run.withSuccessHandler(function (p) { P.busy--; P.lastSync = Date.now();
     var y = window.scrollY; renderOffice(p); window.scrollTo(0, y);
     if (msg) ptoast(msg);
     var s2 = secIdx >= 0 ? document.querySelectorAll('#office .pp')[secIdx] : null;
     if (s2) { s2.classList.add('saved'); setTimeout(function () { s2.classList.remove('saved'); }, 900);
       var same = Array.prototype.filter.call(s2.querySelectorAll('.pb'), function (b) { return b.textContent === label; })[0]; if (same) same.classList.add('flash'); }
-  }).withFailureHandler(function (e) { if (btn) btn.classList.remove('busy'); ptoast(e.message || 'Something went wrong. Try again.', true); })[fn].apply(null, [S.pin].concat(args));
+  }).withFailureHandler(function (e) { P.busy--; if (btn) btn.classList.remove('busy'); ptoast(e.message || 'Something went wrong. Try again.', true); })[fn].apply(null, [S.pin].concat(args));
 }
 function ptoast(m, err) {
   var el = document.getElementById('ptoastEl');
@@ -920,6 +956,53 @@ function ptoast(m, err) {
   var wait = err === 'wait';
   el.textContent = (err ? '' : '✓ ') + m; el.classList.toggle('err', !!err && !wait); el.classList.toggle('wait', wait); el.classList.add('on');
   clearTimeout(ptoast.t); if (!wait) ptoast.t = setTimeout(function () { el.classList.remove('on'); }, 2800);
+}
+var OFFICE_ORDER = [
+  ['grp', 'Every day'],
+  ['ok', 'Waiting for your OK', 'OK'], ['deed', 'Award a good deed', 'Good deed'], ['argue', 'When brothers argue', 'Argue'],
+  ['mine', 'Dad &amp; Mom', 'Our jobs'], ['duty', 'Add a one-time duty', 'One-time job'], ['screen', 'Screen time today', 'Screen'],
+  ['grp', 'Points'],
+  ['cup', 'The House Cup', 'House Cup'], ['recent', 'Recent points', 'Undo'],
+  ['setup', 'Magic &amp; setup'],
+  ['wand', 'The Wand Shop', 'Wands'], ['sort', 'The Sorting Hat', 'Sorting'], ['badges', 'Badges', 'Badges'], ['quests', 'Room of Requirement quests', 'Quests'], ['prophet', 'The Daily Prophet', 'Prophet']
+];
+function arrangeOffice(p) {
+  var box = $('office'), cards = Array.prototype.slice.call(box.querySelectorAll(':scope > .pp')), foot = box.querySelector(':scope > p.note:last-child'), msg = $('pmsg');
+  var byKey = {};
+  cards.forEach(function (c) { var t = (c.querySelector('h2') || {}).innerHTML || ''; OFFICE_ORDER.forEach(function (o) { if (o[2] && t.indexOf(o[1]) === 0) { byKey[o[0]] = c; c.id = 'sec-' + o[0]; } }); });
+  var pend = (p.pending || []).length;
+  var nav = '<div class="pnav"><div class="pnavtop"><span class="psync" id="psync">Up to date</span><span style="flex:1"></span><button class="pb mini" id="pRefresh" title="Refresh now">⟳ Refresh</button><button class="pb mini" id="pLock" title="Forget the PIN on this phone">Lock</button></div><div class="pnavchips">'
+    + OFFICE_ORDER.filter(function (o) { return o[2]; }).map(function (o) { return '<button class="pnc' + (o[0] === 'ok' && pend ? ' hot' : '') + '" data-jump="' + o[0] + '">' + o[2] + (o[0] === 'ok' && pend ? ' · ' + pend : '') + '</button>'; }).join('') + '</div></div>';
+  var frag = document.createElement('div'), setup = null;
+  frag.innerHTML = nav;
+  OFFICE_ORDER.forEach(function (o) {
+    if (o[0] === 'grp') { var g = document.createElement('h3'); g.className = 'pgrp'; g.innerHTML = o[1]; frag.appendChild(g); return; }
+    if (o[0] === 'setup') { setup = document.createElement('details'); setup.className = 'psetup'; setup.id = 'sec-setup'; if (P.setupOpen) setup.open = true; setup.innerHTML = '<summary class="pgrp">' + o[1] + ' <span>wands, houses, badges, quests, the Prophet</span></summary>'; setup.addEventListener('toggle', function () { P.setupOpen = setup.open; }); frag.appendChild(setup); return; }
+    var c = byKey[o[0]]; if (c) (setup || frag).appendChild(c);
+  });
+  box.innerHTML = ''; if (msg) box.appendChild(msg);
+  while (frag.firstChild) box.appendChild(frag.firstChild);
+  if (foot) box.appendChild(foot);
+  updSync();
+}
+function updSync() { var el = $('psync'); if (!el) return; var s = P.lastSync ? Math.round((Date.now() - P.lastSync) / 1000) : 0; el.textContent = s < 5 ? '✓ Up to date' : 'Updated ' + (s < 60 ? s + 's' : Math.round(s / 60) + 'm') + ' ago'; }
+function officeTyping() {
+  var a = document.activeElement; if (a && $('office').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return true;
+  return ['dDuty', 'qTitle', 'qDesc', 'qLink', 'qKind'].some(function (id) { var e = document.getElementById(id); return e && e.value.trim(); });
+}
+function refreshOffice(force) {
+  if (!S.pin || $('office').style.display === 'none' || !$('parent').classList.contains('on')) return;
+  if (!force && (P.busy > 0 || officeTyping() || document.visibilityState === 'hidden')) return;
+  var el = $('psync'); if (el && force) el.textContent = 'Checking with the owls…';
+  google.script.run.withSuccessHandler(function (p) { if (P.busy > 0 || (!force && officeTyping())) return; P.lastSync = Date.now(); var y = window.scrollY; renderOffice(p); window.scrollTo(0, y); })
+    .withFailureHandler(function () {}).parentState(S.pin);
+}
+function startAutoRefresh() {
+  P.lastSync = Date.now();
+  if (P.timer) return;
+  P.timer = setInterval(function () { refreshOffice(false); }, 20000);
+  setInterval(updSync, 5000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') refreshOffice(false); });
 }
 function renderOffice(p) {
   P.data = p; var boys = p.boys.map(function (b) { return b.name; });
@@ -993,10 +1076,14 @@ function renderOffice(p) {
   h += '<div class="pp"><h2>Recent points</h2>' + p.recent.map(function (r) { return '<div class="log"><span><b>' + (r.pts > 0 ? '+' : '') + r.pts + ' ' + esc(r.house) + '</b> · ' + esc(r.reason) + (r.boy ? ' · ' + esc(r.boy) : '') + '</span><button class="pb" style="min-height:34px;font-size:13px" data-undo="' + r.row + '" data-reason="' + esc(r.reason) + '">Undo</button></div>'; }).join('') + '</div>';
   h += '<p class="note" style="margin-top:16px;color:#A99CC6">Wands, houses, reading views and everything else: <a href="' + p.sheetUrl + '" target="_blank" style="color:#F6DDA4">open the Family Data sheet</a>.</p>';
   $('office').innerHTML = h;
+  arrangeOffice(p);
 }
 $('office').addEventListener('change', function (e) { var t = e.target; if (t.dataset && t.dataset.house) prun('setHouse', [t.dataset.house, t.value], t.dataset.house + ' will be sorted into ' + t.value); });
 $('office').addEventListener('click', function (e) {
   var t = e.target.closest('button'); if (!t) return; P.lastBtn = t;
+  if (t.dataset.jump) { var k = t.dataset.jump, sec = $('sec-' + k); if (sec && sec.closest('details') && !sec.closest('details').open) { sec.closest('details').open = true; P.setupOpen = true; } if (sec) window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY - 118, behavior: 'smooth' }); return; }
+  if (t.id === 'pRefresh') { refreshOffice(true); return; }
+  if (t.id === 'pLock') { try { localStorage.removeItem('wizPin'); sessionStorage.removeItem('wizPin'); } catch (e2) {} S.pin = ''; $('office').style.display = 'none'; $('pinBox').style.display = ''; $('pinIn').value = ''; $('pinErr').textContent = 'Locked. Enter the PIN to open the office.'; return; }
   if (t.dataset.revb) { prun('reviveScreen', [t.dataset.revb, t.dataset.revn], t.dataset.revn + ' is available again for ' + t.dataset.revb); return; }
   if (t.dataset.arg) { P.argBoy = t.dataset.arg; renderOffice(P.data); return; }
   if (t.dataset.hurt) { P.hurtBoy = t.dataset.hurt; renderOffice(P.data); return; }
@@ -1329,7 +1416,7 @@ function openSorting() {
       orb.innerHTML = houses.map(function (hs, k) { var a = k / 4 * Math.PI * 2 - Math.PI / 2, c = HOUSE[hs]; return '<span data-h="' + hs + '" style="--g:' + c[0] + ';transform:translate(' + (Math.cos(a) * 13.5).toFixed(2) + 'cqw,' + (Math.sin(a) * 13.5 + 1.5).toFixed(2) + 'cqw)">' + crestSvg(hs, '5cqw') + '</span>'; }).join('');
       orb.classList.add('on'); say('Where to put you…');
       var target = houses.indexOf(b.house); if (target < 0) target = 0;
-      var steps = 18 + target + 4 * 0, k = 0, delay = 90;
+      var steps = 16 + target, k = 0, delay = 90;
       (function hop() {
         if (!alive()) return;
         var spans = orb.querySelectorAll('span'); spans.forEach(function (s, j) { s.classList.toggle('hot', j === k % 4); });
@@ -1375,8 +1462,8 @@ document.addEventListener('click', function (e) {
   if (t.id === 'duelGo' || t.dataset.duelagain) { startDuel(); return; }
   if (t.dataset.duel != null && t.closest('#duel')) { answerDuel(t); return; }
   if (t.dataset.badge) { S.badgeSel = Number(t.dataset.badge); renderProfile(); return; }
-  if (t.dataset.lesson) { var L = (S.st.classes || []).filter(function (x) { return x.id === t.dataset.lesson; })[0]; if (!L) return; if (L.done && !L.wait && !S.st.auto) { toast('Dad or Mom already approved this one!'); return; } if (!L.done) burstAt(t); L.done = !L.done; L.wait = L.done && !S.st.auto; renderClasses(); run('doQuest', [S.boy, L.id, 'Lesson: ' + L.name, L.pts], function (st) { S.st = st; render(); }); return; }
-  if (t.dataset.quest) { var q = (S.st.quests || []).filter(function (x) { return x.id === t.dataset.quest; })[0]; if (!q) return; if (q.done && !q.wait && !S.st.auto) { toast('Dad or Mom already approved this one!'); return; } if (!q.done) burstAt(t); q.done = !q.done; q.wait = q.done && !S.st.auto; renderRor(); run('doQuest', [S.boy, q.id, q.title, q.pts], function (st) { S.st = st; render(); }); return; }
+  if (t.dataset.lesson) { var L = (S.st.classes || []).filter(function (x) { return x.id === t.dataset.lesson; })[0]; if (!L) return; if (L.done && !L.wait && !S.st.auto) { toast('Dad or Mom already approved this one!'); return; } if (!L.done) burstAt(t); L.done = !L.done; L.wait = L.done && !S.st.auto; renderClasses(); qrun('doQuest', [S.boy, L.id, 'Lesson: ' + L.name, L.pts]); return; }
+  if (t.dataset.quest) { var q = (S.st.quests || []).filter(function (x) { return x.id === t.dataset.quest; })[0]; if (!q) return; if (q.done && !q.wait && !S.st.auto) { toast('Dad or Mom already approved this one!'); return; } if (!q.done) burstAt(t); q.done = !q.done; q.wait = q.done && !S.st.auto; renderRor(); qrun('doQuest', [S.boy, q.id, q.title, q.pts]); return; }
   if (t.dataset.wand) {
     var b = boyObj(), m = wandMeta(t.dataset.wand); wandInfo(t.dataset.wand);
     if (b.wandStage === 'pick') { var i = S.favSel.indexOf(m[1]); if (i >= 0) S.favSel.splice(i, 1); else if (S.favSel.length < 3) S.favSel.push(m[1]); renderWandShop(); }
