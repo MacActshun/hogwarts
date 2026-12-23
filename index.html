@@ -715,6 +715,13 @@ function renderOffice(p) {
         + '<div style="height:8px"></div><button class="pb main" id="okAll">OK all ' + pend.length + '</button>'
       : '<p style="margin:4px 0;font-weight:800;color:#9FD8B8">All caught up!</p>')
     + '<div class="sw"><span><b>Auto-approve</b><br><span style="font-size:13px;color:#CFC3E0">On: check-offs count right away, no OK needed.</span></span><button class="pb' + (p.autoApprove ? ' on' : '') + '" id="autoSw">' + (p.autoApprove ? 'On' : 'Off') + '</button></div></div>';
+  P.pdWho = P.pdWho || 'Dad';
+  var pdl = (p.parentDuties || {})[P.pdWho] || [], pdh = (p.parentHouses || {})[P.pdWho] || '';
+  h += '<div class="pp"><h2>Dad &amp; Mom\'s duties today</h2><p class="note">Check off your own jobs. Points go straight to ' + esc(pdh || 'your house') + '. No OK needed. Add your jobs in the Everyday Duties tab with Who = Dad, Mom or Everyone.</p>'
+    + '<div class="chips">' + ['Dad', 'Mom'].map(function (w) { return '<button class="pb' + (w === P.pdWho ? ' on' : '') + '" data-pdwho="' + w + '">' + w + ' · ' + esc((p.parentHouses || {})[w] || '') + '</button>'; }).join(' ') + '</div>'
+    + (pdl.length ? pdl.map(function (s) { return '<p style="margin:10px 0 2px;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#F6C766">' + esc(s.time) + '</p>' + s.items.map(function (it) {
+        return '<div class="pend"><span class="rs">' + esc(it.label) + ' <span style="color:#F6C766;font-weight:900">+' + it.pts + '</span></span><button class="pb' + (it.done ? ' ok on' : '') + '" data-pd="' + esc(it.id) + '" data-pdl="' + esc(it.label) + '" data-pdp="' + it.pts + '">' + (it.done ? '✓ Done' : 'Done') + '</button></div>'; }).join(''); }).join('')
+      : '<p style="margin:6px 0 0;color:#CFC3E0">No jobs for ' + P.pdWho + ' today yet.</p>') + '</div>';
   h += '<div class="pp"><h2>The House Cup</h2><p class="note">Totals for this week. Gryffindor earns from the boys\' duties, shout-outs and good deeds.</p>'
     + '<div class="prow"><b>Gryffindor</b><span style="font-size:20px;font-weight:900;color:#F6C766">' + house('Gryffindor') + '</span></div>'
     + '<div class="prow"><b>Ravenclaw · Kristen</b><span style="font-weight:900">' + house('Ravenclaw') + '</span><button class="pb" data-h="Ravenclaw" data-p="5">+5</button><button class="pb" data-h="Ravenclaw" data-p="10">+10</button></div>'
@@ -754,6 +761,8 @@ function renderOffice(p) {
 $('office').addEventListener('change', function (e) { var t = e.target; if (t.dataset && t.dataset.house) prun('setHouse', [t.dataset.house, t.value], t.dataset.house + ' will be sorted into ' + t.value); });
 $('office').addEventListener('click', function (e) {
   var t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.pdwho) { P.pdWho = t.dataset.pdwho; renderOffice(P.data); return; }
+  if (t.dataset.pd) { prun('parentDuty', [P.pdWho, t.dataset.pd, t.dataset.pdl, Number(t.dataset.pdp)], t.classList.contains('on') ? 'Unchecked' : '+' + t.dataset.pdp + ' for ' + ((P.data.parentHouses || {})[P.pdWho] || P.pdWho)); return; }
   if (t.dataset.ok) { prun('approveRow', [Number(t.dataset.ok), t.dataset.ref], 'Approved!'); return; }
   if (t.dataset.no) { prun('rejectRow', [Number(t.dataset.no), t.dataset.ref], 'Sent back. The box is unchecked for him.'); return; }
   if (t.id === 'okAll') { prun('approveAll', [], 'All approved!'); return; }
