@@ -1030,8 +1030,8 @@ function renderOffice(p) {
   var hurtDuties = []; ((p.boyDuties || {})[P.hurtBoy] || []).forEach(function (s) { s.items.forEach(function (it) { if (!it.done && it.pts > 0) hurtDuties.push(it); }); });
   var argObj = p.boys.filter(function (b) { return b.name === P.argBoy; })[0] || {};
   var scrT = p.screenToday || [];
-  h += '<div class="pp"><h2>Screen time today</h2><p class="note">Set the minutes, setup time and points in the Screen Time tab. Revive lets a boy use one again today.</p>'
-    + (scrT.length ? scrT.map(function (s) { return '<div class="pend"><span class="rs"><b>' + esc(s.boy) + '</b> · ' + esc(s.name) + ' · ' + (s.off ? 'off at ' + esc(s.off) + (s.onTime === 'Yes' ? ' (on time)' : ' (late)') : 'timer running') + '</span><button class="pb" data-revb="' + esc(s.boy) + '" data-revn="' + esc(s.name) + '">Revive</button></div>'; }).join('') : '<p style="margin:4px 0 0;color:#CFC3E0">No screen time used yet today.</p>') + '</div>';
+  h += '<div class="pp"><h2>Screen time today</h2><p class="note">Set the minutes, setup time and points in the Screen Time tab. Stop timer ends a running timer and its alarm. Revive lets a boy use one again today.</p>'
+    + (scrT.length ? scrT.map(function (s) { return '<div class="pend"><span class="rs"><b>' + esc(s.boy) + '</b> · ' + esc(s.name) + ' · ' + (s.off ? 'off at ' + esc(s.off) + (s.onTime === 'Yes' ? ' (on time)' : s.onTime === 'Parent stopped' ? ' (you stopped it)' : ' (late)') : 'timer running') + '</span>' + (s.off ? '' : '<button class="pb" data-stopb="' + esc(s.boy) + '">Stop timer</button> ') + '<button class="pb" data-revb="' + esc(s.boy) + '" data-revn="' + esc(s.name) + '">Revive</button></div>'; }).join('') : '<p style="margin:4px 0 0;color:#CFC3E0">No screen time used yet today.</p>') + '</div>';
   h += '<div class="pp"><h2>When brothers argue</h2><p class="note">Who argued, and who was hurt? Then pick how he makes it right.</p>'
     + '<label class="l">Who argued or yelled</label><div class="chips">' + boys.map(function (b) { return '<button class="pb' + (b === P.argBoy ? ' on' : '') + '" data-arg="' + esc(b) + '">' + esc(b) + '</button>'; }).join(' ') + '</div>'
     + '<label class="l">Who was hurt</label><div class="chips">' + boys.filter(function (b) { return b !== P.argBoy; }).map(function (b) { return '<button class="pb' + (b === P.hurtBoy ? ' on' : '') + '" data-hurt="' + esc(b) + '">' + esc(b) + '</button>'; }).join(' ') + '</div>'
@@ -1085,6 +1085,7 @@ $('office').addEventListener('click', function (e) {
   if (t.dataset.jump) { var k = t.dataset.jump, sec = $('sec-' + k); if (sec && sec.closest('details') && !sec.closest('details').open) { sec.closest('details').open = true; P.setupOpen = true; } if (sec) window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY - 118, behavior: 'smooth' }); return; }
   if (t.id === 'pRefresh') { refreshOffice(true); return; }
   if (t.id === 'pLock') { try { localStorage.removeItem('wizPin'); sessionStorage.removeItem('wizPin'); } catch (e2) {} S.pin = ''; $('office').style.display = 'none'; $('pinBox').style.display = ''; $('pinIn').value = ''; $('pinErr').textContent = 'Locked. Enter the PIN to open the office.'; return; }
+  if (t.dataset.stopb) { prun('stopScreen', [t.dataset.stopb], t.dataset.stopb + '\'s timer is stopped'); return; }
   if (t.dataset.revb) { prun('reviveScreen', [t.dataset.revb, t.dataset.revn], t.dataset.revn + ' is available again for ' + t.dataset.revb); return; }
   if (t.dataset.arg) { P.argBoy = t.dataset.arg; renderOffice(P.data); return; }
   if (t.dataset.hurt) { P.hurtBoy = t.dataset.hurt; renderOffice(P.data); return; }
