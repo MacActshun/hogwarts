@@ -754,7 +754,7 @@ function render() {
   var key = WANDS[(b.wand || '').toLowerCase()] || 'starter';
   $('stage').className = 'stage';
   document.body.className = document.body.className.replace(/\bw-\S+/g, '').trim() + ($('parent').classList.contains('on') ? '' : ' w-' + key);
-  if (!S.cur[key]) { S.cur[key] = 1; var cst = document.createElement('style'); cst.textContent = 'body.w-' + key + ',body.w-' + key + ' *:not(#parent):not(#parent *){cursor:url(img/cursors/' + key + '.svg) 2 2,auto!important}'; document.head.appendChild(cst); }
+  if (!S.cur[key]) { S.cur[key] = 1; var cst = document.createElement('style'); cst.textContent = 'body.w-' + key + ',body.w-' + key + ' *:not(#parent):not(#parent *){cursor:url(img/cursors/' + key + '.svg?v=2) 2 2,auto!important}'; document.head.appendChild(cst); }
   // home
   $('cardName').textContent = b.name; $('kidCard').setAttribute('aria-label', LOCKED ? 'Open my Wizard Profile' : 'Switch wizard'); $('cardHouse').textContent = b.house || 'Gryffindor';
   $('cardAv').innerHTML = avatar(b);
