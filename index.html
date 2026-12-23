@@ -330,6 +330,63 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 
 @media (prefers-reduced-motion: reduce){.spark,.tip,.mote,.tw,.bob{animation:none!important}.mote,.spark{opacity:0}}
 
+
+/* ---------- Headmaster's Office: tabbed redesign ---------- */
+#parent{max-width:600px;font-size:16px;line-height:1.45}
+@media (min-width:1000px){#parent{max-width:1080px}.ppane.on{display:grid!important;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}.ppane .pintro,.ppane .ptiles{grid-column:1/-1}}
+#parent h1{font-size:28px}
+.pnav{margin:0 -14px 10px;padding:8px 14px 0;box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.pnavtop{flex-wrap:wrap;row-gap:6px}
+.kidl{font-size:12px;font-weight:800;color:#A99CC6}
+@media (max-width:520px){.ptlf{display:none!important}.ptls{display:inline!important}#psync{display:none}.kidl{display:none}.pnavtop{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.pnavtop .pb.mini{flex:none;padding:0 8px}.ptab{font-size:11px;padding:6px 2px 8px}.ptab .pti{font-size:18px}.ptabs{margin:0 -14px;padding:0 4px;gap:0}}
+.ptabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 10px}
+.ptabs::-webkit-scrollbar{display:none}
+.ptab{position:relative;flex:1 1 0;min-width:52px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 8px 9px;border:0;border-bottom:3px solid transparent;background:transparent;color:#BFB3DA;font:800 12.5px 'Nunito',sans-serif;cursor:pointer;transition:color .15s ease,border-color .15s ease,background .15s ease;border-radius:10px 10px 0 0}
+.ptab .pti{font-size:20px;line-height:1.1;filter:grayscale(.5);transition:filter .15s ease,transform .15s ease}
+.ptab:hover{color:#F3E6CF;background:rgba(255,255,255,.05)}
+.ptab:hover .pti{filter:none;transform:translateY(-1px)}
+.ptab.on{color:#F6C766;border-bottom-color:#D9A441;background:rgba(217,164,65,.10)}
+.ptab.on .pti{filter:none}
+.ptls{display:none}
+.psync{white-space:nowrap}
+.ptab i{position:absolute;top:3px;right:calc(50% - 26px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#E8433A;color:#fff;font:900 11px/18px 'Nunito',sans-serif;font-style:normal;box-shadow:0 0 0 2px #140F26}
+.ppane{display:none}
+.ppane.on{display:block;animation:pfade .2s ease}
+@keyframes pfade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.pintro{margin:6px 0 4px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,rgba(217,164,65,.16),rgba(122,22,22,.18));border:1px solid rgba(217,164,65,.35)}
+.pintro h2{margin:0 0 4px!important;font-size:24px!important}
+.pintro p{margin:0;color:#E9DCC4;font-size:15px}
+.peek{display:block;margin-top:8px;font-size:13px;font-weight:800;color:#A99CC6}
+.peek a{color:#F6DDA4;margin-left:6px;white-space:nowrap}
+.ptiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.ptile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:14px;border:2px solid #4E4482;background:#1E1640;color:#F3E6CF;text-align:left;cursor:pointer;transition:transform .12s ease,border-color .15s ease}
+.ptile:hover{transform:translateY(-2px);border-color:#D9A441}
+.ptile b{font:900 20px 'Nunito',sans-serif}
+.ptile span{font-size:13px;font-weight:700;color:#CFC3E0}
+.ptile.hot{border-color:#E8433A;background:linear-gradient(135deg,#3A1616,#1E1640)}
+.ptile.hot b{color:#FFB4A8}
+.ptile.warn b{color:#F6C766}
+.ptile.good b{color:#9FD8B8}
+.pp h2{display:flex;align-items:center;gap:8px}
+.pp h2 .ci{font-size:20px}
+.phelp{margin-left:auto;flex:none;width:30px;height:30px;border-radius:50%;border:2px solid #6A5FA8;background:transparent;color:#CFC3E0;font:900 15px 'Nunito',sans-serif;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.phelp:hover,.phelp.on{background:#F6DDA4;border-color:#F6DDA4;color:#2A170C}
+.phelpbox{display:none;margin:-2px 0 12px;padding:12px 14px;border-radius:12px;background:#F6EBD3;color:#2E2140;font-size:14px;line-height:1.45;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.phelpbox.on{display:block;animation:pfade .18s ease}
+.phelpbox p{margin:0 0 6px}.phelpbox p:last-child{margin:0}
+.phelpbox b{color:#7A1616}
+.pp.glow{box-shadow:0 0 0 3px #D9A441,0 0 24px rgba(217,164,65,.5)}
+.qa{border-top:1px solid #3A3168;padding:4px 0}
+.qa summary{cursor:pointer;list-style:none;padding:10px 4px;font-weight:800;color:#F3E6CF}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary:before{content:'＋';display:inline-block;width:22px;color:#D9A441}
+.qa[open] summary:before{content:'－'}
+.qa p{margin:0 0 10px 26px;color:#E9DCC4;font-size:15px}
+.steps>div{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid #3A3168}
+.steps b{flex:none;width:28px;height:28px;border-radius:50%;background:#D9A441;color:#2A170C;display:flex;align-items:center;justify-content:center;font-weight:900}
+.pp p.note{font-size:14px}
+.pb.dim{opacity:.45;border-style:dashed}
+.pb:focus-visible,.ptab:focus-visible,.phelp:focus-visible,.ptile:focus-visible{outline:3px solid #F6C766;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -962,33 +1019,110 @@ function ptoast(m, err) {
   el.textContent = (err ? '' : '✓ ') + m; el.classList.toggle('err', !!err && !wait); el.classList.toggle('wait', wait); el.classList.add('on');
   clearTimeout(ptoast.t); if (!wait) ptoast.t = setTimeout(function () { el.classList.remove('on'); }, 2800);
 }
-var OFFICE_ORDER = [
-  ['grp', 'Every day'],
-  ['ok', 'Waiting for your OK', 'OK'], ['deed', 'Award a good deed', 'Good deed'], ['argue', 'When brothers argue', 'Argue'],
-  ['mine', 'Dad &amp; Mom', 'Our jobs'], ['duty', 'Add a one-time duty', 'One-time job'], ['screen', 'Screen time today', 'Screen'],
-  ['grp', 'Points'],
-  ['cup', 'The House Cup', 'House Cup'], ['recent', 'Recent points', 'Undo'],
-  ['setup', 'Magic &amp; setup'],
-  ['wand', 'The Wand Shop', 'Wands'], ['sort', 'The Sorting Hat', 'Sorting'], ['badges', 'Badges', 'Badges'], ['quests', 'Room of Requirement quests', 'Quests'], ['prophet', 'The Daily Prophet', 'Prophet']
+var OFFICE_TABS = [
+  ['today', '☀️', 'Today', 'The everyday stuff. Start here: OK what the boys did, hand out good deeds, sort out arguments and watch screen time.', null],
+  ['owlery', '🦉', 'Owlery', 'The boys\' chore lists live in the Owlery. Here you check off your own jobs and add one-time jobs.', 'owlery'],
+  ['hall', '🏰', 'Great Hall', 'The Great Hall shows the House Cup and the Daily Prophet newspaper. Here you give house points, undo mistakes and change the riddle.', 'hall', 'Hall'],
+  ['classes', '📚', 'Classes', 'Classes are the learning websites the boys open from their castle.', 'classes'],
+  ['ror', '🚪', 'Room of Requirement', 'The Room of Requirement holds quests (big jobs for big points), screen time and games.', 'ror', 'Room'],
+  ['profiles', '🪄', 'Profiles', 'Each boy\'s profile shows his wand, his house and his badges. You decide all three in secret.', 'profile'],
+  ['help', '❓', 'Help', 'Quick answers. Tap any question.', null]
 ];
+var OFFICE_CARDS = [
+  ['ok', 'Waiting for your OK', 'today'], ['deed', 'Award a good deed', 'today'], ['argue', 'When brothers argue', 'today'], ['screen', 'Screen time today', 'today'],
+  ['mine', 'Dad &amp; Mom', 'owlery'], ['duty', 'Add a one-time duty', 'owlery'],
+  ['cup', 'The House Cup', 'hall'], ['recent', 'Recent points', 'hall'], ['prophet', 'The Daily Prophet', 'hall'],
+  ['quests', 'Room of Requirement quests', 'ror'],
+  ['wand', 'The Wand Shop', 'profiles'], ['sort', 'The Sorting Hat', 'profiles'], ['badges', 'Badges', 'profiles']
+];
+var OFFICE_ICON = { ok: '✅', deed: '⭐', argue: '🤝', screen: '📺', mine: '🧹', duty: '📝', cup: '🏆', recent: '↩️', prophet: '📰', quests: '🗝️', wand: '🪄', sort: '🎩', badges: '🏅' };
+var OFFICE_HELP = {
+  ok: ['When a boy taps "I did it" on a chore, it lands here and waits.', 'Until you OK it, his chore shows a little hourglass. After you tap ✓ OK, the points are added to Gryffindor.', 'Peek to make sure it\'s really done, then tap ✓ OK. "Not yet" sends it back so he can try again. Tired of approving? Turn on Auto-approve and points count right away.'],
+  deed: ['Gives a boy +10 for Gryffindor for something good you caught him doing.', 'It shows up in "What our family showed" in the Daily Prophet, with his name.', 'Tap the boy, then tap what he did. That\'s it. Wrong one? Undo it in Great Hall › Recent points.'],
+  argue: ['Tools for when brothers fight. Pick who argued and who was hurt first.', 'Make it right: the job moves to his list and the hurt brother gets the points. Repair mission: a "say sorry and do something kind" job appears on his list. Calm-down corner: his whole screen turns into a breathing exercise and feelings check until he finishes.', 'Start gentle (Calm-down corner), then use Make it right or a Repair mission. Taking points away is the last resort.'],
+  screen: ['Shows TV and Switch timers the boys started today.', 'When his timer ends, his Chromebook rings until he taps "I turned it off". On time = bonus points.', 'Stop timer ends a running timer and its alarm (no points). Revive lets him use that screen again today. Minutes and points are set in the Sheet, Screen Time tab.'],
+  mine: ['Your own jobs (Dad\'s and Mom\'s). They earn points for your house.', 'The boys see your house total go up in the House Cup. Good for showing them you do chores too.', 'Tap your name, then tap a job when it\'s done. No OK needed. Add or change your jobs in the Sheet, Everyday Duties tab, with Who = Dad or Mom.'],
+  duty: ['Adds a job for today only, like "Eat all your lunch" or "Clean the car".', 'It appears on that boy\'s Owlery list at the time you pick, worth the points you pick.', 'Type the job, pick the boy and the time, then Add. Everyday chores that repeat go in the Sheet instead (Everyday Duties tab).'],
+  cup: ['This week\'s House Cup totals.', 'Shown big in the Great Hall. The boys race Mom\'s and Dad\'s houses, and a secret Slytherin that grows every day.', 'Use +5 or +10 to give your house points. Slytherin is your secret lever: take points away when the boys win a battle against it.'],
+  recent: ['The last points given, newest first.', 'Undoing a row takes those points off the House Cup right away.', 'Tapped the wrong boy or the wrong deed? Find it here and tap Undo.'],
+  prophet: ['Words for the Daily Prophet, the newspaper in the Great Hall.', 'The riddle and the owl letter (a secret mission) appear on every boy\'s front page.', 'Change the text and tap Save. Family plans come from the Family Google Calendar and the Sheet\'s This Week tab.'],
+  quests: ['Quests are bigger jobs for bigger points, like building a fort or helping a neighbor.', 'Active quests appear as parchment cards in the Room of Requirement. He taps "I did it" and it waits for your OK.', 'Add one with a title and points. Turn a quest off when you don\'t want it showing anymore.'],
+  wand: ['Secret: each boy picks up to 3 favorite wands. You choose which one "chooses" him.', 'In the Wand Shop, every wand fizzles until he picks up the one you chose, then it lights up and becomes his cursor.', 'Tap the wand you want under his name. "Let him pick again" starts over.'],
+  sort: ['Secret: you choose each boy\'s house.', 'At the Sorting Ceremony the hat spins and always lands on the house you picked.', 'Pick a house from the list. "Sort again" lets him do the ceremony again.'],
+  badges: ['Badges are awards for big moments.', 'Badges show on his profile and can unlock games in the Room of Requirement.', 'Pick the boy, then tap a badge to give it. Tap again to take it back.']
+};
+var HELP_QA = [
+  ['What do I do every day?', 'Open the ☀️ Today tab. OK the chores waiting there, tap a good deed when you catch one, and that\'s it.'],
+  ['A boy says he did a chore but didn\'t.', 'In ☀️ Today › Waiting for your OK, tap "Not yet". It goes back on his list with no points.'],
+  ['I gave points to the wrong boy.', 'Go to 🏰 Great Hall › Recent points and tap Undo on that row.'],
+  ['I don\'t want to approve every chore.', 'In ☀️ Today, turn Auto-approve On. Chores count the moment he checks them.'],
+  ['The parent page is beeping.', 'A screen-time timer ended. In ☀️ Today › Screen time, tap Stop timer, or tap the 🔔 button to mute this phone.'],
+  ['How do I change chores or points?', 'Those live in the Family Data sheet, Everyday Duties tab. Changes show up within a minute.'],
+  ['How do I see what my boy sees?', 'Tap his name with ↗ at the top. His page opens in a new tab. Each tab here also has a "Peek" link.'],
+  ['Someone else picked up my phone.', 'Tap Lock at the top. The PIN is also forgotten on its own after 24 hours.']
+];
+function officeHelpCard(p) {
+  return '<div class="pp" data-card="help"><h2>❓ Quick answers</h2>' + HELP_QA.map(function (q) { return '<details class="qa"><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join('')
+    + '<p class="note" style="margin-top:12px">Everything else (chores, points, wands, classes, screen time minutes) lives in the <a href="' + p.sheetUrl + '" target="_blank" style="color:#F6DDA4">Family Data sheet ↗</a>.</p></div>';
+}
+function officeClassesCard(p) {
+  return '<div class="pp" data-card="classes"><h2>📚 Classes</h2><p class="note">Classes are set up in the Sheet, so this tab is a shortcut and a how-to.</p>'
+    + '<div class="steps"><div><b>1</b><span>Open the <a href="' + p.sheetUrl + '" target="_blank" style="color:#F6DDA4">Family Data sheet ↗</a>, Classes tab.</span></div>'
+    + '<div><b>2</b><span>Add a row: pick the Class (like Arithmancy), type the site name, paste its link, and choose Who.</span></div>'
+    + '<div><b>3</b><span>Want it to be today\'s lesson? Type Yes in "Today\'s lesson?" and set the points. The boy gets them after you OK it.</span></div></div></div>';
+}
 function arrangeOffice(p) {
-  var box = $('office'), cards = Array.prototype.slice.call(box.querySelectorAll(':scope > .pp')), foot = box.querySelector(':scope > p.note:last-child'), msg = $('pmsg');
+  var box = $('office'), cards = Array.prototype.slice.call(box.querySelectorAll(':scope > .pp')), msg = $('pmsg');
   var byKey = {};
-  cards.forEach(function (c) { var t = (c.querySelector('h2') || {}).innerHTML || ''; OFFICE_ORDER.forEach(function (o) { if (o[2] && t.indexOf(o[1]) === 0) { byKey[o[0]] = c; c.id = 'sec-' + o[0]; } }); });
-  var pend = (p.pending || []).length;
-  var nav = '<div class="pnav"><div class="pnavtop"><span class="psync" id="psync">Up to date</span>' + (p.boys || []).map(function (b) { return '<a class="pb mini kidlink" target="_blank" rel="noopener" title="Open ' + esc(b.name) + '\'s page in a new tab" href="?boy=' + encodeURIComponent(b.name) + '">' + esc(b.name) + ' ↗</a>'; }).join('') + '<span style="flex:1"></span><button class="pb mini" id="pRefresh" title="Refresh now">⟳ Refresh</button><button class="pb mini" id="pLock" title="Forget the PIN on this phone">Lock</button></div><div class="pnavchips">'
-    + OFFICE_ORDER.filter(function (o) { return o[2]; }).map(function (o) { return '<button class="pnc' + (o[0] === 'ok' && pend ? ' hot' : '') + '" data-jump="' + o[0] + '">' + o[2] + (o[0] === 'ok' && pend ? ' · ' + pend : '') + '</button>'; }).join('') + '</div></div>';
-  var frag = document.createElement('div'), setup = null;
-  frag.innerHTML = nav;
-  OFFICE_ORDER.forEach(function (o) {
-    if (o[0] === 'grp') { var g = document.createElement('h3'); g.className = 'pgrp'; g.innerHTML = o[1]; frag.appendChild(g); return; }
-    if (o[0] === 'setup') { setup = document.createElement('details'); setup.className = 'psetup'; setup.id = 'sec-setup'; if (P.setupOpen) setup.open = true; setup.innerHTML = '<summary class="pgrp">' + o[1] + ' <span>wands, houses, badges, quests, the Prophet</span></summary>'; setup.addEventListener('toggle', function () { P.setupOpen = setup.open; }); frag.appendChild(setup); return; }
-    var c = byKey[o[0]]; if (c) (setup || frag).appendChild(c);
+  cards.forEach(function (c) { var t = (c.querySelector('h2') || {}).innerHTML || ''; OFFICE_CARDS.forEach(function (o) { if (t.indexOf(o[1]) === 0) byKey[o[0]] = c; }); });
+  var pend = (p.pending || []).length, boys = (p.boys || []).map(function (b) { return b.name; });
+  P.tab = P.tab || (function () { try { return sessionStorage.getItem('wizTab'); } catch (e) { return ''; } })() || 'today';
+  var runs = (p.screenToday || []).filter(function (s) { return !s.off; }).length;
+  var nav = '<div class="pnav"><div class="pnavtop"><span class="psync" id="psync">Up to date</span><span style="flex:1"></span>'
+    + '<span class="kidl">See his page:</span>' + boys.map(function (b) { return '<a class="pb mini kidlink" target="_blank" rel="noopener" title="Open ' + esc(b) + '\'s castle in a new tab, exactly as he sees it" href="?boy=' + encodeURIComponent(b) + '">' + esc(b) + ' ↗</a>'; }).join('')
+    + '<button class="pb mini" id="pRefresh" title="Get the newest check-offs now (it also refreshes on its own every 20 seconds)">⟳</button><button class="pb mini" id="pLock" title="Lock the office and forget the PIN on this device">🔒 Lock</button></div>'
+    + '<div class="ptabs" role="tablist">' + OFFICE_TABS.map(function (t) {
+      var badge = t[0] === 'today' && (pend || runs) ? '<i>' + (pend || '⏳') + '</i>' : '';
+      return '<button class="ptab' + (P.tab === t[0] ? ' on' : '') + '" role="tab" aria-selected="' + (P.tab === t[0]) + '" data-ptab="' + t[0] + '" title="' + esc(t[3]) + '"><span class="pti">' + t[1] + '</span><span class="ptl"><span class="ptlf">' + t[2] + '</span><span class="ptls">' + (t[5] || t[2]) + '</span></span>' + badge + '</button>';
+    }).join('') + '</div></div>';
+  var frag = document.createElement('div'); frag.innerHTML = nav;
+  OFFICE_TABS.forEach(function (t) {
+    var pane = document.createElement('section'); pane.className = 'ppane' + (P.tab === t[0] ? ' on' : ''); pane.dataset.pane = t[0];
+    var peek = t[4] && boys.length ? '<span class="peek">Peek at ' + boys.map(function (b) { return '<a target="_blank" rel="noopener" href="?boy=' + encodeURIComponent(b) + '&page=' + t[4] + '" title="Opens ' + esc(b) + '\'s ' + esc(t[2]) + ' in a new tab">' + esc(b) + '\'s ↗</a>'; }).join(' ') + '</span>' : '';
+    var lead = t[0] === 'today' ? todaySummary(p, pend, runs) : '';
+    pane.innerHTML = '<div class="pintro"><h2>' + t[1] + ' ' + t[2] + '</h2><p>' + esc(t[3]) + '</p>' + peek + '</div>' + lead;
+    OFFICE_CARDS.forEach(function (o) {
+      var c = byKey[o[0]]; if (!c || o[2] !== t[0]) return;
+      c.id = 'sec-' + o[0]; c.dataset.card = o[0];
+      var h2 = c.querySelector('h2'); if (h2 && OFFICE_ICON[o[0]]) h2.innerHTML = '<span class="ci">' + OFFICE_ICON[o[0]] + '</span>' + h2.innerHTML;
+      var hp = OFFICE_HELP[o[0]];
+      if (hp && h2) {
+        var open = P.helpOpen && P.helpOpen[o[0]];
+        h2.insertAdjacentHTML('beforeend', '<button class="phelp' + (open ? ' on' : '') + '" data-help="' + o[0] + '" aria-label="What does this do?" title="' + esc(hp[0]) + '">?</button>');
+        h2.insertAdjacentHTML('afterend', '<div class="phelpbox' + (open ? ' on' : '') + '" id="help-' + o[0] + '"><p><b>What it does:</b> ' + esc(hp[0]) + '</p><p><b>What the boys see:</b> ' + esc(hp[1]) + '</p><p><b>How to use it:</b> ' + esc(hp[2]) + '</p></div>');
+      }
+      pane.appendChild(c);
+    });
+    if (t[0] === 'classes') pane.insertAdjacentHTML('beforeend', officeClassesCard(p));
+    if (t[0] === 'help') pane.insertAdjacentHTML('beforeend', officeHelpCard(p));
+    frag.appendChild(pane);
   });
   box.innerHTML = ''; if (msg) box.appendChild(msg);
   while (frag.firstChild) box.appendChild(frag.firstChild);
-  if (foot) box.appendChild(foot);
   updSync();
+}
+function setOfficeTab(k) {
+  P.tab = k; try { sessionStorage.setItem('wizTab', k); } catch (e) {}
+  Array.prototype.forEach.call(document.querySelectorAll('#office .ppane'), function (x) { x.classList.toggle('on', x.dataset.pane === k); });
+  Array.prototype.forEach.call(document.querySelectorAll('#office .ptab'), function (x) { var on = x.dataset.ptab === k; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
+}
+function todaySummary(p, pend, runs) {
+  var up = (p.screenToday || []).filter(function (s) { return !s.off && s.start && Date.now() >= s.start + s.minutes * 60000; }).length;
+  var tiles = [
+    ['ok', pend ? pend + ' waiting' : 'All caught up', pend ? 'Chores to OK' : 'Nothing to OK', pend ? 'hot' : 'good'],
+    ['screen', up ? up + ' time is up' : runs ? runs + ' running' : 'None on', 'Screen timers', up ? 'hot' : runs ? 'warn' : 'good']
+  ];
+  return '<div class="ptiles">' + tiles.map(function (x) { return '<button class="ptile ' + x[3] + '" data-jump="' + x[0] + '"><b>' + x[1] + '</b><span>' + x[2] + '</span></button>'; }).join('') + '</div>';
 }
 function updSync() { var el = $('psync'); if (!el) return; var s = P.lastSync ? Math.round((Date.now() - P.lastSync) / 1000) : 0; el.textContent = s < 5 ? '✓ Up to date' : 'Updated ' + (s < 60 ? s + 's' : Math.round(s / 60) + 'm') + ' ago'; }
 function officeTyping() {
@@ -1019,10 +1153,10 @@ function renderOffice(p) {
   h += '<div class="pp"><h2>Waiting for your OK' + (pend.length ? ' · ' + pend.length : '') + '</h2>'
     + '<p class="note">When a boy checks something off, it waits here. Check that it\'s really done, then tap ✓. Points count only after you OK them.</p>'
     + (pend.length ? pend.map(function (r) { return '<div class="pend"><span class="rs"><b>' + esc(r.boy || '') + '</b> · ' + esc(r.reason) + ' <span style="color:#F6C766;font-weight:900">+' + r.pts + '</span>' + (r.date !== p.today ? ' <span style="color:#CFC3E0">(' + esc(r.date) + ')</span>' : '') + '</span>'
-        + '<button class="pb ok" data-ok="' + r.row + '" data-ref="' + esc(r.ref) + '">✓ OK</button><button class="pb" data-no="' + r.row + '" data-ref="' + esc(r.ref) + '">Not yet</button></div>'; }).join('')
-        + '<div style="height:8px"></div><button class="pb main" id="okAll">OK all ' + pend.length + '</button>'
+        + '<button class="pb ok" data-ok="' + r.row + '" data-ref="' + esc(r.ref) + '" title="It\'s done. Add the points to Gryffindor now.">✓ OK</button><button class="pb" data-no="' + r.row + '" data-ref="' + esc(r.ref) + '" title="Not done yet. Send it back to his list with no points.">Not yet</button></div>'; }).join('')
+        + '<div style="height:8px"></div><button class="pb main" id="okAll" title="OK every chore on this list at once">OK all ' + pend.length + '</button>'
       : '<p style="margin:4px 0;font-weight:800;color:#9FD8B8">All caught up!</p>')
-    + '<div class="sw"><span><b>Auto-approve</b><br><span style="font-size:13px;color:#CFC3E0">On: check-offs count right away, no OK needed.</span></span><button class="pb' + (p.autoApprove ? ' on' : '') + '" id="autoSw">' + (p.autoApprove ? 'On' : 'Off') + '</button></div></div>';
+    + '<div class="sw"><span><b>Auto-approve</b><br><span style="font-size:13px;color:#CFC3E0">On: check-offs count right away, no OK needed.</span></span><button class="pb' + (p.autoApprove ? ' on' : '') + '" id="autoSw" title="On: chores count the moment a boy checks them, no OK needed. Off: they wait here for you.">' + (p.autoApprove ? 'On' : 'Off') + '</button></div></div>';
   P.pdWho = P.pdWho || 'Dad';
   var pdl = (p.parentDuties || {})[P.pdWho] || [], pdh = (p.parentHouses || {})[P.pdWho] || '';
   h += '<div class="pp"><h2>Dad &amp; Mom\'s duties today</h2><p class="note">Check off your own jobs. Points go straight to ' + esc(pdh || 'your house') + '. No OK needed. Add your jobs in the Everyday Duties tab with Who = Dad, Mom or Everyone.</p>'
@@ -1035,14 +1169,14 @@ function renderOffice(p) {
   var argObj = p.boys.filter(function (b) { return b.name === P.argBoy; })[0] || {};
   var scrT = p.screenToday || [];
   h += '<div class="pp"><h2>Screen time today</h2><p class="note">Set the minutes, setup time and points in the Screen Time tab. Stop timer ends a running timer and its alarm. Revive lets a boy use one again today.</p>'
-    + '<div style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><span style="flex:1;font-weight:800">Beep on this parent page when time is up</span><button class="pb' + (pMuted() ? '' : ' on') + '" id="muteGo">' + (pMuted() ? '🔕 Muted' : '🔔 On') + '</button></div><p class="note" style="margin:0 0 8px">This only changes this device. The boys\' Chromebooks still beep.</p>'
-    + (scrT.length ? scrT.map(function (s) { return '<div class="pend"><span class="rs"><b>' + esc(s.boy) + '</b> · ' + esc(s.name) + ' · ' + (s.off ? 'off at ' + esc(s.off) + (s.onTime === 'Yes' ? ' (on time)' : s.onTime === 'Parent stopped' ? ' (you stopped it)' : ' (late)') : 'timer running') + '</span>' + (s.off ? '' : '<button class="pb" data-stopb="' + esc(s.boy) + '">Stop timer</button> ') + '<button class="pb" data-revb="' + esc(s.boy) + '" data-revn="' + esc(s.name) + '">Revive</button></div>'; }).join('') : '<p style="margin:4px 0 0;color:#CFC3E0">No screen time used yet today.</p>') + '</div>';
+    + '<div style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><span style="flex:1;font-weight:800">Beep on this parent page when time is up</span><button class="pb' + (pMuted() ? '' : ' on') + '" id="muteGo" title="Only changes this phone or computer. The boys\' Chromebooks always beep.">' + (pMuted() ? '🔕 Muted' : '🔔 On') + '</button></div><p class="note" style="margin:0 0 8px">This only changes this device. The boys\' Chromebooks still beep.</p>'
+    + (scrT.length ? scrT.map(function (s) { return '<div class="pend"><span class="rs"><b>' + esc(s.boy) + '</b> · ' + esc(s.name) + ' · ' + (s.off ? 'off at ' + esc(s.off) + (s.onTime === 'Yes' ? ' (on time)' : s.onTime === 'Parent stopped' ? ' (you stopped it)' : ' (late)') : 'timer running') + '</span>' + (s.off ? '' : '<button class="pb" data-stopb="' + esc(s.boy) + '" title="End this timer and stop his alarm. No points for it.">Stop timer</button> ') + '<button class="pb" data-revb="' + esc(s.boy) + '" data-revn="' + esc(s.name) + '" title="Let him use this screen again today">Revive</button></div>'; }).join('') : '<p style="margin:4px 0 0;color:#CFC3E0">No screen time used yet today.</p>') + '</div>';
   h += '<div class="pp"><h2>When brothers argue</h2><p class="note">Who argued, and who was hurt? Then pick how he makes it right.</p>'
     + '<label class="l">Who argued or yelled</label><div class="chips">' + boys.map(function (b) { return '<button class="pb' + (b === P.argBoy ? ' on' : '') + '" data-arg="' + esc(b) + '">' + esc(b) + '</button>'; }).join(' ') + '</div>'
-    + '<label class="l">Who was hurt</label><div class="chips">' + boys.filter(function (b) { return b !== P.argBoy; }).map(function (b) { return '<button class="pb' + (b === P.hurtBoy ? ' on' : '') + '" data-hurt="' + esc(b) + '">' + esc(b) + '</button>'; }).join(' ') + '</div>'
+    + '<label class="l">Who was hurt</label><div class="chips">' + boys.map(function (b) { return '<button class="pb' + (b === P.hurtBoy ? ' on' : '') + (b === P.argBoy ? ' dim' : '') + '" data-hurt="' + esc(b) + '"' + (b === P.argBoy ? ' title="' + esc(b) + ' is picked as the one who argued. Tap to switch them around."' : '') + '>' + esc(b) + '</button>'; }).join(' ') + '</div>'
     + '<p style="margin:12px 0 4px;font-weight:900">Make it right: ' + esc(P.argBoy) + ' takes over one of ' + esc(P.hurtBoy) + '\'s jobs today</p><p class="note" style="margin:0 0 6px">' + esc(P.hurtBoy) + ' gets the points. ' + esc(P.argBoy) + ' gets the job, for no points.</p>'
     + (hurtDuties.length ? hurtDuties.map(function (it) { return '<button class="pb" style="margin:0 6px 6px 0" data-mir="' + esc(it.id) + '" data-mirl="' + esc(it.label) + '" data-mirp="' + it.pts + '">' + esc(it.label) + ' · ' + it.pts + '</button>'; }).join('') : '<p class="note">' + esc(P.hurtBoy) + ' has no jobs left today.</p>')
-    + '<div class="grid2" style="margin-top:8px"><button class="pb" id="repairGo">Repair mission</button><button class="pb' + (argObj.calm ? ' on' : '') + '" id="calmGo">' + (argObj.calm ? 'In the Calm-down corner' : 'Calm-down corner') + '</button></div>'
+    + '<div class="grid2" style="margin-top:8px"><button class="pb" id="repairGo" title="Puts a \'Say sorry and do something kind\' job on his list. +5 once you OK it.">Repair mission</button><button class="pb' + (argObj.calm ? ' on' : '') + '" id="calmGo" title="His screen becomes a breathing exercise and feelings check until he finishes it">' + (argObj.calm ? 'In the Calm-down corner' : 'Calm-down corner') + '</button></div>'
     + '<p class="note" style="margin:8px 0 6px">Repair mission: ' + esc(P.argBoy) + ' gets a job to say sorry and do one kind thing for ' + esc(P.hurtBoy) + ' (+5 once you OK it). Calm-down corner: his screen shows breathing and a feelings check until he finishes.</p>'
     + '<div style="display:flex;gap:8px;align-items:center"><span style="flex:1;font-weight:800">Take points from Gryffindor</span><button class="pb" data-minus="5">−5</button><button class="pb" data-minus="10">−10</button></div>'
     + ((p.calmLog || []).length ? '<p style="margin:12px 0 4px;font-weight:900">Calm-down corner notes</p>' + p.calmLog.map(function (c) { return '<p class="note" style="margin:0 0 4px"><b>' + esc(c.boy) + '</b> · ' + esc(c.date) + ': felt <b>' + esc(c.feeling) + '</b>, will <b>' + esc(c.plan) + '</b></p>'; }).join('') : '')
@@ -1087,14 +1221,16 @@ function renderOffice(p) {
 $('office').addEventListener('change', function (e) { var t = e.target; if (t.dataset && t.dataset.house) prun('setHouse', [t.dataset.house, t.value], t.dataset.house + ' will be sorted into ' + t.value); });
 $('office').addEventListener('click', function (e) {
   var t = e.target.closest('button'); if (!t) return; P.lastBtn = t;
-  if (t.dataset.jump) { var k = t.dataset.jump, sec = $('sec-' + k); if (sec && sec.closest('details') && !sec.closest('details').open) { sec.closest('details').open = true; P.setupOpen = true; } if (sec) window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY - 118, behavior: 'smooth' }); return; }
+  if (t.dataset.ptab) { setOfficeTab(t.dataset.ptab); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (t.dataset.help) { var hb = $('help-' + t.dataset.help), on = !hb.classList.contains('on'); hb.classList.toggle('on', on); t.classList.toggle('on', on); P.helpOpen = P.helpOpen || {}; P.helpOpen[t.dataset.help] = on; return; }
+  if (t.dataset.jump) { var k = t.dataset.jump, sec = $('sec-' + k); if (sec) { var pn = sec.closest('.ppane'); if (pn && !pn.classList.contains('on')) setOfficeTab(pn.dataset.pane); window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY - 130, behavior: 'smooth' }); sec.classList.add('glow'); setTimeout(function () { sec.classList.remove('glow'); }, 1400); } return; }
   if (t.id === 'pRefresh') { refreshOffice(true); return; }
   if (t.id === 'pLock') { try { localStorage.removeItem('wizPin'); localStorage.removeItem('wizPinAt'); sessionStorage.removeItem('wizPin'); } catch (e2) {} S.pin = ''; $('office').style.display = 'none'; $('pinBox').style.display = ''; $('pinIn').value = ''; $('pinErr').textContent = 'Locked. Enter the PIN to open the office.'; return; }
   if (t.id === 'muteGo') { try { localStorage.setItem('wizMute', pMuted() ? '0' : '1'); } catch (e2) {} parentBeep(); renderOffice(P.data); ptoast(pMuted() ? 'Beeping muted on this device' : 'Beeping is on for this device'); return; }
   if (t.dataset.stopb) { prun('stopScreen', [t.dataset.stopb], t.dataset.stopb + '\'s timer is stopped'); return; }
   if (t.dataset.revb) { prun('reviveScreen', [t.dataset.revb, t.dataset.revn], t.dataset.revn + ' is available again for ' + t.dataset.revb); return; }
-  if (t.dataset.arg) { P.argBoy = t.dataset.arg; renderOffice(P.data); return; }
-  if (t.dataset.hurt) { P.hurtBoy = t.dataset.hurt; renderOffice(P.data); return; }
+  if (t.dataset.arg) { if (t.dataset.arg === P.hurtBoy) P.hurtBoy = P.argBoy; P.argBoy = t.dataset.arg; renderOffice(P.data); return; }
+  if (t.dataset.hurt) { if (t.dataset.hurt === P.argBoy) P.argBoy = P.hurtBoy; P.hurtBoy = t.dataset.hurt; renderOffice(P.data); return; }
   if (t.dataset.mir) { prun('makeItRight', [P.argBoy, P.hurtBoy, t.dataset.mir, t.dataset.mirl, Number(t.dataset.mirp)], P.argBoy + ' will do "' + t.dataset.mirl + '" for ' + P.hurtBoy); return; }
   if (t.id === 'repairGo') { prun('repairMission', [P.argBoy, P.hurtBoy], 'Repair mission sent to ' + P.argBoy); return; }
   if (t.id === 'calmGo') { var on = !t.classList.contains('on'); prun('calmDown', [P.argBoy, on], on ? P.argBoy + '\'s screen will open the Calm-down corner' : 'Calm-down corner turned off'); return; }
