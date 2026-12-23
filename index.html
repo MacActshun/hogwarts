@@ -402,6 +402,15 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 .fix.col{flex-direction:column;align-items:stretch}
 .fixrow{display:flex;gap:8px}
 .fixrow select{flex:1;min-height:44px;min-width:0}
+.qrow{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;margin-bottom:8px;background:rgba(255,255,255,.05)}
+.qrow.off .qtxt{opacity:.55}
+.qrow.editing{box-shadow:inset 0 0 0 2px #D9A441}
+.qtxt{flex:1;min-width:0;display:flex;flex-direction:column}
+.qtxt b{font-size:15px}
+.qtxt span{font-size:12.5px;color:#CFC3E0}
+.qbtns{display:flex;gap:5px;flex:none}
+@media (max-width:520px){.qrow{flex-wrap:wrap}.qtxt{flex-basis:100%}.qbtns{width:100%}.qbtns .pb{flex:1}}
+.pb.qdel.sure{background:#7A1616;border-color:#E8433A;color:#FFE2DD}
 .pb.dim{opacity:.45;border-style:dashed}
 .pb:focus-visible,.ptab:focus-visible,.phelp:focus-visible,.ptile:focus-visible{outline:3px solid #F6C766;outline-offset:2px}
 </style>
@@ -1064,7 +1073,7 @@ var OFFICE_HELP = {
   cup: ['This week\'s House Cup totals.', 'Shown big in the Great Hall. The boys race Mom\'s and Dad\'s houses, and a secret Slytherin that grows every day.', 'Use +5 or +10 to give your house points. Slytherin is your secret lever: take points away when the boys win a battle against it.'],
   recent: ['The last points given, newest first.', 'Undoing a row takes those points off the House Cup right away.', 'Tapped the wrong boy or the wrong deed? Find it here and tap Undo.'],
   prophet: ['Everything the boys read in the Daily Prophet, the newspaper on their front page.', 'This week\'s plans show under "This Week". The riddle, the secret owl letter mission and the prize show on the front page too. "What our family showed" and the Kindness Wall fill in on their own from good deeds and owl letters.', 'Add a plan with the day and tap Add. Change the riddle, letter or prize and tap Save. Family Google Calendar events show up on their own.'],
-  quests: ['Quests are bigger jobs for bigger points, like building a fort or helping a neighbor.', 'Active quests appear as parchment cards in the Room of Requirement. He taps "I did it" and it waits for your OK.', 'Add one with a title and points. Turn a quest off when you don\'t want it showing anymore.'],
+  quests: ['Quests are bigger jobs for bigger points, like building a fort or helping a neighbor.', 'Active quests appear as parchment cards in the Room of Requirement. He taps "I did it" and it waits for your OK.', 'Add one with a name and points. 👁 Showing / Hidden hides it from the boys but keeps it saved for later. ✏️ Edit changes it. 🗑 deletes it for good (tap twice).'],
   wand: ['Secret: each boy picks up to 3 favorite wands. You choose which one "chooses" him.', 'In the Wand Shop, every wand fizzles until he picks up the one you chose, then it lights up and becomes his cursor.', 'Tap the wand you want under his name. "Let him pick again" starts over.'],
   sort: ['Secret: you choose each boy\'s house.', 'At the Sorting Ceremony the hat spins and always lands on the house you picked.', 'Pick a house from the list. "Sort again" lets him do the ceremony again.'],
   badges: ['Badges are awards for big moments.', 'Badges show on his profile and can unlock games in the Room of Requirement.', 'Pick the boy, then tap a badge to give it. Tap again to take it back.']
@@ -1184,7 +1193,7 @@ function weekPlanBox(p) {
 }
 function officeTyping() {
   var a = document.activeElement; if (a && $('office').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return true;
-  return ['dDuty', 'qTitle', 'qDesc', 'qLink', 'qKind', 'mTask', 'wWhat', 'wTime'].some(function (id) { var e = document.getElementById(id); return e && e.value.trim(); });
+  return (P.qEdit ? ['qTitle'] : []).concat(['dDuty', 'qTitle', 'qDesc', 'qLink', 'qKind', 'mTask', 'wWhat', 'wTime']).some(function (id) { var e = document.getElementById(id); return e && e.value.trim(); });
 }
 function refreshOffice(force) {
   if (!S.pin || $('office').style.display === 'none' || !$('parent').classList.contains('on')) return;
@@ -1263,8 +1272,17 @@ function renderOffice(p) {
   h += '<div class="pp"><h2>Badges</h2><div style="display:flex;gap:6px;margin-bottom:8px">' + boys.map(function (b) { return '<button class="pb' + (P.badgeBoy === b ? ' on' : '') + '" data-bboy="' + esc(b) + '" style="flex:1">' + esc(b) + '</button>'; }).join('') + '</div><div class="grid2">'
     + BADGES.filter(function (x) { return x[1] !== 'mile'; }).map(function (x) { var on = bb.badges.indexOf(x[0]) >= 0; return '<button class="pb' + (on ? ' on' : '') + '" data-award="' + esc(x[0]) + '" data-aon="' + (on ? '0' : '1') + '">' + (on ? '✓ ' : '') + esc(x[0]) + '</button>'; }).join('')
     + '</div><p class="note" style="margin-top:8px">Tap to award, tap again to take back. The Wizard\'s Hat comes on its own at 6 badges.</p></div>';
-  h += '<div class="pp"><h2>Room of Requirement quests</h2>' + (p.quests.length ? p.quests.map(function (q) { return '<div class="prow"><b style="font-size:14px">' + esc(q.title) + ' <span style="color:#CFC3E0;font-weight:700">· ' + esc(q.who || 'Everyone') + (q.pts ? ' · +' + q.pts : '') + '</span></b><button class="pb' + (q.active ? ' on' : '') + '" data-qrow="' + q.row + '" data-qon="' + (q.active ? '0' : '1') + '" style="min-height:36px;font-size:13px">' + (q.active ? 'Showing' : 'Hidden') + '</button></div>'; }).join('') : '<p class="note">No quests yet.</p>')
-    + '<label class="l">New quest</label><input id="qTitle" class="pin" placeholder="Build a fort for your brothers"><label class="l">Kind (small label, optional)</label><input id="qKind" class="pin" placeholder="Wizard\'s Workshop, Kindness quest, Leadership quest…"><label class="l">What to do</label><input id="qDesc" class="pin" placeholder="Use blankets and chairs. Invite Jack in."><label class="l">Link (Google Doc, Sheet or site, optional)</label><input id="qLink" class="pin" placeholder="https://docs.google.com/..."><div class="grid2"><div><label class="l">Who</label><select id="qWho" class="pin">' + ['Everyone'].concat(boys).map(function (b) { return '<option>' + esc(b) + '</option>'; }).join('') + '</select></div><div><label class="l">Points</label><input id="qPts" class="pin" type="number" value="15"></div></div><div style="height:10px"></div><button class="pb main" id="qAdd">Add quest</button></div>';
+  var qe = P.qEdit ? p.quests.filter(function (q) { return q.row === P.qEdit.row && q.title === P.qEdit.title; })[0] : null; if (!qe) P.qEdit = null;
+  h += '<div class="pp"><h2>Room of Requirement quests</h2>' + (p.quests.length ? p.quests.map(function (q) {
+      var ed = qe && qe.row === q.row;
+      return '<div class="qrow' + (ed ? ' editing' : '') + (q.active ? '' : ' off') + '"><div class="qtxt"><b>' + esc(q.title) + '</b><span>' + esc(q.who || 'Everyone') + (q.pts ? ' · +' + q.pts : '') + (q.kind ? ' · ' + esc(q.kind) : '') + '</span></div>'
+        + '<div class="qbtns"><button class="pb mini' + (q.active ? ' on' : '') + '" data-qrow="' + q.row + '" data-qon="' + (q.active ? '0' : '1') + '" title="' + (q.active ? 'The boys can see it. Tap to hide it for now (it stays saved).' : 'Hidden from the boys. Tap to show it again.') + '">' + (q.active ? '👁 Showing' : 'Hidden') + '</button>'
+        + '<button class="pb mini" data-qedit="' + q.row + '" data-qt="' + esc(q.title) + '" title="Change the name, steps, link, points or who">✏️ Edit</button>'
+        + '<button class="pb mini qdel" data-qdel="' + q.row + '" data-qt="' + esc(q.title) + '" title="Delete it for good. Tap twice to be sure.">🗑</button></div></div>';
+    }).join('') : '<p class="note">No quests yet.</p>')
+    + '<div class="addbox" id="qForm"><p class="addh">' + (qe ? '✏️ Editing "' + esc(qe.title) + '"' : '➕ New quest') + '</p>'
+    + '<label class="l">Quest name</label><input id="qTitle" class="pin" placeholder="Build a fort for your brothers" value="' + esc(qe ? qe.title : '') + '"><label class="l">Kind (small label, optional)</label><input id="qKind" class="pin" placeholder="Wizard\'s Workshop, Kindness quest, Leadership quest…" value="' + esc(qe ? qe.kind : '') + '"><label class="l">What to do</label><input id="qDesc" class="pin" placeholder="Use blankets and chairs. Invite Jack in." value="' + esc(qe ? qe.desc : '') + '"><label class="l">Link (Google Doc, Sheet or site, optional)</label><input id="qLink" class="pin" placeholder="https://docs.google.com/..." value="' + esc(qe ? qe.link : '') + '"><div class="grid2"><div><label class="l">Who</label><select id="qWho" class="pin">' + optList(['Everyone'].concat(boys, qe && qe.who && ['Everyone'].concat(boys).indexOf(qe.who) < 0 ? [qe.who] : []), qe ? (qe.who || 'Everyone') : 'Everyone') + '</select></div><div><label class="l">Points</label><input id="qPts" class="pin" type="number" value="' + (qe ? qe.pts : 15) + '"></div></div><div style="height:10px"></div>'
+    + (qe ? '<div class="grid2"><button class="pb" id="qCancel">Cancel</button><button class="pb main" id="qSave">Save changes</button></div>' : '<button class="pb main" id="qAdd">Add quest</button>') + '</div></div>';
   h += '<div class="pp"><h2>Award a good deed · +10</h2><div style="display:flex;gap:6px;margin-bottom:8px">' + boys.map(function (b) { return '<button class="pb' + (P.deedBoy === b ? ' on' : '') + '" data-deedboy="' + esc(b) + '" style="flex:1">' + esc(b) + '</button>'; }).join('') + '</div><div class="grid2">'
     + ['Helped a brother', 'Helped Mom', 'Took initiative', 'No complaining', 'Brave bite', 'Was kind', 'Owl letter mission'].map(function (d) { return '<button class="pb" data-deed="' + d + '">' + d + '</button>'; }).join('') + '</div></div>';
   h += '<div class="pp"><h2>Add a one-time duty</h2><label class="l">Duty</label><input id="dDuty" class="pin" placeholder="Eat all of your lunch"><div class="grid2"><div><label class="l">Who</label><select id="dWho" class="pin">' + boys.concat(['Everyone']).map(function (b) { return '<option' + (P.dutyBoy === b ? ' selected' : '') + '>' + esc(b) + '</option>'; }).join('') + '</select></div><div><label class="l">When</label><select id="dDay" class="pin"><option value="today">Today</option><option value="tomorrow">Tomorrow</option></select></div></div>'
@@ -1332,6 +1350,13 @@ $('office').addEventListener('click', function (e) {
   else if (t.dataset.bboy) { P.badgeBoy = t.dataset.bboy; renderOffice(P.data); }
   else if (t.dataset.award) prun('awardBadge', [P.badgeBoy, t.dataset.award, t.dataset.aon === '1'], t.dataset.aon === '1' ? t.dataset.award + ' awarded to ' + P.badgeBoy + '!' : 'Badge taken back');
   else if (t.dataset.qrow) prun('setQuestActive', [Number(t.dataset.qrow), t.dataset.qon === '1'], 'Quest updated');
+  else if (t.dataset.qedit) { P.qEdit = { row: Number(t.dataset.qedit), title: t.dataset.qt }; renderOffice(P.data); var f = $('qForm'); if (f) { window.scrollTo({ top: f.getBoundingClientRect().top + window.scrollY - 130, behavior: 'smooth' }); $('qTitle').focus({ preventScroll: true }); } }
+  else if (t.id === 'qCancel') { P.qEdit = null; renderOffice(P.data); }
+  else if (t.id === 'qSave') { var qe = P.qEdit; P.qEdit = null; prun('editQuest', [qe.row, qe.title, $('qTitle').value.trim(), $('qDesc').value.trim(), $('qLink').value.trim(), Number($('qPts').value), $('qWho').value, $('qKind').value.trim()], 'Quest saved'); }
+  else if (t.dataset.qdel) {
+    if (!t.classList.contains('sure')) { t.classList.add('sure'); t.textContent = 'Delete?'; setTimeout(function () { if (document.body.contains(t)) { t.classList.remove('sure'); t.textContent = '🗑'; } }, 3500); return; }
+    prun('deleteQuest', [Number(t.dataset.qdel), t.dataset.qt], 'Quest deleted');
+  }
   else if (t.id === 'qAdd') prun('addQuest', [$('qTitle').value.trim(), $('qDesc').value.trim(), $('qLink').value.trim(), Number($('qPts').value), $('qWho').value, $('qKind').value.trim()], 'Quest added');
 });
 
