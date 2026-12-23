@@ -410,7 +410,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 .qtxt span{font-size:12.5px;color:#CFC3E0}
 .qbtns{display:flex;gap:5px;flex:none}
 @media (max-width:520px){.qrow{flex-wrap:wrap}.qtxt{flex-basis:100%}.qbtns{width:100%}.qbtns .pb{flex:1}}
-.pb.qdel.sure{background:#7A1616;border-color:#E8433A;color:#FFE2DD}
+.pb#rsGo.sure,.pb.qdel.sure{background:#7A1616;border-color:#E8433A;color:#FFE2DD}
 .where{display:block;margin-top:2px;font-size:12px;font-weight:700;color:#9FD8B8;letter-spacing:0}
 .pb.dim{opacity:.45;border-style:dashed}
 .pb:focus-visible,.ptab:focus-visible,.phelp:focus-visible,.ptile:focus-visible{outline:3px solid #F6C766;outline-offset:2px}
@@ -1082,6 +1082,7 @@ var OFFICE_HELP = {
 var HELP_QA = [
   ['What do I do every day?', 'Open the ☀️ Today tab. OK the chores waiting there, tap a good deed when you catch one, and that\'s it.'],
   ['A boy says he did a chore but didn\'t.', 'In ☀️ Today › Waiting for your OK, tap "Not yet". It goes back on his list with no points.'],
+  ['I need to undo a whole day of check-offs.', 'In ☀️ Today › Waiting for your OK, pick the boy under "Reset today\'s check-offs" and tap ↺ Reset twice. His chores uncheck and those points come off.'],
   ['I gave points to the wrong boy.', 'Go to 🏰 Great Hall › Recent points and tap Undo on that row.'],
   ['I don\'t want to approve every chore.', 'In ☀️ Today, turn Auto-approve On. Chores count the moment he checks them.'],
   ['The parent page is beeping.', 'A screen-time timer ended. In ☀️ Today › Screen time, tap Stop timer, or tap the 🔔 button to mute this phone.'],
@@ -1223,6 +1224,7 @@ function renderOffice(p) {
         + '<button class="pb ok" data-ok="' + r.row + '" data-ref="' + esc(r.ref) + '" title="It\'s done. Add the points to Gryffindor now.">✓ OK</button><button class="pb" data-no="' + r.row + '" data-ref="' + esc(r.ref) + '" title="Not done yet. Send it back to his list with no points.">Not yet</button></div>'; }).join('')
         + '<div style="height:8px"></div><button class="pb main" id="okAll" title="OK every chore on this list at once">OK all ' + pend.length + '</button>'
       : '<p style="margin:4px 0;font-weight:800;color:#9FD8B8">All caught up!</p>')
+    + '<div class="sw"><span><b>Reset today\'s check-offs</b><br><span style="font-size:13px;color:#CFC3E0">Unchecks everything he checked today (chores, quests, lessons) and takes those points back off. Good deeds and points you gave stay.</span><select id="rsBoy" class="pin" style="margin-top:8px;min-height:40px">' + optList([['', 'Pick a boy…']].concat(p.boys.map(function (b) { return [b.name, b.name]; }), [['All', 'All the boys']]), P.rsBoy || '') + '</select></span><button class="pb" id="rsGo" title="Tap, then tap again to confirm">↺ Reset</button></div>'
     + '<div class="sw"><span><b>Auto-approve</b><br><span style="font-size:13px;color:#CFC3E0">On: check-offs count right away, no OK needed.</span></span><button class="pb' + (p.autoApprove ? ' on' : '') + '" id="autoSw" title="On: chores count the moment a boy checks them, no OK needed. Off: they wait here for you.">' + (p.autoApprove ? 'On' : 'Off') + '</button></div></div>';
   P.pdWho = P.pdWho || 'Dad';
   var pdl = (p.parentDuties || {})[P.pdWho] || [], pdh = (p.parentHouses || {})[P.pdWho] || '';
@@ -1295,7 +1297,7 @@ function renderOffice(p) {
   $('office').innerHTML = h;
   arrangeOffice(p);
 }
-$('office').addEventListener('change', function (e) { var t = e.target; if (t.dataset && t.dataset.limb) { P.lastBtn = null; prun('setScreenLimit', [t.dataset.limb, t.dataset.lims, Number(t.value)], t.dataset.limb + '\'s ' + t.dataset.lims + ' is now ' + t.value + ' minutes'); return; } if (t.dataset && t.dataset.house) prun('setHouse', [t.dataset.house, t.value], t.dataset.house + ' will be sorted into ' + t.value); });
+$('office').addEventListener('change', function (e) { var t = e.target; if (t.id === 'rsBoy') { P.rsBoy = t.value; return; } if (t.dataset && t.dataset.limb) { P.lastBtn = null; prun('setScreenLimit', [t.dataset.limb, t.dataset.lims, Number(t.value)], t.dataset.limb + '\'s ' + t.dataset.lims + ' is now ' + t.value + ' minutes'); return; } if (t.dataset && t.dataset.house) prun('setHouse', [t.dataset.house, t.value], t.dataset.house + ' will be sorted into ' + t.value); });
 $('office').addEventListener('click', function (e) {
   var t = e.target.closest('button'); if (!t) return; P.lastBtn = t;
   if (t.dataset.ptab) { setOfficeTab(t.dataset.ptab); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
@@ -1327,6 +1329,11 @@ $('office').addEventListener('click', function (e) {
     var key = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     P.dutyBoy = $('dWho').value;
     prun('addExtraDuty', [key, $('dWho').value, $('dTime').value, $('dDuty').value.trim(), Number($('dPts').value), 'Added by a parent'], 'Sent by owl!');
+  }
+  else if (t.id === 'rsGo') {
+    var rb = $('rsBoy').value; if (!rb) { ptoast('Pick a boy first', true); return; }
+    if (!t.classList.contains('sure')) { t.classList.add('sure'); t.textContent = 'Sure?'; setTimeout(function () { if (document.body.contains(t)) { t.classList.remove('sure'); t.textContent = '↺ Reset'; } }, 3500); return; }
+    prun('resetDay', [rb], (rb === 'All' ? 'All the boys\'' : rb + '\'s') + ' check-offs from today are reset');
   }
   else if (t.id === 'mAdd') {
     var who = $('mWho').value, rep = $('mRep').value, task = $('mTask').value.trim(); P.mWho = who;
