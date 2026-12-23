@@ -78,7 +78,7 @@ button{font-family:inherit;cursor:pointer}
 .tile.done{background:rgba(217,164,65,.3);border-color:#F6C766}
 .tile .chk{position:absolute;right:-.5cqw;top:-.5cqw;width:2.2cqw;height:2.2cqw;border-radius:50%;background:#3FB59A;display:none;align-items:center;justify-content:center;box-shadow:0 0 0 .2cqw #1A1334}
 .tile.done .chk{display:flex}
-.btn{min-height:2.8cqw;padding:0 1.2cqw;border-radius:.8cqw;border:2px solid #D9A441;background:#7A1616;color:#FBE5B6;font-family:'Nunito',sans-serif;font-size:1cqw;font-weight:900}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:2.8cqw;padding:0 1.2cqw;border-radius:.8cqw;border:2px solid #D9A441;background:#7A1616;color:#FBE5B6;font-family:'Nunito',sans-serif;font-size:1cqw;font-weight:900}
 .chip{min-height:2.4cqw;padding:0 .9cqw;border-radius:999px;border:2px solid #4E4482;background:transparent;color:#F3E6CF;font-family:'Nunito',sans-serif;font-size:.95cqw;font-weight:800}
 .chip.on{background:#D9A441;border-color:#D9A441;color:#2A170C}
 .tube{position:relative;width:5.4cqw;height:21cqw;border-radius:2.7cqw;background:rgba(255,255,255,.07);border:.2cqw solid rgba(246,199,102,.65);overflow:hidden;box-shadow:inset 0 0 1cqw rgba(0,0,0,.6)}
@@ -108,6 +108,35 @@ label.l{display:block;font-size:13px;font-weight:800;color:#CFC3E0;margin:10px 0
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .log{font-size:13px;display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #2E2558}
 .log span{flex:1;min-width:0}
+
+/* new rooms */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2cqw}
+.ccard{display:flex;flex-direction:column;gap:.5cqw;padding:1.2cqw 1.3cqw;border-radius:1.2cqw;background:rgba(255,255,255,.06);border:1px solid rgba(110,95,170,.55);color:#F3E6CF;text-decoration:none;font-family:'Nunito',sans-serif}
+a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw rgba(255,205,110,.45);outline:none}
+.ccard h4{margin:0;font-family:'Alegreya',serif;font-size:1.5cqw;color:#FBE5B6}
+.ccard p{margin:0;font-size:.95cqw;color:#CFC3E0;line-height:1.4}
+.ccard.done{border-color:#3FB59A;background:rgba(63,181,154,.12)}
+.bgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6cqw}
+.bdg{display:flex;flex-direction:column;align-items:center;gap:.35cqw;padding:.5cqw .2cqw;border-radius:.8cqw;border:0;background:transparent;color:#F3E6CF;font-family:'Nunito',sans-serif;font-size:.85cqw;font-weight:800;text-align:center}
+.bdg:hover,.bdg:focus-visible,.bdg.sel{background:rgba(255,255,255,.07);outline:none}
+.bdg .o{width:5cqw;height:5cqw;display:flex;align-items:center;justify-content:center}
+.bdg .i{width:4.3cqw;height:4.3cqw;display:flex;align-items:center;justify-content:center}
+.wgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.6cqw}
+.wcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:.3cqw;padding:.6cqw .2cqw;border-radius:.9cqw;background:rgba(255,255,255,.35);border:2px solid #B98A55;font-family:inherit;transition:transform .2s ease,box-shadow .2s ease}
+.wcard:hover,.wcard:focus-visible{transform:translateY(-.3cqw);box-shadow:0 0 1.4cqw rgba(255,205,110,.55);outline:none}
+.wcard img{width:1.9cqw;height:9.5cqw;transition:transform .35s ease}
+.wcard:hover img{transform:rotate(-8deg) scale(1.05)}
+.wcard.on{background:rgba(179,38,42,.18);border-color:#B3262A}
+.wcard span{font-size:.95cqw;font-weight:900;color:#5A1414;line-height:1.1}
+.fizzle{animation:fizzle .5s ease-in-out}
+@keyframes fizzle{0%,100%{transform:translateX(0)}20%{transform:translateX(-.4cqw) rotate(-3deg)}40%{transform:translateX(.4cqw) rotate(3deg)}60%{transform:translateX(-.25cqw)}80%{transform:translateX(.25cqw)}}
+.glow{animation:glowp 2.2s ease-in-out infinite}
+@keyframes glowp{0%,100%{box-shadow:0 0 .6cqw rgba(255,205,110,.5)}50%{box-shadow:0 0 1.8cqw rgba(255,205,110,.95)}}
+.ans{min-height:3.2cqw;padding:0 1.2cqw;border-radius:.9cqw;border:2px solid #B98A55;background:rgba(255,255,255,.4);color:#3A230F;font-size:1.25cqw;font-weight:800}
+.ans:hover,.ans:focus-visible{background:#F6C766;outline:none}
+.hatbob{animation:hatbob 1.2s ease-in-out infinite}
+@keyframes hatbob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-.4cqw)}}
+
 @media (prefers-reduced-motion: reduce){.spark,.tip,.mote,.tw,.bob{animation:none!important}.mote,.spark{opacity:0}}
 
 </style>
@@ -133,15 +162,16 @@ label.l{display:block;font-size:13px;font-weight:800;color:#CFC3E0;margin:10px 0
         <span style="height:.12cqw;background:linear-gradient(90deg,rgba(90,50,15,.6),rgba(90,50,15,0))"></span>
         <span style="display:flex;align-items:center;gap:.48cqw;font-size:1.38cqw;font-weight:700;color:#7A1616"><svg viewBox="0 0 24 24" style="width:1.79cqw;height:1.79cqw"><path d="M12 2l8 3v6c0 5.5-3.5 9.5-8 11-4.5-1.5-8-5.5-8-11V5z" fill="#8E1B1B" stroke="#D9A441" stroke-width="1.5"/></svg><span id="cardHouse">Gryffindor</span></span>
       </span>
-      <svg viewBox="0 0 24 24" style="flex:none;width:1.56cqw;height:1.56cqw"><path d="M9 5l7 7-7 7" stroke="#3A230F" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
+      <svg id="cardArrow" viewBox="0 0 24 24" style="flex:none;width:1.56cqw;height:1.56cqw"><path d="M9 5l7 7-7 7" stroke="#3A230F" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
     </button>
-    <div class="pill" id="wandPill" style="position:absolute;left:79.55%;top:19.9%;width:16.15%;height:4.6%;display:flex;align-items:center;justify-content:center;font-size:1.05cqw"></div>
+    <button class="pill hot" id="wandPill" style="position:absolute;left:79.55%;top:19.9%;width:16.15%;height:4.6%;display:flex;align-items:center;justify-content:center;font-size:1.05cqw;font-family:inherit"></button>
+    <button class="btn glow" id="sortPrompt" style="position:absolute;left:79.55%;top:26%;width:16.15%;height:5.2%;display:none;font-size:1.05cqw;border-radius:999px">Put on the Sorting Hat!</button>
 
     <button class="arch" style="left:6.7%;width:16.15%" data-go="hall" aria-label="The Great Hall"></button><span class="win" style="left:8.37%;width:12.8%"><img data-img="w1.jpg" alt=""></span>
     <button class="arch" style="left:25.6%;width:14.59%" data-go="owlery" aria-label="Owlery"></button><span class="win" style="left:27.03%;width:11.72%"><img data-img="w2.jpg" alt=""></span>
-    <button class="arch" style="left:43.18%;width:14.71%" data-soon="Hogwarts Classes" aria-label="Hogwarts Classes"></button><span class="win" style="left:44.74%;width:11.72%"><img data-img="w3.jpg" alt=""></span>
-    <button class="arch" style="left:60.89%;width:14.83%" data-soon="the Room of Requirement" aria-label="Room of Requirement"></button><span class="win" style="left:62.44%;width:11.72%"><img data-img="w4.jpg" alt=""></span>
-    <button class="arch" style="left:78.83%;width:14.59%" data-soon="your Wizard Profile" aria-label="My Wizard Profile"></button><span class="win" style="left:80.38%;top:41.66%;width:11.6%"><img data-img="w5.jpg" alt=""></span>
+    <button class="arch" style="left:43.18%;width:14.71%" data-go="classes" aria-label="Hogwarts Classes"></button><span class="win" style="left:44.74%;width:11.72%"><img data-img="w3.jpg" alt=""></span>
+    <button class="arch" style="left:60.89%;width:14.83%" data-go="ror" aria-label="Room of Requirement"></button><span class="win" style="left:62.44%;width:11.72%"><img data-img="w4.jpg" alt=""></span>
+    <button class="arch" style="left:78.83%;width:14.59%" data-go="profile" aria-label="My Wizard Profile"></button><span class="win" style="left:80.38%;top:41.66%;width:11.6%"><img data-img="w5.jpg" alt=""></span>
 
     <button class="scroll hot" data-go="owlery" aria-label="Open your next quest in the Owlery">
       <span class="rod" style="left:0"></span><span class="rod" style="right:0"></span>
@@ -212,6 +242,72 @@ label.l{display:block;font-size:13px;font-weight:800;color:#CFC3E0;margin:10px 0
     </div>
   </section>
 
+
+  <!-- CLASSES -->
+  <section class="view" id="classes" aria-label="Hogwarts Classes">
+    <div class="dim"></div>
+    <div class="head">
+      <button class="back" data-go="home">‹ Castle</button>
+      <div><h2 class="title">Hogwarts Classes</h2><p class="sub">Your school and learning spells</p></div>
+      <div class="kids" data-kids></div>
+    </div>
+    <div class="panel" style="left:2.4%;right:2.4%;top:15%;bottom:4%;padding:1.6cqw 1.8cqw;overflow:auto">
+      <div class="cards" id="classList"></div>
+    </div>
+  </section>
+
+  <!-- ROOM OF REQUIREMENT -->
+  <section class="view" id="ror" aria-label="Room of Requirement">
+    <div class="dim"></div>
+    <div class="head">
+      <button class="back" data-go="home">‹ Castle</button>
+      <div><h2 class="title">Room of Requirement</h2><p class="sub">Special quests from the Headmaster</p></div>
+      <div class="kids" data-kids></div>
+    </div>
+    <div class="panel" style="left:2.4%;right:2.4%;top:15%;bottom:4%;padding:1.6cqw 1.8cqw;overflow:auto">
+      <div class="cards" id="questList"></div>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section class="view" id="profile" aria-label="My Wizard Profile">
+    <div class="dim"></div>
+    <div class="head">
+      <button class="back" data-go="home">‹ Castle</button>
+      <div><h2 class="title">My Wizard Profile</h2><p class="sub">Your house, your Galleons and your badges</p></div>
+      <div class="kids" data-kids></div>
+    </div>
+    <div class="panel" style="left:2.4%;top:15%;width:30%;bottom:4%;padding:1.6cqw;display:flex;flex-direction:column;align-items:center;gap:.8cqw;text-align:center">
+      <div id="crest"></div>
+      <h3 id="profName" style="margin:0;font-family:'Alegreya',serif;font-size:2.4cqw;color:#FBE5B6"></h3>
+      <p id="profHouse" style="margin:0;font-size:1.2cqw;font-weight:900"></p>
+      <div class="parch" style="width:100%;padding:1cqw;border-radius:1cqw"><p style="margin:0;font-size:.9cqw;font-weight:900;color:#7A4A14;letter-spacing:.08em">GALLEONS</p><p id="profGal" style="margin:.2cqw 0 0;font-family:'Alegreya',serif;font-size:2.8cqw;font-weight:900;color:#7A1616"></p><p style="margin:0;font-size:.85cqw">Given by Dad and Mom</p></div>
+      <p id="profWand" style="margin:0;font-size:1.05cqw;color:#CFC3E0"></p>
+      <button class="btn" id="sortAgain" style="margin-top:auto">Watch my Sorting again</button>
+    </div>
+    <div class="panel" style="left:34.4%;right:2.4%;top:15%;bottom:4%;padding:1.4cqw 1.8cqw;display:flex;flex-direction:column;gap:.7cqw">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="margin:0;font-family:'Alegreya',serif;font-size:1.9cqw;color:#F6C766">My badges</h3><span id="badgeCount" style="font-size:.95cqw;color:#CFC3E0;font-weight:800"></span></div>
+      <div class="bgrid" id="badgeGrid"></div>
+      <div class="parch" id="badgeInfo" style="margin-top:auto;padding:1cqw 1.3cqw;border-radius:1cqw;font-size:1cqw;line-height:1.45"></div>
+    </div>
+  </section>
+
+  <!-- WAND SHOP -->
+  <div class="modal" id="wandShop"><div class="parch" style="width:88cqw;padding:1.4cqw 1.8cqw;border-radius:1.4cqw;box-shadow:0 .6cqw 1.8cqw rgba(0,0,0,.6);display:flex;flex-direction:column;gap:.8cqw">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:2.4cqw;color:#5A1414">The Wand Shop</h2><span id="wsStep" style="font-size:1.1cqw;font-weight:800;color:#7A1616"></span></div>
+    <p id="wsMsg" style="margin:0;font-size:1.3cqw;line-height:1.4"></p>
+    <div id="wsBody"></div>
+    <p id="wsInfo" style="margin:0;min-height:1.8cqw;font-size:1.1cqw"></p>
+    <div style="display:flex;justify-content:flex-end;gap:.8cqw"><button class="btn" id="wsAsk" style="display:none;background:#3A2F6B;font-size:1.2cqw">Ask the wandmaker</button><button class="btn" data-close="wandShop" style="font-size:1.2cqw">Close</button></div>
+  </div></div>
+
+  <!-- SORTING HAT -->
+  <div class="modal" id="sorting"><div class="parch" style="width:56cqw;padding:2cqw 2.4cqw;border-radius:1.4cqw;box-shadow:0 .6cqw 1.8cqw rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;gap:1cqw;text-align:center">
+    <svg class="hatbob" viewBox="0 0 24 24" style="width:9cqw;height:9cqw"><path d="M12 2l5 13H7zM3 18c2-2 16-2 18 0-2 2-16 2-18 0z" fill="#6B4A2A" stroke="#3A230F" stroke-width=".8"/><path d="M9.5 11.5q2.5 1.5 5 0" stroke="#2A170C" stroke-width=".7" fill="none"/></svg>
+    <h2 id="sortTitle" style="margin:0;font-size:2.2cqw;color:#5A1414"></h2>
+    <div id="sortBody" style="display:flex;flex-wrap:wrap;justify-content:center;gap:.8cqw"></div>
+  </div></div>
+
   <div class="modal" id="tour"><div class="parch" style="width:46cqw;padding:1.8cqw 2.2cqw;border-radius:1.2cqw;box-shadow:0 .6cqw 1.8cqw rgba(0,0,0,.6)">
     <h2 style="margin:0;font-size:2.4cqw;color:#5A1414">Hoo's there? A new student!</h2>
     <p style="font-size:1.3cqw;line-height:1.45;margin:.6cqw 0">Welcome to Hogwarts, young Gryffindor!</p>
@@ -219,6 +315,8 @@ label.l{display:block;font-size:13px;font-weight:800;color:#CFC3E0;margin:10px 0
       <li><b style="color:#5A1414">The Great Hall:</b> see the House Cup. Help our family beat sneaky Slytherin!</li>
       <li><b style="color:#5A1414">Owlery:</b> owls bring your duties. Finish a group to unlock free time.</li>
       <li><b style="color:#5A1414">The scroll:</b> always shows your very next quest.</li>
+      <li><b style="color:#5A1414">Classes, Room of Requirement, Profile:</b> school links, special quests, and your badges.</li>
+      <li><b style="color:#5A1414">The Wand Shop:</b> tap the wand button under your name. The wand chooses the wizard!</li>
     </ul>
     <button class="btn" data-close="tour" style="float:right;font-size:1.3cqw">Let's explore!</button><div style="clear:both"></div>
   </div></div>
@@ -240,6 +338,7 @@ label.l{display:block;font-size:13px;font-weight:800;color:#CFC3E0;margin:10px 0
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
+var LOCKED = !!START_BOY; /* a boy's own Chromebook link: no switching to brothers */
 var API = 'https://script.google.com/macros/s/AKfycbxcwoXtRdD8lu1aTJvM4lT9V5w4UK5Zs9TSOzhvVmJ0Xh3e-JpoE2k3FLFJ-Oz7LznA/exec';
 /* Talks to the family Sheet through Apps Script, without any Google sign-in. */
 window.google = { script: { run: (function mk(ok, fail) {
@@ -306,7 +405,7 @@ function applyImages(m) {
 /* ---------- rendering ---------- */
 function show(view) {
   S.view = view;
-  ['home', 'owlery', 'hall'].forEach(function (v) { $(v).classList.toggle('on', v === view); });
+  ['home', 'owlery', 'hall', 'classes', 'ror', 'profile'].forEach(function (v) { $(v).classList.toggle('on', v === view); });
   render();
 }
 function render() {
@@ -314,20 +413,25 @@ function render() {
   var b = boyObj();
   var key = WANDS[(b.wand || '').toLowerCase()];
   $('stage').className = 'stage' + (key ? ' w-' + key : '');
-  if (key && !S.cur[key]) { S.cur[key] = 1; run('getCursor', [key], function (u) { if (!u) return; var st = document.createElement('style'); st.textContent = '.w-' + key + ',.w-' + key + ' *{cursor:url(' + u + ') 2 2,auto!important}'; document.head.appendChild(st); }); }
+  if (key && !S.cur[key]) { S.cur[key] = 1; var cst = document.createElement('style'); cst.textContent = '.w-' + key + ',.w-' + key + ' *{cursor:url(img/cursors/' + key + '.svg) 2 2,auto!important}'; document.head.appendChild(cst); }
   // home
-  $('cardName').textContent = b.name; $('cardHouse').textContent = b.house || 'Gryffindor';
+  $('cardName').textContent = b.name; $('kidCard').setAttribute('aria-label', LOCKED ? 'Open my Wizard Profile' : 'Switch wizard'); $('cardHouse').textContent = b.house || 'Gryffindor';
   $('cardAv').innerHTML = avatar(b);
-  $('wandPill').textContent = b.wand ? 'Wand: ' + b.wand : 'Wand: coming soon';
+  $('wandPill').textContent = b.wand ? 'Wand: ' + b.wand : ({ pick: 'Choose your wand ✨', wait: 'The wandmaker is thinking…', 'try': 'Your wand is ready to try!' })[b.wandStage] || 'Choose your wand';
+  $('sortPrompt').style.display = b.sorted ? 'none' : 'block';
   var q = nextQuest();
   $('questWhen').textContent = '✦ Your Next Quest' + (q.when ? ' · ' + q.when : '');
   $('questText').textContent = q.text; $('questText').style.fontSize = q.text.length > 24 ? '1.4cqw' : '1.75cqw';
   // kid switchers
   document.querySelectorAll('[data-kids]').forEach(function (el) {
+    el.style.display = LOCKED ? 'none' : '';
     el.innerHTML = S.st.boys.map(function (k) { return '<button class="kid' + (k.name === S.boy ? ' on' : '') + '" data-boy="' + esc(k.name) + '"><span class="av">' + avatar(k) + '</span>' + esc(k.name) + '</button>'; }).join('');
   });
   if (S.view === 'owlery') renderOwlery();
   if (S.view === 'hall') renderHall();
+  if (S.view === 'classes') renderClasses();
+  if (S.view === 'ror') renderRor();
+  if (S.view === 'profile') renderProfile();
 }
 function nextQuest() {
   var slots = S.st.slots, h = S.st.hour, start = 0;
@@ -456,7 +560,7 @@ document.addEventListener('click', function (e) {
     run('sendShoutout', [S.boy, S.shoutTo, S.shoutWhy], function (st) { S.st = st; S.shoutTo = S.shoutWhy = null; render(); });
     return;
   }
-  if (t.id === 'kidCard') { var bs = S.st.boys, i = bs.map(function (b) { return b.name; }).indexOf(S.boy); S.boy = bs[(i + 1) % bs.length].name; render(); load(); return; }
+  if (t.id === 'kidCard') { if (LOCKED) { show('profile'); return; } var bs = S.st.boys, i = bs.map(function (b) { return b.name; }).indexOf(S.boy); S.boy = bs[(i + 1) % bs.length].name; render(); load(); return; }
   if (t.id === 'owlBtn') { $('tour').classList.add('on'); return; }
   if (t.id === 'reveal') { $('answer').style.display = 'block'; return; }
   if (t.id === 'parentLink') { e.preventDefault(); openParent(); return; }
@@ -494,6 +598,27 @@ function renderOffice(p) {
     + '<div class="prow"><b>Ravenclaw · Kristen</b><span style="font-weight:900">' + house('Ravenclaw') + '</span><button class="pb" data-h="Ravenclaw" data-p="5">+5</button><button class="pb" data-h="Ravenclaw" data-p="10">+10</button></div>'
     + '<div class="prow"><b>Hufflepuff · McKay</b><span style="font-weight:900">' + house('Hufflepuff') + '</span><button class="pb" data-h="Hufflepuff" data-p="5">+5</button><button class="pb" data-h="Hufflepuff" data-p="10">+10</button></div>'
     + '<div class="prow" style="flex-wrap:wrap;border:1px dashed #3FB59A"><b>Slytherin · secret</b><span style="font-weight:900">' + house('Slytherin') + '</span><div style="display:flex;gap:6px;width:100%"><button class="pb sly" data-h="Slytherin" data-p="-5">−5</button><button class="pb sly" data-h="Slytherin" data-p="5">+5</button><button class="pb sly" data-h="Slytherin" data-p="10">+10</button><button class="pb sly" data-h="Slytherin" data-p="25">+25</button></div><span style="font-size:12px;color:#9FD8B8">Also adds ' + p.slyDaily + ' on its own every evening (change it in Settings).</span></div></div>';
+  var WN = WMETA.map(function (m) { return m[1]; });
+  h += '<div class="pp"><h2>The Wand Shop <span style="font-size:13px;color:#9FD8B8;font-family:Nunito">· secret</span></h2><p class="note">Each boy taps up to three favorite wands. Pick the one that will choose him. Every other wand fizzles until he picks up yours.</p>'
+    + p.boys.map(function (b) {
+      var status = b.wand ? 'Chosen by the <b>' + esc(b.wand) + '</b> wand' : b.favs.length ? (b.destined ? 'Ready to try. The <b>' + esc(b.destined) + '</b> wand will choose him.' : '<b style="color:#F6C766">Waiting for you to pick</b>') : 'Hasn\'t picked favorites yet';
+      var chips = b.wand ? '' : b.favs.map(function (f) { var on = f === b.destined; return '<button class="pb' + (on ? ' on' : '') + '" data-dwand="' + esc(f) + '" data-dboy="' + esc(b.name) + '" style="min-height:38px">' + esc(f) + '</button>'; }).join('');
+      return '<div class="prow" style="flex-direction:column;align-items:stretch"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(b.name) + '</b><span style="font-size:13px;color:#CFC3E0;text-align:right">' + status + '</span></div>'
+        + (chips ? '<div style="display:flex;flex-wrap:wrap;gap:6px">' + chips + '</div>' : '')
+        + '<button class="pb" data-wreset="' + esc(b.name) + '" style="min-height:34px;font-size:13px;align-self:flex-start">Let him pick again</button></div>';
+    }).join('') + '</div>';
+  h += '<div class="pp"><h2>The Sorting Hat <span style="font-size:13px;color:#9FD8B8;font-family:Nunito">· secret</span></h2><p class="note">Choose each boy\'s house. The Hat always "decides" what you pick here.</p>'
+    + p.boys.map(function (b) {
+      return '<div class="prow"><b>' + esc(b.name) + '</b><select class="pin" data-house="' + esc(b.name) + '" style="width:150px;min-height:40px">' + ['Gryffindor', 'Ravenclaw', 'Hufflepuff', 'Slytherin'].map(function (x) { return '<option' + (x === b.house ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>'
+        + (b.sorted ? '<button class="pb" data-resort="' + esc(b.name) + '" style="min-height:38px;font-size:13px">Sort again</button>' : '<span style="font-size:12px;color:#CFC3E0">Not sorted yet</span>') + '</div>';
+    }).join('') + '</div>';
+  P.badgeBoy = P.badgeBoy || boys[0];
+  var bb = p.boys.filter(function (x) { return x.name === P.badgeBoy; })[0] || p.boys[0];
+  h += '<div class="pp"><h2>Badges</h2><div style="display:flex;gap:6px;margin-bottom:8px">' + boys.map(function (b) { return '<button class="pb' + (P.badgeBoy === b ? ' on' : '') + '" data-bboy="' + esc(b) + '" style="flex:1">' + esc(b) + '</button>'; }).join('') + '</div><div class="grid2">'
+    + BADGES.filter(function (x) { return x[1] !== 'mile'; }).map(function (x) { var on = bb.badges.indexOf(x[0]) >= 0; return '<button class="pb' + (on ? ' on' : '') + '" data-award="' + esc(x[0]) + '" data-aon="' + (on ? '0' : '1') + '">' + (on ? '✓ ' : '') + esc(x[0]) + '</button>'; }).join('')
+    + '</div><p class="note" style="margin-top:8px">Tap to award, tap again to take back. The Wizard\'s Hat comes on its own at 6 badges.</p></div>';
+  h += '<div class="pp"><h2>Room of Requirement quests</h2>' + (p.quests.length ? p.quests.map(function (q) { return '<div class="prow"><b style="font-size:14px">' + esc(q.title) + ' <span style="color:#CFC3E0;font-weight:700">· ' + esc(q.who || 'Everyone') + (q.pts ? ' · +' + q.pts : '') + '</span></b><button class="pb' + (q.active ? ' on' : '') + '" data-qrow="' + q.row + '" data-qon="' + (q.active ? '0' : '1') + '" style="min-height:36px;font-size:13px">' + (q.active ? 'Showing' : 'Hidden') + '</button></div>'; }).join('') : '<p class="note">No quests yet.</p>')
+    + '<label class="l">New quest</label><input id="qTitle" class="pin" placeholder="Build a fort for your brothers"><label class="l">What to do</label><input id="qDesc" class="pin" placeholder="Use blankets and chairs. Invite Jack in."><label class="l">Link (Google Doc, Sheet or site, optional)</label><input id="qLink" class="pin" placeholder="https://docs.google.com/..."><div class="grid2"><div><label class="l">Who</label><select id="qWho" class="pin">' + ['Everyone'].concat(boys).map(function (b) { return '<option>' + esc(b) + '</option>'; }).join('') + '</select></div><div><label class="l">Points</label><input id="qPts" class="pin" type="number" value="15"></div></div><div style="height:10px"></div><button class="pb main" id="qAdd">Add quest</button></div>';
   h += '<div class="pp"><h2>Award a good deed · +10</h2><div style="display:flex;gap:6px;margin-bottom:8px">' + boys.map(function (b) { return '<button class="pb' + (P.deedBoy === b ? ' on' : '') + '" data-deedboy="' + esc(b) + '" style="flex:1">' + esc(b) + '</button>'; }).join('') + '</div><div class="grid2">'
     + ['Helped a brother', 'Helped Mom', 'Took initiative', 'No complaining', 'Brave bite', 'Was kind', 'Owl letter mission'].map(function (d) { return '<button class="pb" data-deed="' + d + '">' + d + '</button>'; }).join('') + '</div></div>';
   h += '<div class="pp"><h2>Add a one-time duty</h2><label class="l">Duty</label><input id="dDuty" class="pin" placeholder="Eat all of your lunch"><div class="grid2"><div><label class="l">Who</label><select id="dWho" class="pin">' + boys.concat(['Everyone']).map(function (b) { return '<option' + (P.dutyBoy === b ? ' selected' : '') + '>' + esc(b) + '</option>'; }).join('') + '</select></div><div><label class="l">When</label><select id="dDay" class="pin"><option value="today">Today</option><option value="tomorrow">Tomorrow</option></select></div></div>'
@@ -504,6 +629,7 @@ function renderOffice(p) {
   h += '<p class="note" style="margin-top:16px;color:#A99CC6">Wands, houses, reading views and everything else: <a href="' + p.sheetUrl + '" target="_blank" style="color:#F6DDA4">open the Family Data sheet</a>.</p>';
   $('office').innerHTML = h;
 }
+$('office').addEventListener('change', function (e) { var t = e.target; if (t.dataset && t.dataset.house) prun('setHouse', [t.dataset.house, t.value], t.dataset.house + ' will be sorted into ' + t.value); });
 $('office').addEventListener('click', function (e) {
   var t = e.target.closest('button'); if (!t) return;
   if (t.dataset.h) prun('addPoints', [t.dataset.h, Number(t.dataset.p), 'Points from a parent', ''], (Number(t.dataset.p) > 0 ? '+' : '') + t.dataset.p + ' for ' + t.dataset.h);
@@ -520,14 +646,118 @@ $('office').addEventListener('click', function (e) {
     (function next(i) { if (i >= vals.length) { ptoast('Saved'); return; } google.script.run.withSuccessHandler(function (p) { P.data = p; next(i + 1); }).saveSetting(S.pin, vals[i][0], vals[i][1]); })(0);
   }
   else if (t.dataset.undo) prun('undoRow', [Number(t.dataset.undo), t.dataset.reason], 'Undone');
+  else if (t.dataset.dwand) prun('setDestinedWand', [t.dataset.dboy, t.dataset.dwand], 'The ' + t.dataset.dwand + ' wand will choose ' + t.dataset.dboy);
+  else if (t.dataset.wreset) prun('resetWand', [t.dataset.wreset], t.dataset.wreset + ' can pick again');
+  else if (t.dataset.resort) prun('resetSorting', [t.dataset.resort], t.dataset.resort + ' will be sorted again');
+  else if (t.dataset.bboy) { P.badgeBoy = t.dataset.bboy; renderOffice(P.data); }
+  else if (t.dataset.award) prun('awardBadge', [P.badgeBoy, t.dataset.award, t.dataset.aon === '1'], t.dataset.aon === '1' ? t.dataset.award + ' awarded to ' + P.badgeBoy + '!' : 'Badge taken back');
+  else if (t.dataset.qrow) prun('setQuestActive', [Number(t.dataset.qrow), t.dataset.qon === '1'], 'Quest updated');
+  else if (t.id === 'qAdd') prun('addQuest', [$('qTitle').value.trim(), $('qDesc').value.trim(), $('qLink').value.trim(), Number($('qPts').value), $('qWho').value], 'Quest added');
 });
+
+
+/* ---------- new rooms ---------- */
+var WMETA = [["holly", "Holly", "Phoenix feather", "11\"", "supple", "Brave heart, warm glow"], ["vine", "Vine", "Dragon heartstring", "10\u00be\"", "springy", "Curious and full of big ideas"], ["willow", "Willow", "Unicorn hair", "10\u00bc\"", "swishy", "Gentle, kind and caring"], ["oak", "Ancient Oak", "Dragon heartstring", "12\"", "sturdy", "Strong, steady and loyal"], ["ebony", "Ebony", "Unicorn hair", "13\"", "unyielding", "Bold and true to yourself"], ["cherry", "Cherry", "Phoenix feather", "9\u00bd\"", "bendy", "Big heart, bright spirit"], ["ash", "Ash", "Unicorn hair", "12\"", "firm", "Steady and determined"], ["hawthorn", "Hawthorn", "Unicorn hair", "10\"", "slightly bendy", "Brave in tricky times"], ["walnut", "Walnut", "Dragon heartstring", "12\u00be\"", "stiff", "Clever and inventive"], ["rowan", "Rowan", "Phoenix feather", "11\u00bd\"", "whippy", "Kind and protective"], ["cedar", "Cedar", "Dragon heartstring", "11\"", "rigid", "Loyal through and through"], ["pear", "Pear", "Phoenix feather", "10\"", "pliable", "Warm, cheerful and generous"], ["blackthorn", "Blackthorn", "Dragon heartstring", "10\"", "firm", "Tough and never gives up"], ["maple", "Maple", "Phoenix feather", "11\u00bc\"", "springy", "Loves adventure and travel"], ["chestnut", "Chestnut", "Unicorn hair", "10\u00bd\"", "supple", "Patient and good with creatures"], ["larch", "Larch", "Dragon heartstring", "12\"", "springy", "Courageous and full of hidden talents"]];
+var BADGES = [
+ ['Gryffindor Lion','char','M12 2l8 3v6c0 5.5-3.5 9.5-8 11-4.5-1.5-8-5.5-8-11V5z','Courage and taking risks','Brave bites, trying new things, and admitting mistakes.','Gryffindor courage missions, and a step toward Prefect.'],
+ ['Golden Star','char','M12 2.5l2.9 6.2 6.6.7-5 4.5 1.4 6.6L12 17.2l-5.9 3.3 1.4-6.6-5-4.5 6.6-.7z','Confidence and initiative','Going above and beyond, and trying again after failing.','A surprise owl and a Daily Owl shout-out.'],
+ ['Owl Keeper','char','M6 5l2 2a6 6 0 0 1 8 0l2-2v8a6 6 0 0 1-12 0zM9.5 11h.01M14.5 11h.01M11 14l1 1 1-1','Friendliness','Kind words, cheering on your brothers, including others, and writing to family.','Sending Owl Post to approved family.'],
+ ['Phoenix Feather','char','M20 4C11 4 5 10 5 19M5 19l2 1M8 15h6M10 11.5h6M13 8h5','Thinking of others','Quietly helping Mom, serving without credit, and forgiving a brother.','Secret service missions from the Headmaster.'],
+ ['Potions Apprentice','learn','M9 3h6M10 3v5L5.5 17a3 3 0 0 0 2.7 4.3h7.6a3 3 0 0 0 2.7-4.3L14 8V3M7.5 14h9','Innovation and curiosity','Experiments, building, and inventing new things.','Bigger Wizard\'s Workshop builds and new supplies.'],
+ ['Keeper of the Library','learn','M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13','Reading and learning','Reading books, talking about stories, and trying new kinds of books.','Library quests and choosing the family read-aloud.'],
+ ['Keeper of Keys','trust','M15 3a5 5 0 1 1-4.6 7L3 17.4V21h3.6v-2h2v-2h2l1.4-1.4A5 5 0 0 1 15 3zM16.5 7.5h.01','Hard work and responsibility','Doing your jobs well every day without complaining.','One real new responsibility or privilege, chosen by Dad and Mom.'],
+ ['Wizard\'s Hat','mile','M12 2l5 13H7zM3 18c2-2 16-2 18 0-2 2-16 2-18 0z','Moving up a year','Earn 6 badges to become a Second-Year Wizard.','New rooms in the castle and harder quests.']];
+var SHAPE = { char: ['polygon(50% 0, 100% 14%, 100% 56%, 50% 100%, 0 56%, 0 14%)', "Who I'm becoming"], learn: ['circle(50% at 50% 50%)', 'What I can do'], trust: ['polygon(50% 0, 100% 50%, 50% 100%, 0 50%)', 'Trust'], mile: ['polygon(25% 2%, 75% 2%, 100% 50%, 75% 98%, 25% 98%, 0 50%)', 'Milestone'] };
+var HOUSE = { Gryffindor: ['#B3262A', '#D9A441', 'Brave and daring'], Ravenclaw: ['#1C3E86', '#B8C4D6', 'Wise and curious'], Hufflepuff: ['#E0B12E', '#2A2A2A', 'Loyal and kind'], Slytherin: ['#1D6B3A', '#C0C0C0', 'Clever and determined'] };
+var SORTQ = [['Which would you rather do?', ['Go on a brave adventure', 'Solve a tricky puzzle', 'Help a friend in need', 'Win a big race']], ['Pick a magical creature', ['A golden lion', 'A wise eagle', 'A loyal badger', 'A clever serpent']], ['What matters most to you?', ['Being brave', 'Being smart', 'Being kind', 'Being the best']]];
+S.badgeSel = 0; S.favSel = null; S.sortStep = 0;
+function crestSvg(house, size) { var c = HOUSE[house] || HOUSE.Gryffindor; return '<svg viewBox="0 0 24 24" style="width:' + size + ';height:' + size + '"><path d="M12 2l8 3v6c0 5.5-3.5 9.5-8 11-4.5-1.5-8-5.5-8-11V5z" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1.4"/><path d="M12 7l1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 13.2l-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" fill="' + c[1] + '"/></svg>'; }
+function wandKey(name) { return WANDS[(name || '').toLowerCase()]; }
+function wandMeta(key) { for (var i = 0; i < WMETA.length; i++) if (WMETA[i][0] === key) return WMETA[i]; return null; }
+function renderClasses() {
+  var list = S.st.classes || [];
+  $('classList').innerHTML = list.length ? list.map(function (c) {
+    if (!c.link) return '<div class="ccard"><h4>' + esc(c.name) + '</h4><p>Dad or Mom will add the link soon.</p></div>';
+    return '<a class="ccard" href="' + esc(c.link) + '" target="_blank" rel="noopener"><h4>' + esc(c.name) + '</h4><p>' + esc(c.note || 'Tap to open') + '</p></a>';
+  }).join('') : '<p style="font-size:1.3cqw">No classes yet. Dad or Mom can add them in the Classes tab.</p>';
+}
+function renderRor() {
+  var list = S.st.quests || [];
+  $('questList').innerHTML = list.length ? list.map(function (q) {
+    return '<div class="ccard' + (q.done ? ' done' : '') + '"><h4>' + esc(q.title) + '</h4><p>' + esc(q.desc) + '</p>'
+      + '<div style="display:flex;gap:.6cqw;align-items:center;margin-top:auto;flex-wrap:wrap">'
+      + (q.link ? '<a class="chip" href="' + esc(q.link) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Open it</a>' : '')
+      + '<button class="btn" data-quest="' + esc(q.id) + '" style="' + (q.done ? 'background:#3FB59A;color:#0E2A22;border-color:#3FB59A' : '') + '">' + (q.done ? 'Done today! ✓' : 'I did it!') + '</button>'
+      + (q.pts ? '<b style="color:#F6C766;font-size:1cqw">+' + q.pts + '</b>' : '') + '</div></div>';
+  }).join('') : '<p style="font-size:1.3cqw">The room is quiet today. Check back for new quests!</p>';
+}
+function renderProfile() {
+  var b = boyObj(), c = HOUSE[b.house] || HOUSE.Gryffindor;
+  $('crest').innerHTML = crestSvg(b.house, '9cqw');
+  $('profName').textContent = b.name;
+  $('profHouse').innerHTML = '<span style="color:' + c[1] + '">' + esc(b.house) + '</span> <span style="color:#CFC3E0;font-weight:700">· ' + c[2] + '</span>';
+  $('profGal').textContent = (b.galleons || 0).toLocaleString();
+  $('profWand').textContent = b.wand ? 'Wand: ' + b.wand : 'No wand yet. Visit the Wand Shop!';
+  $('sortAgain').style.display = b.sorted ? 'inline-flex' : 'none';
+  var have = b.badges || [], n = BADGES.filter(function (x) { return x[1] !== 'mile' && have.indexOf(x[0]) >= 0; }).length;
+  $('badgeCount').textContent = n + ' of 6 badges toward the Wizard\'s Hat';
+  $('badgeGrid').innerHTML = BADGES.map(function (x, i) {
+    var on = have.indexOf(x[0]) >= 0 || (x[1] === 'mile' && n >= 6), sh = SHAPE[x[1]][0];
+    return '<button class="bdg' + (S.badgeSel === i ? ' sel' : '') + '" data-badge="' + i + '"><span class="o" style="clip-path:' + sh + ';background:' + (on ? '#D9A441' : '#4E4482') + '"><span class="i" style="clip-path:' + sh + ';background:' + (on ? 'radial-gradient(circle at 40% 35%,#A92E2E,#5E1010)' : '#241B45') + '"><svg viewBox="0 0 24 24" style="width:2.2cqw;height:2.2cqw"><path d="' + x[2] + '" stroke="' + (on ? '#F6C766' : '#7D739E') + '" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>' + esc(x[0]) + '</button>';
+  }).join('');
+  var x = BADGES[S.badgeSel], earned = have.indexOf(x[0]) >= 0 || (x[1] === 'mile' && n >= 6);
+  $('badgeInfo').innerHTML = '<b style="font-family:Alegreya,serif;font-size:1.5cqw;color:#5A1414">' + esc(x[0]) + '</b> <span style="color:#6B3A14">· ' + SHAPE[x[1]][1] + ' · ' + (earned ? 'Earned!' : 'Not yet') + '</span><br><b style="color:#7A1616">Builds:</b> ' + esc(x[3]) + '<br><b>Earn it by:</b> ' + esc(x[4]) + '<br><b>Unlocks:</b> ' + esc(x[5]);
+}
+function renderWandShop() {
+  var b = boyObj(), st = b.wandStage, favs = b.favs || [];
+  if (S.favSel === null) S.favSel = favs.slice();
+  var steps = { pick: 'Step 1 of 2 · Find wands you like', wait: 'The wandmaker is thinking...', 'try': 'Step 2 of 2 · Let a wand choose you', done: 'Your wand' };
+  var msgs = { pick: 'Look closely, ' + b.name + '. Tap up to three wands that feel right to you.', wait: '"Curious... very curious." The wandmaker will study your wands tonight. Come back tomorrow, and the right one will choose you.', 'try': 'Pick up a wand and give it a wave. When it is the right one, you will feel it!', done: '' };
+  $('wsStep').textContent = steps[st]; $('wsMsg').textContent = msgs[st]; $('wsAsk').style.display = st === 'pick' && S.favSel.length ? 'inline-flex' : 'none';
+  var card = function (m, on) { return '<button class="wcard' + (on ? ' on' : '') + '" data-wand="' + m[0] + '"><img src="img/wands/' + m[0] + '.svg" alt=""><span>' + esc(m[1]) + '</span></button>'; };
+  if (st === 'pick') $('wsBody').innerHTML = '<div class="wgrid">' + WMETA.map(function (m) { return card(m, S.favSel.indexOf(m[1]) >= 0); }).join('') + '</div>';
+  else if (st === 'wait') $('wsBody').innerHTML = '<div style="display:flex;justify-content:center;gap:2cqw;padding:1cqw 0">' + favs.map(function (f, i) { var k = wandKey(f); return k ? '<img src="img/wands/' + k + '.svg" alt="" style="width:2.6cqw;height:13cqw;transform:rotate(' + ((i - (favs.length - 1) / 2) * 12) + 'deg);filter:drop-shadow(0 0 .8cqw rgba(255,200,110,.6))">' : ''; }).join('') + '</div>';
+  else if (st === 'try') $('wsBody').innerHTML = '<div class="wgrid" style="grid-template-columns:repeat(' + Math.max(3, favs.length) + ',minmax(0,1fr));max-width:40cqw;margin:0 auto">' + favs.map(function (f) { var m = wandMeta(wandKey(f)); return m ? card(m, false) : ''; }).join('') + '</div><p id="wsMiss" class="fizzle" style="margin:.6cqw 0 0;text-align:center;font-weight:800;color:#7A1616;font-size:1.2cqw"></p>';
+  else { var m = wandMeta(wandKey(b.wand)) || []; $('wsBody').innerHTML = '<div style="display:flex;align-items:center;gap:2.4cqw;justify-content:center"><img src="img/wands/' + m[0] + '.svg" alt="" style="width:3.4cqw;height:17cqw;transform:rotate(-20deg);filter:drop-shadow(0 0 1.2cqw #FFD27A)"><div><p style="margin:0;font-size:2.6cqw;font-weight:900;color:#7A1616">The wand chose you, ' + esc(b.name) + '!</p><p style="margin:.4cqw 0 0;font-size:1.3cqw">' + esc(m[1] || b.wand) + ', ' + esc((m[2] || '').toLowerCase()) + ' core, ' + esc(m[3] || '') + ', ' + esc(m[4] || '') + '. ' + esc(m[5] || '') + '.</p></div></div>'; }
+}
+function wandInfo(key) { var m = wandMeta(key); if (m) $('wsInfo').innerHTML = '<b>' + esc(m[1]) + '</b> · ' + esc(m[2]) + ' · ' + esc(m[3]) + ', ' + esc(m[4]) + '. ' + esc(m[5]) + '.'; }
+function renderSorting() {
+  var b = boyObj(), st = S.sortStep;
+  if (st >= 1 && st <= 3) { var q = SORTQ[st - 1]; $('sortTitle').textContent = q[0]; $('sortBody').innerHTML = q[1].map(function (a) { return '<button class="ans" data-ans="1">' + esc(a) + '</button>'; }).join(''); }
+  else if (st === 4) { $('sortTitle').textContent = 'Hmm... difficult. Very difficult...'; $('sortBody').innerHTML = '<p style="margin:0;font-size:1.3cqw">Plenty of courage, I see. A good heart, too...</p>'; }
+  else if (st === 5) { var c = HOUSE[b.house] || HOUSE.Gryffindor; $('sortTitle').innerHTML = 'Better be... <span style="color:' + c[0] + '">' + esc(b.house.toUpperCase()) + '!</span>'; $('sortBody').innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;gap:.8cqw">' + crestSvg(b.house, '10cqw') + '<button class="btn" id="sortDone" style="font-size:1.3cqw">Welcome to ' + esc(b.house) + '!</button></div>'; }
+  else { $('sortTitle').textContent = 'Put me on, and I will tell you where you belong!'; $('sortBody').innerHTML = '<button class="btn" data-ans="1" style="font-size:1.3cqw">I\'m ready</button>'; }
+}
+function openSorting() { S.sortStep = 0; renderSorting(); $('sorting').classList.add('on'); }
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('button, a'); if (!t || !S.st) return;
+  if (t.id === 'wandPill') { S.favSel = null; renderWandShop(); $('wsInfo').textContent = ''; $('wandShop').classList.add('on'); return; }
+  if (t.id === 'sortPrompt' || t.id === 'sortAgain') { openSorting(); return; }
+  if (t.dataset.badge) { S.badgeSel = Number(t.dataset.badge); renderProfile(); return; }
+  if (t.dataset.quest) { var q = (S.st.quests || []).filter(function (x) { return x.id === t.dataset.quest; })[0]; if (!q) return; if (!q.done) burstAt(t); q.done = !q.done; renderRor(); run('doQuest', [S.boy, q.id, q.title, q.pts], function (st) { S.st = st; render(); }); return; }
+  if (t.dataset.wand) {
+    var b = boyObj(), m = wandMeta(t.dataset.wand); wandInfo(t.dataset.wand);
+    if (b.wandStage === 'pick') { var i = S.favSel.indexOf(m[1]); if (i >= 0) S.favSel.splice(i, 1); else if (S.favSel.length < 3) S.favSel.push(m[1]); renderWandShop(); }
+    else if (b.wandStage === 'try') {
+      run('tryWand', [S.boy, m[1]], function (res) {
+        if (res.match) { burstAt(t); S.st = res.state; render(); renderWandShop(); }
+        else { var el = $('wsMiss'); if (el) { el.textContent = ['The ' + m[1] + ' wand sparks and fizzles. Not this one... try another!', 'The ' + m[1] + ' wand shivers, then goes quiet. Keep trying!'][Math.random() < .5 ? 0 : 1]; el.classList.remove('fizzle'); void el.offsetWidth; el.classList.add('fizzle'); } }
+      });
+    }
+    return;
+  }
+  if (t.id === 'wsAsk') { run('setFavorites', [S.boy, S.favSel], function (st) { S.st = st; render(); renderWandShop(); }); return; }
+  if (t.dataset.ans) { S.sortStep++; if (S.sortStep === 4) setTimeout(function () { S.sortStep = 5; renderSorting(); var bx = document.querySelector('#sorting .parch'); if (bx) burstAt(bx); }, 2600); renderSorting(); return; }
+  if (t.id === 'sortDone') { $('sorting').classList.remove('on'); run('finishSorting', [S.boy], function (st) { S.st = st; render(); }); boyObj().sorted = true; render(); return; }
+});
+document.addEventListener('mouseover', function (e) { var t = e.target.closest && e.target.closest('[data-wand]'); if (t && $('wandShop').classList.contains('on')) wandInfo(t.dataset.wand); });
 
 /* ---------- start ---------- */
 ambient();
 if (!S.boy) { try { S.boy = localStorage.getItem('wizBoy') || ''; } catch (e) {} }
 if (START_PAGE === 'parent') { load(); openParent(); }
 else {
-  var first = START_PAGE === 'owlery' || START_PAGE === 'hall' ? START_PAGE : 'home';
+  var first = ['owlery', 'hall', 'classes', 'ror', 'profile'].indexOf(START_PAGE) >= 0 ? START_PAGE : 'home';
   try { var ci = JSON.parse(localStorage.getItem('wizImg') || 'null'); if (ci) applyImages(ci); var cs = JSON.parse(localStorage.getItem('wizSt_' + (S.boy || localStorage.getItem('wizBoy') || '')) || 'null'); if (cs && cs.today === cs.dateKey) { S.st = cs; S.boy = cs.boy; $('loading').classList.add('off'); show(first); S.early = true; } } catch (e) {}
   load(function () { $('loading').classList.add('off'); if (!S.early) show(first); loadImages(); });
 }
