@@ -333,7 +333,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 
 /* ---------- Headmaster's Office: tabbed redesign ---------- */
 #parent{max-width:600px;font-size:16px;line-height:1.45}
-@media (min-width:1000px){#parent{max-width:1080px}.ppane.on{display:grid!important;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}.ppane .pintro,.ppane .ptiles{grid-column:1/-1}}
+@media (min-width:1000px){#parent{max-width:1080px}.ppane.on{display:block!important;columns:2;column-gap:18px}.ppane .pintro,.ppane .ptiles{column-span:all}.ppane>.pp{break-inside:avoid;display:inline-block;width:100%;margin-top:0;margin-bottom:14px}.ppane .ptiles{margin-bottom:14px}.ppane .pintro{margin-bottom:14px}}
 #parent h1{font-size:28px}
 .pnav{margin:0 -14px 10px;padding:8px 14px 0;box-shadow:0 8px 18px rgba(0,0,0,.35)}
 .pnavtop{flex-wrap:wrap;row-gap:6px}
