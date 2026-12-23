@@ -441,6 +441,8 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 .bmore b{color:#7A1616}
 .ccat{display:flex;align-items:center;gap:8px;margin:12px 0 6px;font-weight:900;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#E9DCC4}
 .ccat span{width:12px;height:12px;border-radius:50%;flex:none}
+.ccat .cadd{margin-left:auto;min-height:30px;font-size:12px}
+.addbox.glow{box-shadow:0 0 0 3px #D9A441}
 .ccat i{font-style:normal;font-weight:700;letter-spacing:0;text-transform:none;color:#A99CC6;font-size:12.5px}
 .plesson{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;background:#D9A441;color:#2A170C;font-size:11.5px;font-weight:900;vertical-align:1px}
 .pb.dim{opacity:.45;border-style:dashed}
@@ -717,7 +719,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-23-1320';
+var APP_VER = '2026-12-23-1335';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1132,7 +1134,7 @@ var OFFICE_TABS = [
   ['owlery', '🦉', 'Owlery', 'The boys\' chore lists live in the Owlery. Here you add one-time jobs for the boys, and check off and add your own jobs.', 'owlery'],
   ['hall', '🏰', 'Great Hall', 'The Great Hall shows the House Cup and the Daily Prophet newspaper. Here you give house points and undo mistakes.', 'hall', 'Hall'],
   ['classes', '📚', 'Classes', 'Classes are the learning websites the boys open from their castle. Add, change or remove them right here.', 'classes'],
-  ['ror', '🚪', 'Room of Requirement', 'The Room of Requirement holds quests (big jobs for big points), screen time and games.', 'ror', 'Room'],
+  ['ror', '🚪', 'Room of Requirement', 'The Room of Requirement holds quests (big jobs for big points), screen time, and games you can lock behind badges.', 'ror', 'Room'],
   ['profiles', '🪄', 'Profiles', 'Each boy\'s profile shows his wand, his house and his badges. You decide all three in secret.', 'profile'],
   ['help', '❓', 'Help', 'Quick answers. Tap any question.', null]
 ];
@@ -1140,10 +1142,10 @@ var OFFICE_CARDS = [
   ['ok', 'Waiting for your OK', 'today'], ['argue', 'When brothers argue', 'today'], ['deed', 'Award a good deed', 'today'], ['screen', 'Screen time today', 'today'],
   ['duty', 'Add a job for the boys', 'owlery'], ['mine', 'Dad &amp; Mom', 'owlery'],
   ['prophet', 'The Daily Prophet', 'today'], ['cup', 'The House Cup', 'hall'], ['recent', 'Recent points', 'hall'],
-  ['classes', 'Class websites', 'classes'], ['quests', 'Room of Requirement quests', 'ror'],
+  ['classes', 'Class websites', 'classes'], ['quests', 'Room of Requirement quests', 'ror'], ['games', 'Games &amp; unlockables', 'ror'],
   ['wand', 'The Wand Shop', 'profiles'], ['sort', 'The Sorting Hat', 'profiles'], ['badges', 'Badges', 'profiles'], ['codes', 'Secret codes', 'profiles']
 ];
-var OFFICE_ICON = { ok: '✅', deed: '⭐', argue: '🤝', screen: '📺', mine: '🧹', duty: '📝', cup: '🏆', recent: '↩️', prophet: '📰', quests: '🗝️', classes: '📚', wand: '🪄', sort: '🎩', badges: '🏅', codes: '🔑' };
+var OFFICE_ICON = { ok: '✅', deed: '⭐', argue: '🤝', screen: '📺', mine: '🧹', duty: '📝', cup: '🏆', recent: '↩️', prophet: '📰', quests: '🗝️', games: '🔓', classes: '📚', wand: '🪄', sort: '🎩', badges: '🏅', codes: '🔑' };
 var OFFICE_HELP = {
   ok: ['When a boy taps "I did it" on a chore, it lands here and waits.', 'Until you OK it, his chore shows a little hourglass. After you tap ✓ OK, the points are added to Gryffindor.', 'Peek to make sure it\'s really done, then tap ✓ OK. "Not yet" sends it back so he can try again. Tired of approving? Turn on Auto-approve and points count right away.'],
   deed: ['Gives a boy +10 for Gryffindor for something good you caught him doing.', 'It shows up in "What our family showed" in the Daily Prophet, with his name.', 'Tap the boy, then tap what he did. That\'s it. Wrong one? Undo it in Great Hall › Recent points.'],
@@ -1155,6 +1157,7 @@ var OFFICE_HELP = {
   recent: ['The last points given, newest first.', 'Undoing a row takes those points off the House Cup right away.', 'Tapped the wrong boy or the wrong deed? Find it here and tap Undo.'],
   prophet: ['Everything the boys read in the Daily Prophet, the newspaper on their front page.', 'This week\'s plans show under "This Week". The riddle, the secret owl letter mission and the prize show on the front page too. "What our family showed" and the Kindness Wall fill in on their own from good deeds and owl letters.', 'Add a plan with the day and tap Add. Change the riddle, letter or prize and tap Save. Family Google Calendar events show up on their own.'],
   classes: ['The learning websites each boy opens from his Classes room, and which one is today\'s lesson.', 'Each site shows as a button under its class (like Charms or Arithmancy) in the Classes room. A site marked as today\'s lesson gets a gold banner and earns points after you OK it.', 'Add a site with its name, link, class and who. ✏️ changes one, 🗑 deletes it (tap twice). Turn "Today\'s lesson" on to make it the one to do today.'],
+  games: ['The games and websites in the Forbidden Forest part of the Room of Requirement. Any of them can stay locked until a boy earns a badge.', 'Open ones show as a button he can tap. Locked ones show a lock and "Unlocks with [badge]", so he knows what to work toward. The moment you give that badge, it opens for him.', 'Add one with a name and link. Pick a badge under "Locked until", or Open for no lock. You can change the lock right in the list. ✏️ edits, 🗑 deletes (tap twice).'],
   quests: ['Quests are bigger jobs for bigger points, like building a fort or helping a neighbor.', 'Active quests appear as parchment cards in the Room of Requirement. He taps "I did it" and it waits for your OK.', 'Add one with a name and points. 👁 Showing / Hidden hides it from the boys but keeps it saved for later. ✏️ Edit changes it. 🗑 deletes it for good (tap twice).'],
   wand: ['Secret: each boy picks up to 3 favorite wands. You choose which one "chooses" him.', 'In the Wand Shop, every wand fizzles until he picks up the one you chose, then it lights up and becomes his cursor.', 'Tap the wand you want under his name. "Let him pick again" starts over.'],
   sort: ['Secret: you choose each boy\'s house.', 'At the Sorting Ceremony the hat spins and always lands on the house you picked.', 'Pick a house from the list. "Sort again" lets him do the ceremony again.'],
@@ -1285,7 +1288,7 @@ function weekPlanBox(p) {
 }
 function officeTyping() {
   var a = document.activeElement; if (a && $('office').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return true;
-  return (P.qEdit ? ['qTitle'] : []).concat(P.cEdit ? ['cName'] : [], ['cName', 'cLink', 'cNote']).concat(['dDuty', 'qTitle', 'qDesc', 'qLink', 'qKind', 'mTask', 'wWhat', 'wTime']).some(function (id) { var e = document.getElementById(id); return e && e.value.trim(); });
+  return (P.qEdit ? ['qTitle'] : []).concat(P.cEdit ? ['cName'] : [], ['cName', 'cLink', 'cNote', 'gName', 'gLink']).concat(['dDuty', 'qTitle', 'qDesc', 'qLink', 'qKind', 'mTask', 'wWhat', 'wTime']).some(function (id) { var e = document.getElementById(id); return e && e.value.trim(); });
 }
 function refreshOffice(force) {
   if (!S.pin || $('office').style.display === 'none' || !$('parent').classList.contains('on')) return;
@@ -1385,7 +1388,7 @@ function renderOffice(p) {
     + cOrder.map(function (cl) {
       var list = (p.classList || []).filter(function (c) { return c.cls === cl; }); if (!list.length) return '';
       var meta = CLASSMETA[cl] || { c: '#D9A441', d: '' };
-      return '<p class="ccat"><span style="background:' + meta.c + '"></span>' + esc(cl) + (meta.d ? '<i>' + esc(meta.d) + '</i>' : '') + '</p>' + list.map(function (c) {
+      return '<p class="ccat"><span style="background:' + meta.c + '"></span>' + esc(cl) + (meta.d ? '<i>' + esc(meta.d) + '</i>' : '') + '<button class="pb mini cadd" data-cadd="' + esc(cl) + '" title="Add a website to ' + esc(cl) + '">＋ Add</button></p>' + list.map(function (c) {
         var ed = ce && ce.row === c.row;
         return '<div class="qrow' + (ed ? ' editing' : '') + '"><div class="qtxt"><b>' + esc(c.name) + (c.lesson ? ' <span class="plesson">★ Today\'s lesson' + (c.pts ? ' · +' + c.pts : '') + '</span>' : '') + '</b><span>' + esc(c.who || 'Everyone') + (c.link ? ' · <a href="' + esc(c.link) + '" target="_blank" rel="noopener" style="color:#F6DDA4">open ↗</a>' : ' · no link yet') + (c.note ? ' · ' + esc(c.note) : '') + '</span></div>'
           + '<div class="qbtns"><button class="pb mini" data-cedit="' + c.row + '" data-cn="' + esc(c.name) + '" title="Change this site">✏️ Edit</button><button class="pb mini qdel" data-cdel="' + c.row + '" data-cn="' + esc(c.name) + '" title="Delete it. Tap twice to be sure.">🗑</button></div></div>';
@@ -1398,6 +1401,20 @@ function renderOffice(p) {
     + '<div><label class="l">Today\'s lesson?</label><select id="cLesson" class="pin">' + optList([['', 'No'], ['Yes', 'Yes, gold banner + points']], ce && ce.lesson ? 'Yes' : '') + '</select></div></div>'
     + '<div class="grid2"><div><label class="l">Lesson points</label><input id="cPts" class="pin" type="number" value="' + (ce ? (ce.pts || '') : 10) + '"></div><div><label class="l">Note (optional)</label><input id="cNote" class="pin" placeholder="Finish level 3" value="' + esc(ce ? ce.note : '') + '"></div></div>'
     + '<div style="height:10px"></div>' + (ce ? '<div class="grid2"><button class="pb" id="cCancel">Cancel</button><button class="pb main" id="cSave">Save changes</button></div>' : '<button class="pb main" id="cSave">Add website</button>') + '</div></div>';
+  var ge = P.gEdit ? (p.gameList || []).filter(function (g) { return g.row === P.gEdit.row && g.name === P.gEdit.name; })[0] : null; if (!ge) P.gEdit = null;
+  var lockOpts = [['', '🔓 Open (no lock)']].concat(BADGES.map(function (x) { return [x[0], '🔒 ' + x[0]]; }));
+  h += '<div class="pp"><h2>Games &amp; unlockables</h2><p class="note">Things in the Forbidden Forest. Lock any of them behind a badge, and it opens by itself the moment he earns it.</p>'
+    + ((p.gameList || []).length ? p.gameList.map(function (g) {
+      var ed = ge && ge.row === g.row;
+      return '<div class="qrow' + (ed ? ' editing' : '') + '"><div class="qtxt"><b>' + esc(g.name) + '</b><span>' + esc(g.who || 'Everyone') + (g.link ? ' · <a href="' + esc(g.link) + '" target="_blank" rel="noopener" style="color:#F6DDA4">open ↗</a>' : '') + '</span></div>'
+        + '<div class="qbtns"><select class="pin glock" data-glock="' + g.row + '" data-gn="' + esc(g.name) + '" title="Which badge opens this" style="min-height:36px;padding:0 6px;font-size:13px;max-width:190px">' + optList(lockOpts.concat(g.lock && BADGES.every(function (x) { return x[0] !== g.lock; }) ? [[g.lock, '🔒 ' + g.lock]] : []), g.lock) + '</select>'
+        + '<button class="pb mini" data-gedit="' + g.row + '" data-gn="' + esc(g.name) + '" title="Change the name, link or who">✏️</button><button class="pb mini qdel" data-gdel="' + g.row + '" data-gn="' + esc(g.name) + '" title="Delete it. Tap twice to be sure.">🗑</button></div></div>';
+    }).join('') : '<p class="note">Nothing here yet.</p>')
+    + '<div class="addbox" id="gForm"><p class="addh">' + (ge ? '✏️ Editing "' + esc(ge.name) + '"' : '➕ Add a game or website') + '</p>'
+    + '<div class="grid2"><div><label class="l">Name</label><input id="gName" class="pin" placeholder="Minecraft Education" value="' + esc(ge ? ge.name : '') + '"></div><div><label class="l">Link</label><input id="gLink" class="pin" placeholder="https://..." value="' + esc(ge ? ge.link : '') + '"></div></div>'
+    + '<div class="grid2"><div><label class="l">Who</label><select id="gWho" class="pin">' + optList(['Everyone'].concat(boys, ['Henry, Ethan'], ge && ge.who && ['Everyone', 'Henry, Ethan'].concat(boys).indexOf(ge.who) < 0 ? [ge.who] : []), ge ? (ge.who || 'Everyone') : 'Everyone') + '</select></div>'
+    + '<div><label class="l">Locked until</label><select id="gLock" class="pin">' + optList(lockOpts, ge ? ge.lock : '') + '</select></div></div>'
+    + '<div style="height:10px"></div>' + (ge ? '<div class="grid2"><button class="pb" id="gCancel">Cancel</button><button class="pb main" id="gSave">Save changes</button></div>' : '<button class="pb main" id="gSave">Add it</button>') + '</div></div>';
   var qe = P.qEdit ? p.quests.filter(function (q) { return q.row === P.qEdit.row && q.title === P.qEdit.title; })[0] : null; if (!qe) P.qEdit = null;
   h += '<div class="pp"><h2>Room of Requirement quests</h2>' + (p.quests.length ? p.quests.map(function (q) {
       var ed = qe && qe.row === q.row;
@@ -1420,7 +1437,7 @@ function renderOffice(p) {
   $('office').innerHTML = h;
   arrangeOffice(p);
 }
-$('office').addEventListener('change', function (e) { var t = e.target; if (t.id === 'rsBoy') { P.rsBoy = t.value; return; } if (t.dataset && t.dataset.limb) { P.lastBtn = null; prun('setScreenLimit', [t.dataset.limb, t.dataset.lims, Number(t.value)], t.dataset.limb + '\'s ' + t.dataset.lims + ' is now ' + t.value + ' minutes'); return; } if (t.dataset && t.dataset.house) prun('setHouse', [t.dataset.house, t.value], t.dataset.house + ' will be sorted into ' + t.value); });
+$('office').addEventListener('change', function (e) { var t = e.target; if (t.dataset && t.dataset.glock) { var g0 = (P.data.gameList || []).filter(function (g) { return g.row === Number(t.dataset.glock); })[0]; if (!g0) return; P.lastBtn = null; prun('saveGame', [g0.row, g0.name, g0.name, g0.link, g0.who, t.value], t.value ? g0.name + ' now unlocks with ' + t.value : g0.name + ' is open to play'); return; } if (t.id === 'rsBoy') { P.rsBoy = t.value; return; } if (t.dataset && t.dataset.limb) { P.lastBtn = null; prun('setScreenLimit', [t.dataset.limb, t.dataset.lims, Number(t.value)], t.dataset.limb + '\'s ' + t.dataset.lims + ' is now ' + t.value + ' minutes'); return; } if (t.dataset && t.dataset.house) prun('setHouse', [t.dataset.house, t.value], t.dataset.house + ' will be sorted into ' + t.value); });
 $('office').addEventListener('click', function (e) {
   var t = e.target.closest('button'); if (!t) return; P.lastBtn = t;
   if (t.dataset.ptab) { setOfficeTab(t.dataset.ptab); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
@@ -1485,11 +1502,19 @@ $('office').addEventListener('click', function (e) {
   else if (t.dataset.qrow) prun('setQuestActive', [Number(t.dataset.qrow), t.dataset.qon === '1'], 'Quest updated');
   else if (t.dataset.qedit) { P.qEdit = { row: Number(t.dataset.qedit), title: t.dataset.qt }; renderOffice(P.data); var f = $('qForm'); if (f) { window.scrollTo({ top: f.getBoundingClientRect().top + window.scrollY - 130, behavior: 'smooth' }); $('qTitle').focus({ preventScroll: true }); } }
   else if (t.dataset.cedit) { P.cEdit = { row: Number(t.dataset.cedit), name: t.dataset.cn }; renderOffice(P.data); var cf = $('cForm'); if (cf) { window.scrollTo({ top: cf.getBoundingClientRect().top + window.scrollY - 130, behavior: 'smooth' }); $('cName').focus({ preventScroll: true }); } }
+  else if (t.dataset.cadd) { if (P.cEdit) { P.cEdit = null; renderOffice(P.data); } $('cCls').value = t.dataset.cadd; var cf2 = $('cForm'); window.scrollTo({ top: cf2.getBoundingClientRect().top + window.scrollY - 130, behavior: 'smooth' }); $('cName').focus({ preventScroll: true }); cf2.classList.add('glow'); setTimeout(function () { cf2.classList.remove('glow'); }, 1400); }
   else if (t.id === 'cCancel') { P.cEdit = null; renderOffice(P.data); }
   else if (t.id === 'cSave') { if (!$('cName').value.trim()) { ptoast('Type the site name first', true); return; } var ce2 = P.cEdit; P.cEdit = null; prun('saveClass', [ce2 ? ce2.row : 0, ce2 ? ce2.name : '', $('cCls').value, $('cName').value.trim(), $('cLink').value.trim(), $('cWho').value, $('cLesson').value === 'Yes', Number($('cPts').value), $('cNote').value.trim()], ce2 ? 'Website saved' : 'Website added'); }
   else if (t.dataset.cdel) {
     if (!t.classList.contains('sure')) { t.classList.add('sure'); t.textContent = 'Delete?'; setTimeout(function () { if (document.body.contains(t)) { t.classList.remove('sure'); t.textContent = '🗑'; } }, 3500); return; }
     prun('deleteClass', [Number(t.dataset.cdel), t.dataset.cn], 'Website deleted');
+  }
+  else if (t.dataset.gedit) { P.gEdit = { row: Number(t.dataset.gedit), name: t.dataset.gn }; renderOffice(P.data); var gf = $('gForm'); if (gf) { window.scrollTo({ top: gf.getBoundingClientRect().top + window.scrollY - 130, behavior: 'smooth' }); $('gName').focus({ preventScroll: true }); } }
+  else if (t.id === 'gCancel') { P.gEdit = null; renderOffice(P.data); }
+  else if (t.id === 'gSave') { if (!$('gName').value.trim()) { ptoast('Type a name first', true); return; } var ge2 = P.gEdit; P.gEdit = null; prun('saveGame', [ge2 ? ge2.row : 0, ge2 ? ge2.name : '', $('gName').value.trim(), $('gLink').value.trim(), $('gWho').value, $('gLock').value], ge2 ? 'Saved' : 'Added to the Forbidden Forest'); }
+  else if (t.dataset.gdel) {
+    if (!t.classList.contains('sure')) { t.classList.add('sure'); t.textContent = 'Delete?'; setTimeout(function () { if (document.body.contains(t)) { t.classList.remove('sure'); t.textContent = '🗑'; } }, 3500); return; }
+    prun('deleteGame', [Number(t.dataset.gdel), t.dataset.gn], 'Deleted');
   }
   else if (t.id === 'qCancel') { P.qEdit = null; renderOffice(P.data); }
   else if (t.id === 'qSave') { var qe = P.qEdit; P.qEdit = null; prun('editQuest', [qe.row, qe.title, $('qTitle').value.trim(), $('qDesc').value.trim(), $('qLink').value.trim(), Number($('qPts').value), $('qWho').value, $('qKind').value.trim()], 'Quest saved'); }
