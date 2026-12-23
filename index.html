@@ -385,6 +385,23 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 .steps>div{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid #3A3168}
 .steps b{flex:none;width:28px;height:28px;border-radius:50%;background:#D9A441;color:#2A170C;display:flex;align-items:center;justify-content:center;font-weight:900}
 .pp p.note{font-size:14px}
+.addbox{margin-top:14px;padding:12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px dashed #4E4482}
+.addh{margin:0 0 4px;font-weight:900;color:#F6DDA4}
+.limgrid{display:grid;gap:6px;align-items:center;margin-top:6px}
+.limgrid>b{font-size:13px;color:#CFC3E0;text-align:center}
+.limgrid>b.limboy{text-align:left;color:#F3E6CF;font-size:15px}
+.limgrid select.lim{min-height:40px;padding:0 6px;font-size:14px}
+.limna{text-align:center;color:#6A5FA8}
+.argpick{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin-bottom:6px}
+.argpick>span{font-size:13px;font-weight:800;color:#CFC3E0}
+.argpick .chips{display:flex;gap:6px;flex-wrap:wrap}
+.fix{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #3A3168}
+.fix>div:first-child{flex:1;display:flex;flex-direction:column}
+.fix b{font-size:15px}
+.fix span{font-size:13px;color:#CFC3E0}
+.fix.col{flex-direction:column;align-items:stretch}
+.fixrow{display:flex;gap:8px}
+.fixrow select{flex:1;min-height:44px;min-width:0}
 .pb.dim{opacity:.45;border-style:dashed}
 .pb:focus-visible,.ptab:focus-visible,.phelp:focus-visible,.ptile:focus-visible{outline:3px solid #F6C766;outline-offset:2px}
 </style>
@@ -1021,18 +1038,18 @@ function ptoast(m, err) {
   clearTimeout(ptoast.t); if (!wait) ptoast.t = setTimeout(function () { el.classList.remove('on'); }, 2800);
 }
 var OFFICE_TABS = [
-  ['today', '☀️', 'Today', 'The everyday stuff. Start here: OK what the boys did, hand out good deeds, sort out arguments and watch screen time.', null],
-  ['owlery', '🦉', 'Owlery', 'The boys\' chore lists live in the Owlery. Here you check off your own jobs and add one-time jobs.', 'owlery'],
-  ['hall', '🏰', 'Great Hall', 'The Great Hall shows the House Cup and the Daily Prophet newspaper. Here you give house points, undo mistakes and change the riddle.', 'hall', 'Hall'],
+  ['today', '☀️', 'Today', 'The everyday stuff. Start here: OK what the boys did, hand out good deeds, sort out arguments, set screen time and post family plans in the Daily Prophet.', null],
+  ['owlery', '🦉', 'Owlery', 'The boys\' chore lists live in the Owlery. Here you check off and add your own jobs, and add one-time jobs for the boys.', 'owlery'],
+  ['hall', '🏰', 'Great Hall', 'The Great Hall shows the House Cup and the Daily Prophet newspaper. Here you give house points and undo mistakes.', 'hall', 'Hall'],
   ['classes', '📚', 'Classes', 'Classes are the learning websites the boys open from their castle.', 'classes'],
   ['ror', '🚪', 'Room of Requirement', 'The Room of Requirement holds quests (big jobs for big points), screen time and games.', 'ror', 'Room'],
   ['profiles', '🪄', 'Profiles', 'Each boy\'s profile shows his wand, his house and his badges. You decide all three in secret.', 'profile'],
   ['help', '❓', 'Help', 'Quick answers. Tap any question.', null]
 ];
 var OFFICE_CARDS = [
-  ['ok', 'Waiting for your OK', 'today'], ['deed', 'Award a good deed', 'today'], ['argue', 'When brothers argue', 'today'], ['screen', 'Screen time today', 'today'],
+  ['ok', 'Waiting for your OK', 'today'], ['argue', 'When brothers argue', 'today'], ['deed', 'Award a good deed', 'today'], ['screen', 'Screen time today', 'today'],
   ['mine', 'Dad &amp; Mom', 'owlery'], ['duty', 'Add a one-time duty', 'owlery'],
-  ['cup', 'The House Cup', 'hall'], ['recent', 'Recent points', 'hall'], ['prophet', 'The Daily Prophet', 'hall'],
+  ['prophet', 'The Daily Prophet', 'today'], ['cup', 'The House Cup', 'hall'], ['recent', 'Recent points', 'hall'],
   ['quests', 'Room of Requirement quests', 'ror'],
   ['wand', 'The Wand Shop', 'profiles'], ['sort', 'The Sorting Hat', 'profiles'], ['badges', 'Badges', 'profiles']
 ];
@@ -1041,12 +1058,12 @@ var OFFICE_HELP = {
   ok: ['When a boy taps "I did it" on a chore, it lands here and waits.', 'Until you OK it, his chore shows a little hourglass. After you tap ✓ OK, the points are added to Gryffindor.', 'Peek to make sure it\'s really done, then tap ✓ OK. "Not yet" sends it back so he can try again. Tired of approving? Turn on Auto-approve and points count right away.'],
   deed: ['Gives a boy +10 for Gryffindor for something good you caught him doing.', 'It shows up in "What our family showed" in the Daily Prophet, with his name.', 'Tap the boy, then tap what he did. That\'s it. Wrong one? Undo it in Great Hall › Recent points.'],
   argue: ['Tools for when brothers fight. Pick who argued and who was hurt first.', 'Make it right: the job moves to his list and the hurt brother gets the points. Repair mission: a "say sorry and do something kind" job appears on his list. Calm-down corner: his whole screen turns into a breathing exercise and feelings check until he finishes.', 'Start gentle (Calm-down corner), then use Make it right or a Repair mission. Taking points away is the last resort.'],
-  screen: ['Shows TV and Switch timers the boys started today.', 'When his timer ends, his Chromebook rings until he taps "I turned it off". On time = bonus points.', 'Stop timer ends a running timer and its alarm (no points). Revive lets him use that screen again today. Minutes and points are set in the Sheet, Screen Time tab.'],
-  mine: ['Your own jobs (Dad\'s and Mom\'s). They earn points for your house.', 'The boys see your house total go up in the House Cup. Good for showing them you do chores too.', 'Tap your name, then tap a job when it\'s done. No OK needed. Add or change your jobs in the Sheet, Everyday Duties tab, with Who = Dad or Mom.'],
+  screen: ['Shows TV and Switch timers the boys started today.', 'When his timer ends, his Chromebook rings until he taps "I turned it off". On time = bonus points.', 'Stop timer ends a running timer and its alarm (no points). Revive lets him use that screen again today. Set each boy\'s minutes in "How long each boy gets" at the bottom.'],
+  mine: ['Your own jobs (Dad\'s and Mom\'s). They earn points for your house.', 'The boys see your house total go up in the House Cup. Good for showing them you do chores too.', 'Tap your name, then tap a job when it\'s done. No OK needed. Add a new job with the form below: pick Just today, or make it repeat. Repeating jobs are saved in the Sheet (Everyday Duties tab), where you can edit or delete them.'],
   duty: ['Adds a job for today only, like "Eat all your lunch" or "Clean the car".', 'It appears on that boy\'s Owlery list at the time you pick, worth the points you pick.', 'Type the job, pick the boy and the time, then Add. Everyday chores that repeat go in the Sheet instead (Everyday Duties tab).'],
   cup: ['This week\'s House Cup totals.', 'Shown big in the Great Hall. The boys race Mom\'s and Dad\'s houses, and a secret Slytherin that grows every day.', 'Use +5 or +10 to give your house points. Slytherin is your secret lever: take points away when the boys win a battle against it.'],
   recent: ['The last points given, newest first.', 'Undoing a row takes those points off the House Cup right away.', 'Tapped the wrong boy or the wrong deed? Find it here and tap Undo.'],
-  prophet: ['Words for the Daily Prophet, the newspaper in the Great Hall.', 'The riddle and the owl letter (a secret mission) appear on every boy\'s front page.', 'Change the text and tap Save. Family plans come from the Family Google Calendar and the Sheet\'s This Week tab.'],
+  prophet: ['Everything the boys read in the Daily Prophet, the newspaper on their front page.', 'This week\'s plans show under "This Week". The riddle, the secret owl letter mission and the prize show on the front page too. "What our family showed" and the Kindness Wall fill in on their own from good deeds and owl letters.', 'Add a plan with the day and tap Add. Change the riddle, letter or prize and tap Save. Family Google Calendar events show up on their own.'],
   quests: ['Quests are bigger jobs for bigger points, like building a fort or helping a neighbor.', 'Active quests appear as parchment cards in the Room of Requirement. He taps "I did it" and it waits for your OK.', 'Add one with a title and points. Turn a quest off when you don\'t want it showing anymore.'],
   wand: ['Secret: each boy picks up to 3 favorite wands. You choose which one "chooses" him.', 'In the Wand Shop, every wand fizzles until he picks up the one you chose, then it lights up and becomes his cursor.', 'Tap the wand you want under his name. "Let him pick again" starts over.'],
   sort: ['Secret: you choose each boy\'s house.', 'At the Sorting Ceremony the hat spins and always lands on the house you picked.', 'Pick a house from the list. "Sort again" lets him do the ceremony again.'],
@@ -1058,6 +1075,7 @@ var HELP_QA = [
   ['I gave points to the wrong boy.', 'Go to 🏰 Great Hall › Recent points and tap Undo on that row.'],
   ['I don\'t want to approve every chore.', 'In ☀️ Today, turn Auto-approve On. Chores count the moment he checks them.'],
   ['The parent page is beeping.', 'A screen-time timer ended. In ☀️ Today › Screen time, tap Stop timer, or tap the 🔔 button to mute this phone.'],
+  ['How do we add jobs for ourselves?', 'Go to 🦉 Owlery › Dad & Mom\'s duties. Use "Add a job for us" at the bottom. Pick Just today, or make it repeat.'],
   ['How do I change chores or points?', 'Those live in the Family Data sheet, Everyday Duties tab. Changes show up within a minute.'],
   ['How do I see what my boy sees?', 'Tap his name with ↗ at the top. His page opens in a new tab. Each tab here also has a "Peek" link.'],
   ['Someone else picked up my phone.', 'Tap Lock at the top. The PIN is also forgotten on its own after 24 hours.']
@@ -1126,9 +1144,47 @@ function todaySummary(p, pend, runs) {
   return '<div class="ptiles">' + tiles.map(function (x) { return '<button class="ptile ' + x[3] + '" data-jump="' + x[0] + '"><b>' + x[1] + '</b><span>' + x[2] + '</span></button>'; }).join('') + '</div>';
 }
 function updSync() { var el = $('psync'); if (!el) return; var s = P.lastSync ? Math.round((Date.now() - P.lastSync) / 1000) : 0; el.textContent = s < 5 ? '✓ Up to date' : 'Updated ' + (s < 60 ? s + 's' : Math.round(s / 60) + 'm') + ' ago'; }
+
+function optList(arr, sel) { return arr.map(function (x) { var v = Array.isArray(x) ? x[0] : x, l = Array.isArray(x) ? x[1] : x; return '<option value="' + esc(v) + '"' + (v === sel ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join(''); }
+function pDateKey(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function parentTaskForm() {
+  P.mWho = P.mWho || P.pdWho || 'Dad';
+  return '<div class="addbox"><p class="addh">➕ Add a job for us</p>'
+    + '<label class="l">Job</label><input id="mTask" class="pin" placeholder="Fold the laundry">'
+    + '<div class="grid2"><div><label class="l">Whose job</label><select id="mWho" class="pin">' + optList([['Dad', 'Dad'], ['Mom', 'Mom'], ['Dad, Mom', 'Both of us']], P.mWho) + '</select></div>'
+    + '<div><label class="l">When</label><select id="mTime" class="pin">' + optList(['Before school', 'After school', 'After dinner', 'Saturday morning', 'Sunday morning'], 'After dinner') + '</select></div></div>'
+    + '<div class="grid2"><div><label class="l">Points</label><select id="mPts" class="pin">' + optList(['5', '10', '15', '20', '25'], '10') + '</select></div>'
+    + '<div><label class="l">How often</label><select id="mRep" class="pin">' + optList([['today', 'Just today'], ['Every day', 'Every day'], ['Mon-Fri', 'Weekdays'], ['Sat-Sun', 'Weekends']], 'today') + '</select></div></div>'
+    + '<div style="height:10px"></div><button class="pb main" id="mAdd" title="Adds it to your list here. Repeating jobs are saved in the Sheet, Everyday Duties tab.">Add job</button></div>';
+}
+function screenLimitRows(p) {
+  var items = p.screenItems || [], lim = p.screenLimits || {}, boys = p.boys.map(function (b) { return b.name; });
+  if (!items.length) return '';
+  var opts = [5, 10, 15, 20, 25, 30, 40, 45, 60, 75, 90, 120];
+  return '<div class="addbox"><p class="addh">⏱ How long each boy gets</p><p class="note" style="margin:0 0 6px">His timer starts at this many minutes. Changes count the next time he starts it.</p>'
+    + '<div class="limgrid" style="grid-template-columns:auto repeat(' + items.length + ',1fr)"><span></span>' + items.map(function (it) { return '<b>' + esc(it.name) + '</b>'; }).join('')
+    + boys.map(function (b) {
+      return '<b class="limboy">' + esc(b) + '</b>' + items.map(function (it) {
+        if (!whoMatchesC(it.who, b)) return '<span class="limna">—</span>';
+        var cur = lim[b + '|' + it.name] || it.minutes, o = opts.indexOf(cur) < 0 ? opts.concat([cur]).sort(function (x, y) { return x - y; }) : opts;
+        return '<select class="pin lim" data-limb="' + esc(b) + '" data-lims="' + esc(it.name) + '" title="' + esc(b) + '\'s ' + esc(it.name) + ' timer">' + o.map(function (m) { return '<option value="' + m + '"' + (m === cur ? ' selected' : '') + '>' + m + ' min</option>'; }).join('') + '</select>';
+      }).join('');
+    }).join('') + '</div></div>';
+}
+function whoMatchesC(who, name) { who = String(who || 'Kids'); return who.split(',').some(function (w) { w = w.trim().toLowerCase(); return /^every/.test(w) || w === 'kids' || w === String(name).toLowerCase(); }); }
+function weekPlanBox(p) {
+  var plans = p.weekPlans || [], boys = p.boys.map(function (b) { return b.name; }), days = [], d = new Date();
+  for (var i = 0; i < 14; i++) { var x = new Date(d); x.setDate(d.getDate() + i); days.push([pDateKey(x), i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : x.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })]); }
+  return '<div class="addbox"><p class="addh">🗓 This week\'s plans</p><p class="note" style="margin:0 0 6px">Shown in "This Week" on the front page. Events on the Family Google Calendar show up there too.</p>'
+    + (plans.length ? plans.map(function (w) { return '<div class="pend"><span class="rs"><b>' + esc(w.day ? new Date(w.day + 'T12:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) : '') + '</b>' + (w.time ? ' · ' + esc(w.time) : '') + ' · ' + esc(w.what) + (w.who ? ' <span style="color:#CFC3E0">(' + esc(w.who) + ')</span>' : '') + '</span><button class="pb mini" data-wdel="' + w.row + '" data-wwhat="' + esc(w.what) + '" title="Take this off the Daily Prophet">Remove</button></div>'; }).join('') : '<p class="note" style="margin:0 0 6px">No plans yet.</p>')
+    + '<label class="l">What\'s happening</label><input id="wWhat" class="pin" placeholder="Grandma comes for dinner">'
+    + '<div class="grid2"><div><label class="l">Day</label><select id="wDay" class="pin">' + optList(days, days[0][0]) + '</select></div><div><label class="l">Time (optional)</label><input id="wTime" class="pin" placeholder="6:00 PM"></div></div>'
+    + '<label class="l">Who</label><select id="wWho" class="pin">' + optList(['Everyone'].concat(boys, ['Dad', 'Mom']), 'Everyone') + '</select>'
+    + '<div style="height:10px"></div><button class="pb main" id="wAdd">Add to the Prophet</button></div>';
+}
 function officeTyping() {
   var a = document.activeElement; if (a && $('office').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return true;
-  return ['dDuty', 'qTitle', 'qDesc', 'qLink', 'qKind'].some(function (id) { var e = document.getElementById(id); return e && e.value.trim(); });
+  return ['dDuty', 'qTitle', 'qDesc', 'qLink', 'qKind', 'mTask', 'wWhat', 'wTime'].some(function (id) { var e = document.getElementById(id); return e && e.value.trim(); });
 }
 function refreshOffice(force) {
   if (!S.pin || $('office').style.display === 'none' || !$('parent').classList.contains('on')) return;
@@ -1164,22 +1220,23 @@ function renderOffice(p) {
     + '<div class="chips">' + ['Dad', 'Mom'].map(function (w) { return '<button class="pb' + (w === P.pdWho ? ' on' : '') + '" data-pdwho="' + w + '">' + w + ' · ' + esc((p.parentHouses || {})[w] || '') + '</button>'; }).join(' ') + '</div>'
     + (pdl.length ? pdl.map(function (s) { return '<p style="margin:10px 0 2px;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#F6C766">' + esc(s.time) + '</p>' + s.items.map(function (it) {
         return '<div class="pend"><span class="rs">' + esc(it.label) + ' <span style="color:#F6C766;font-weight:900">+' + it.pts + '</span></span><button class="pb' + (it.done ? ' ok on' : '') + '" data-pd="' + esc(it.id) + '" data-pdl="' + esc(it.label) + '" data-pdp="' + it.pts + '">' + (it.done ? '✓ Done' : 'Done') + '</button></div>'; }).join(''); }).join('')
-      : '<p style="margin:6px 0 0;color:#CFC3E0">No jobs for ' + P.pdWho + ' today yet.</p>') + '</div>';
+      : '<p style="margin:6px 0 0;color:#CFC3E0">No jobs for ' + P.pdWho + ' today yet.</p>')
+    + parentTaskForm() + '</div>';
   P.argBoy = P.argBoy || boys[0]; if (P.hurtBoy === P.argBoy || !P.hurtBoy) P.hurtBoy = boys.filter(function (b) { return b !== P.argBoy; })[0];
   var hurtDuties = []; ((p.boyDuties || {})[P.hurtBoy] || []).forEach(function (s) { s.items.forEach(function (it) { if (!it.done && it.pts > 0) hurtDuties.push(it); }); });
   var argObj = p.boys.filter(function (b) { return b.name === P.argBoy; })[0] || {};
   var scrT = p.screenToday || [];
-  h += '<div class="pp"><h2>Screen time today</h2><p class="note">Set the minutes, setup time and points in the Screen Time tab. Stop timer ends a running timer and its alarm. Revive lets a boy use one again today.</p>'
+  h += '<div class="pp"><h2>Screen time today</h2><p class="note">Stop timer ends a running timer and its alarm. Revive lets a boy use one again today.</p>'
     + '<div style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><span style="flex:1;font-weight:800">Beep on this parent page when time is up</span><button class="pb' + (pMuted() ? '' : ' on') + '" id="muteGo" title="Only changes this phone or computer. The boys\' Chromebooks always beep.">' + (pMuted() ? '🔕 Muted' : '🔔 On') + '</button></div><p class="note" style="margin:0 0 8px">This only changes this device. The boys\' Chromebooks still beep.</p>'
-    + (scrT.length ? scrT.map(function (s) { return '<div class="pend"><span class="rs"><b>' + esc(s.boy) + '</b> · ' + esc(s.name) + ' · ' + (s.off ? 'off at ' + esc(s.off) + (s.onTime === 'Yes' ? ' (on time)' : s.onTime === 'Parent stopped' ? ' (you stopped it)' : ' (late)') : 'timer running') + '</span>' + (s.off ? '' : '<button class="pb" data-stopb="' + esc(s.boy) + '" title="End this timer and stop his alarm. No points for it.">Stop timer</button> ') + '<button class="pb" data-revb="' + esc(s.boy) + '" data-revn="' + esc(s.name) + '" title="Let him use this screen again today">Revive</button></div>'; }).join('') : '<p style="margin:4px 0 0;color:#CFC3E0">No screen time used yet today.</p>') + '</div>';
-  h += '<div class="pp"><h2>When brothers argue</h2><p class="note">Who argued, and who was hurt? Then pick how he makes it right.</p>'
-    + '<label class="l">Who argued or yelled</label><div class="chips">' + boys.map(function (b) { return '<button class="pb' + (b === P.argBoy ? ' on' : '') + '" data-arg="' + esc(b) + '">' + esc(b) + '</button>'; }).join(' ') + '</div>'
-    + '<label class="l">Who was hurt</label><div class="chips">' + boys.map(function (b) { return '<button class="pb' + (b === P.hurtBoy ? ' on' : '') + (b === P.argBoy ? ' dim' : '') + '" data-hurt="' + esc(b) + '"' + (b === P.argBoy ? ' title="' + esc(b) + ' is picked as the one who argued. Tap to switch them around."' : '') + '>' + esc(b) + '</button>'; }).join(' ') + '</div>'
-    + '<p style="margin:12px 0 4px;font-weight:900">Make it right: ' + esc(P.argBoy) + ' takes over one of ' + esc(P.hurtBoy) + '\'s jobs today</p><p class="note" style="margin:0 0 6px">' + esc(P.hurtBoy) + ' gets the points. ' + esc(P.argBoy) + ' gets the job, for no points.</p>'
-    + (hurtDuties.length ? hurtDuties.map(function (it) { return '<button class="pb" style="margin:0 6px 6px 0" data-mir="' + esc(it.id) + '" data-mirl="' + esc(it.label) + '" data-mirp="' + it.pts + '">' + esc(it.label) + ' · ' + it.pts + '</button>'; }).join('') : '<p class="note">' + esc(P.hurtBoy) + ' has no jobs left today.</p>')
-    + '<div class="grid2" style="margin-top:8px"><button class="pb" id="repairGo" title="Puts a \'Say sorry and do something kind\' job on his list. +5 once you OK it.">Repair mission</button><button class="pb' + (argObj.calm ? ' on' : '') + '" id="calmGo" title="His screen becomes a breathing exercise and feelings check until he finishes it">' + (argObj.calm ? 'In the Calm-down corner' : 'Calm-down corner') + '</button></div>'
-    + '<p class="note" style="margin:8px 0 6px">Repair mission: ' + esc(P.argBoy) + ' gets a job to say sorry and do one kind thing for ' + esc(P.hurtBoy) + ' (+5 once you OK it). Calm-down corner: his screen shows breathing and a feelings check until he finishes.</p>'
-    + '<div style="display:flex;gap:8px;align-items:center"><span style="flex:1;font-weight:800">Take points from Gryffindor</span><button class="pb" data-minus="5">−5</button><button class="pb" data-minus="10">−10</button></div>'
+    + (scrT.length ? scrT.map(function (s) { return '<div class="pend"><span class="rs"><b>' + esc(s.boy) + '</b> · ' + esc(s.name) + ' · ' + (s.off ? 'off at ' + esc(s.off) + (s.onTime === 'Yes' ? ' (on time)' : s.onTime === 'Parent stopped' ? ' (you stopped it)' : ' (late)') : 'timer running') + '</span>' + (s.off ? '' : '<button class="pb" data-stopb="' + esc(s.boy) + '" title="End this timer and stop his alarm. No points for it.">Stop timer</button> ') + '<button class="pb" data-revb="' + esc(s.boy) + '" data-revn="' + esc(s.name) + '" title="Let him use this screen again today">Revive</button></div>'; }).join('') : '<p style="margin:4px 0 0;color:#CFC3E0">No screen time used yet today.</p>') + screenLimitRows(p) + '</div>';
+  h += '<div class="pp"><h2>When brothers argue</h2><p class="note">Pick who argued and who was hurt, then choose one fix.</p>'
+    + '<div class="argpick"><span>Argued</span><div class="chips">' + boys.map(function (b) { return '<button class="pb mini' + (b === P.argBoy ? ' on' : '') + '" data-arg="' + esc(b) + '">' + esc(b) + '</button>'; }).join('') + '</div>'
+    + '<span>Was hurt</span><div class="chips">' + boys.map(function (b) { return '<button class="pb mini' + (b === P.hurtBoy ? ' on' : '') + (b === P.argBoy ? ' dim' : '') + '" data-hurt="' + esc(b) + '"' + (b === P.argBoy ? ' title="' + esc(b) + ' is picked as the one who argued. Tap to switch them around."' : '') + '>' + esc(b) + '</button>'; }).join('') + '</div></div>'
+    + '<div class="fix"><div><b>Calm-down corner</b><span>His screen turns into breathing and a feelings check.</span></div><button class="pb' + (argObj.calm ? ' on' : '') + '" id="calmGo" title="His screen becomes a breathing exercise and feelings check until he finishes it">' + (argObj.calm ? 'He\'s there' : 'Send him') + '</button></div>'
+    + '<div class="fix col"><div><b>Make it right</b><span>' + esc(P.argBoy) + ' does one of ' + esc(P.hurtBoy) + '\'s jobs. ' + esc(P.hurtBoy) + ' gets the points.</span></div>'
+    + (hurtDuties.length ? '<div class="fixrow"><select id="mirSel" class="pin">' + hurtDuties.map(function (it) { return '<option value="' + esc(it.id) + '" data-l="' + esc(it.label) + '" data-p="' + it.pts + '">' + esc(it.label) + ' · ' + it.pts + '</option>'; }).join('') + '</select><button class="pb" id="mirGo" title="Moves this job to his list, for no points">Move job</button></div>' : '<span class="note">' + esc(P.hurtBoy) + ' has no jobs left today.</span>') + '</div>'
+    + '<div class="fix"><div><b>Repair mission</b><span>A "say sorry and do something kind" job. +5 after you OK it.</span></div><button class="pb" id="repairGo" title="Puts a \'Say sorry and do something kind\' job on his list. +5 once you OK it.">Give it</button></div>'
+    + '<div class="fix"><div><b>Take points</b><span>From Gryffindor. Last resort.</span></div><div style="display:flex;gap:6px"><button class="pb" data-minus="5">−5</button><button class="pb" data-minus="10">−10</button></div></div>'
     + ((p.calmLog || []).length ? '<p style="margin:12px 0 4px;font-weight:900">Calm-down corner notes</p>' + p.calmLog.map(function (c) { return '<p class="note" style="margin:0 0 4px"><b>' + esc(c.boy) + '</b> · ' + esc(c.date) + ': felt <b>' + esc(c.feeling) + '</b>, will <b>' + esc(c.plan) + '</b></p>'; }).join('') : '')
     + '</div>';
   h += '<div class="pp"><h2>The House Cup</h2><p class="note">Totals for this week. Gryffindor earns from the boys\' duties, shout-outs and good deeds.</p>'
@@ -1213,13 +1270,13 @@ function renderOffice(p) {
   h += '<div class="pp"><h2>Add a one-time duty</h2><label class="l">Duty</label><input id="dDuty" class="pin" placeholder="Eat all of your lunch"><div class="grid2"><div><label class="l">Who</label><select id="dWho" class="pin">' + boys.concat(['Everyone']).map(function (b) { return '<option' + (P.dutyBoy === b ? ' selected' : '') + '>' + esc(b) + '</option>'; }).join('') + '</select></div><div><label class="l">When</label><select id="dDay" class="pin"><option value="today">Today</option><option value="tomorrow">Tomorrow</option></select></div></div>'
     + '<div class="grid2"><div><label class="l">Time</label><select id="dTime" class="pin"><option>Before school</option><option selected>After school</option><option>After dinner</option><option>Saturday morning</option></select></div><div><label class="l">Points</label><input id="dPts" class="pin" type="number" value="10"></div></div><div style="height:10px"></div><button class="pb main" id="dAdd">Send it by owl</button>'
     + '<p class="note" style="margin-top:10px">Everyday chores, Keeper jobs and point values live in the <a href="' + p.sheetUrl + '" target="_blank" style="color:#F6DDA4">Family Data sheet</a>, Everyday Duties tab.</p></div>';
-  h += '<div class="pp"><h2>The Daily Prophet &amp; owl letter</h2><p class="note">Family plans for the week go in the This Week tab of the Sheet.</p><label class="l">Riddle</label><input id="sRiddle" class="pin" value="' + esc(p.riddle) + '"><label class="l">Answer</label><input id="sAnswer" class="pin" value="' + esc(p.answer) + '"><label class="l">Secret owl letter (blank for none)</label><textarea id="sLetter" class="pin" style="min-height:80px;padding:10px">' + esc(p.letter) + '</textarea><label class="l">This week\'s prize</label><input id="sPrize" class="pin" value="' + esc(p.prize) + '"><div style="height:10px"></div><button class="pb main" id="sSave">Save</button></div>';
+  h += '<div class="pp"><h2>The Daily Prophet &amp; owl letter</h2><p class="note">Everything here shows on the boys\' front page, the Daily Prophet, as soon as you save.</p>' + weekPlanBox(p) + '<div class="addbox"><p class="addh">🧩 Riddle, owl letter and prize</p><label class="l">Riddle</label><input id="sRiddle" class="pin" value="' + esc(p.riddle) + '"><label class="l">Answer</label><input id="sAnswer" class="pin" value="' + esc(p.answer) + '"><label class="l">Secret owl letter (blank for none)</label><textarea id="sLetter" class="pin" style="min-height:80px;padding:10px">' + esc(p.letter) + '</textarea><label class="l">This week\'s prize</label><input id="sPrize" class="pin" value="' + esc(p.prize) + '"><div style="height:10px"></div><button class="pb main" id="sSave">Save</button></div></div>';
   h += '<div class="pp"><h2>Recent points</h2>' + p.recent.map(function (r) { return '<div class="log"><span><b>' + (r.pts > 0 ? '+' : '') + r.pts + ' ' + esc(r.house) + '</b> · ' + esc(r.reason) + (r.boy ? ' · ' + esc(r.boy) : '') + '</span><button class="pb" style="min-height:34px;font-size:13px" data-undo="' + r.row + '" data-reason="' + esc(r.reason) + '">Undo</button></div>'; }).join('') + '</div>';
   h += '<p class="note" style="margin-top:16px;color:#A99CC6">Wands, houses, reading views and everything else: <a href="' + p.sheetUrl + '" target="_blank" style="color:#F6DDA4">open the Family Data sheet</a>.</p>';
   $('office').innerHTML = h;
   arrangeOffice(p);
 }
-$('office').addEventListener('change', function (e) { var t = e.target; if (t.dataset && t.dataset.house) prun('setHouse', [t.dataset.house, t.value], t.dataset.house + ' will be sorted into ' + t.value); });
+$('office').addEventListener('change', function (e) { var t = e.target; if (t.dataset && t.dataset.limb) { P.lastBtn = null; prun('setScreenLimit', [t.dataset.limb, t.dataset.lims, Number(t.value)], t.dataset.limb + '\'s ' + t.dataset.lims + ' is now ' + t.value + ' minutes'); return; } if (t.dataset && t.dataset.house) prun('setHouse', [t.dataset.house, t.value], t.dataset.house + ' will be sorted into ' + t.value); });
 $('office').addEventListener('click', function (e) {
   var t = e.target.closest('button'); if (!t) return; P.lastBtn = t;
   if (t.dataset.ptab) { setOfficeTab(t.dataset.ptab); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
@@ -1232,6 +1289,7 @@ $('office').addEventListener('click', function (e) {
   if (t.dataset.revb) { prun('reviveScreen', [t.dataset.revb, t.dataset.revn], t.dataset.revn + ' is available again for ' + t.dataset.revb); return; }
   if (t.dataset.arg) { if (t.dataset.arg === P.hurtBoy) P.hurtBoy = P.argBoy; P.argBoy = t.dataset.arg; renderOffice(P.data); return; }
   if (t.dataset.hurt) { if (t.dataset.hurt === P.argBoy) P.argBoy = P.hurtBoy; P.hurtBoy = t.dataset.hurt; renderOffice(P.data); return; }
+  if (t.id === 'mirGo') { var o = $('mirSel').selectedOptions[0]; prun('makeItRight', [P.argBoy, P.hurtBoy, o.value, o.dataset.l, Number(o.dataset.p)], P.argBoy + ' will do "' + o.dataset.l + '" for ' + P.hurtBoy); return; }
   if (t.dataset.mir) { prun('makeItRight', [P.argBoy, P.hurtBoy, t.dataset.mir, t.dataset.mirl, Number(t.dataset.mirp)], P.argBoy + ' will do "' + t.dataset.mirl + '" for ' + P.hurtBoy); return; }
   if (t.id === 'repairGo') { prun('repairMission', [P.argBoy, P.hurtBoy], 'Repair mission sent to ' + P.argBoy); return; }
   if (t.id === 'calmGo') { var on = !t.classList.contains('on'); prun('calmDown', [P.argBoy, on], on ? P.argBoy + '\'s screen will open the Calm-down corner' : 'Calm-down corner turned off'); return; }
@@ -1251,6 +1309,17 @@ $('office').addEventListener('click', function (e) {
     P.dutyBoy = $('dWho').value;
     prun('addExtraDuty', [key, $('dWho').value, $('dTime').value, $('dDuty').value.trim(), Number($('dPts').value), 'Added by a parent'], 'Sent by owl!');
   }
+  else if (t.id === 'mAdd') {
+    var who = $('mWho').value, rep = $('mRep').value, task = $('mTask').value.trim(); P.mWho = who;
+    if (!task) { ptoast('Type the job first', true); return; }
+    if (rep === 'today') prun('addExtraDuty', [pDateKey(new Date()), who, $('mTime').value, task, Number($('mPts').value), 'Added by you'], 'Added to ' + who + '\'s jobs today');
+    else prun('addEveryday', [who, $('mTime').value, task, Number($('mPts').value), rep], 'Added. It repeats ' + $('mRep').selectedOptions[0].textContent.toLowerCase());
+  }
+  else if (t.id === 'wAdd') {
+    if (!$('wWhat').value.trim()) { ptoast('Type the plan first', true); return; }
+    prun('addWeekPlan', [$('wDay').value, $('wTime').value.trim(), $('wWhat').value.trim(), $('wWho').value], 'Added to the Daily Prophet');
+  }
+  else if (t.dataset.wdel) prun('delWeekPlan', [Number(t.dataset.wdel), t.dataset.wwhat], 'Removed from the Daily Prophet');
   else if (t.id === 'sSave') {
     var vals = [['Daily Prophet riddle', $('sRiddle').value], ['Riddle answer', $('sAnswer').value], ['Owl letter', $('sLetter').value], ["This week's prize", $('sPrize').value]];
     t.classList.add('busy'); ptoast('Saving… the owl is on its way', 'wait');
