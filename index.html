@@ -59,6 +59,7 @@ button{font-family:inherit;cursor:pointer}
 .blk{display:flex;justify-content:space-between;align-items:baseline;margin:.9cqw 0 .4cqw;font-size:.92cqw;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#F6C766}
 .blk span{letter-spacing:0;text-transform:none;font-size:.85cqw;padding:.1cqw .7cqw;border-radius:999px;color:#A99CC6}
 .blk span.free{background:#3FB59A;color:#0E2A22}
+.blk span.wfree{background:#F6C766;color:#3A2608;font-weight:800}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 3.2cqw 4.4cqw 4.4cqw;gap:.5cqw;align-items:center;min-height:2.75cqw;padding:0 .8cqw;margin-bottom:.4cqw;border-radius:.8cqw;background:rgba(255,255,255,.05);border:1px solid rgba(110,95,170,.5);font-size:1.02cqw;font-weight:800}
 .row.done{background:rgba(217,164,65,.18);border-color:#D9A441}
 .row.wait{background:rgba(120,110,190,.16);border-color:#8E7CD8;border-style:dashed}
@@ -813,7 +814,8 @@ function nextQuest() {
       return { text: text, when: slots[s].time + ', ' + (j + 1) + ' of ' + items.length };
     }
   }
-  return { text: 'All done! Free time unlocked', when: '' };
+  var anyWait = slots.some(function (sl) { return sl.items.some(function (it) { return it.wait; }); });
+  return { text: anyWait ? 'All done! Waiting for Dad or Mom\'s OK' : 'All done! Free time unlocked', when: '' };
 }
 function renderOwlery() {
   var b = boyObj(), st = S.st, mode = b.view;
@@ -825,7 +827,8 @@ function renderOwlery() {
   st.slots.forEach(function (slot) {
     var all = slot.items.length && slot.items.every(function (it) { return it.done; });
     var play = slot.time === 'Then play hard';
-    html += '<div class="blk">' + esc(slot.time) + (play ? '' : '<span class="' + (all ? 'free' : '') + '">' + (all ? 'Free time unlocked!' : 'Finish these to unlock free time') + '</span>') + '</div>';
+    var waitOK = all && slot.items.some(function (it) { return it.wait; });
+    html += '<div class="blk">' + esc(slot.time) + (play ? '' : '<span class="' + (waitOK ? 'wfree' : all ? 'free' : '') + '">' + (waitOK ? '⏳ Free time after Dad or Mom\'s OK' : all ? 'Free time unlocked!' : 'Finish these to unlock free time') + '</span>') + '</div>';
     if (mode === 'Pictures') {
       html += '<div class="tiles">' + slot.items.map(function (it) {
         var p = pick(it.label);
