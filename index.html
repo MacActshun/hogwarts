@@ -43,8 +43,8 @@ button{font-family:inherit;cursor:pointer}
 .spark{position:absolute;pointer-events:none;z-index:60;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;background:radial-gradient(circle,#FFF 0%,var(--c) 45%,rgba(0,0,0,0) 72%);filter:drop-shadow(0 0 .3cqw var(--c));animation:spark var(--life) cubic-bezier(.25,.6,.35,1) forwards}
 .spark.star{border-radius:0;background:var(--c);clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%)}
 @keyframes spark{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:.95}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.35) rotate(var(--rot,0deg))}}
-.tip{position:absolute;z-index:59;pointer-events:none;width:1.6cqw;height:1.6cqw;margin:-.8cqw 0 0 -.8cqw;border-radius:50%;background:radial-gradient(circle,#FFF 0%,#FFD86A 30%,rgba(232,67,58,.55) 60%,rgba(232,67,58,0) 75%);opacity:0;transition:opacity .4s ease;animation:tipg 1.1s ease-in-out infinite}
-@keyframes tipg{0%,100%{scale:.85}50%{scale:1.2}}
+.tip{position:absolute;z-index:59;pointer-events:none;width:1cqw;height:1cqw;margin:-.5cqw 0 0 -.5cqw;border-radius:50%;background:radial-gradient(circle,rgba(255,220,140,.85) 0%,rgba(246,170,70,.45) 40%,rgba(232,67,58,.18) 65%,rgba(232,67,58,0) 75%);opacity:0;transition:opacity .4s ease;animation:tipg 2.4s ease-in-out infinite}
+@keyframes tipg{0%,100%{scale:.92;opacity:.8}50%{scale:1.05;opacity:1}}
 /* rooms */
 .head{position:absolute;left:2.4%;right:2.4%;top:3%;display:flex;align-items:center;gap:1.2cqw}
 .back{min-height:3cqw;padding:0 1.3cqw;border-radius:999px;background:rgba(30,22,58,.9);border:1px solid rgba(232,184,90,.6);color:#F6DDA4;font-size:1.15cqw;font-weight:800}
@@ -738,19 +738,20 @@ var TR = { parts: [], last: 0, x: -1, y: -1, vx: 0, vy: 0, run: false };
   var cv = document.createElement('canvas'); cv.id = 'trail';
   cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:75';
   $('stage').appendChild(cv); TR.cv = cv; TR.ctx = cv.getContext('2d');
-  function size() { var r = $('stage').getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); cv.width = r.width * d; cv.height = r.height * d; TR.d = d; TR.w = r.width; TR.h = r.height; }
+  function size() { var r = $('stage').getBoundingClientRect(), d = Math.min(1.25, window.devicePixelRatio || 1); cv.width = r.width * d; cv.height = r.height * d; TR.d = d; TR.w = r.width; TR.h = r.height; }
   size(); window.addEventListener('resize', size);
 })();
 var TRC = ['#FF3B2F', '#E8433A', '#B3262A', '#FFC93C', '#F6C766', '#FFE7A8', '#FF8A3D'];
-function emit(x, y, n, burst) {
+function emit(x, y, n, burst, idle) {
   for (var i = 0; i < n; i++) {
-    var a = Math.random() * Math.PI * 2, sp = burst ? 40 + Math.random() * 120 : 6 + Math.random() * 22;
-    TR.parts.push({ x: x + (Math.random() - .5) * 6, y: y + (Math.random() - .5) * 6,
+    var a = idle ? -Math.PI / 2 + (Math.random() - .5) * 2.6 : Math.random() * Math.PI * 2;
+    var sp = burst ? 40 + Math.random() * 120 : idle ? 28 + Math.random() * 38 : 14 + Math.random() * 30, off = idle ? 5 + Math.random() * 6 : 3;
+    TR.parts.push({ x: x + Math.cos(a) * off, y: y + Math.sin(a) * off,
       vx: Math.cos(a) * sp - TR.vx * .04, vy: Math.sin(a) * sp - TR.vy * .04 - (burst ? 20 : 6),
       life: 0, max: (burst ? 1.6 : 1.8) + Math.random() * 1.4, r: (Math.random() < .3 ? 3.2 : 1.6) + Math.random() * 2.2,
       star: Math.random() < .3, c: TRC[(Math.random() * TRC.length) | 0], tw: Math.random() * 6.28, spin: Math.random() * 6.28 });
   }
-  if (TR.parts.length > 420) TR.parts.splice(0, TR.parts.length - 420);
+  if (TR.parts.length > 240) TR.parts.splice(0, TR.parts.length - 240);
   if (!TR.run) { TR.run = true; TR.t = performance.now(); requestAnimationFrame(tick); }
 }
 function starPath(c, x, y, r, rot) {
@@ -768,12 +769,12 @@ function tick(now) {
     p.vx *= (1 - 1.6 * dt); p.vy = p.vy * (1 - 1.6 * dt) + 14 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.spin += dt * 2;
     var k = p.life / p.max, fade = k < .12 ? k / .12 : 1 - (k - .12) / .88, twinkle = .65 + .35 * Math.sin(p.tw + p.life * 9);
     var al = Math.max(0, fade * twinkle), r = p.r * (1 - k * .45);
-    c.globalAlpha = al * .55; c.fillStyle = p.c;
-    c.beginPath(); c.arc(p.x, p.y, r * 3.2, 0, 6.283); c.fill();
-    c.globalAlpha = al;
+    c.globalCompositeOperation = 'lighter'; c.globalAlpha = al * .16; c.fillStyle = p.c;
+    c.beginPath(); c.arc(p.x, p.y, r * 3, 0, 6.283); c.fill();
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = al * .78;
     if (p.star) { starPath(c, p.x, p.y, r * 2.1, p.spin); c.fill(); }
     else { c.beginPath(); c.arc(p.x, p.y, r, 0, 6.283); c.fill(); }
-    c.fillStyle = '#FFF6DC'; c.globalAlpha = al * .9; c.beginPath(); c.arc(p.x, p.y, r * .45, 0, 6.283); c.fill();
+    c.fillStyle = '#FFE9B0'; c.globalAlpha = al * .5; c.beginPath(); c.arc(p.x, p.y, r * .45, 0, 6.283); c.fill();
   }
   c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   if (TR.parts.length) requestAnimationFrame(tick); else { TR.run = false; c.clearRect(0, 0, TR.w, TR.h); }
@@ -788,11 +789,11 @@ $('stage').addEventListener('mousemove', function (e) {
   var dist = TR.x < 0 ? 0 : Math.hypot(px - TR.x, py - TR.y);
   if (now - TR.last < 28) return;
   // fill gaps on fast moves so the trail stays continuous
-  var steps = Math.min(5, Math.max(1, Math.round(dist / 18)));
-  for (var s = 1; s <= steps; s++) emit(TR.x < 0 ? px : TR.x + (px - TR.x) * s / steps, TR.y < 0 ? py : TR.y + (py - TR.y) * s / steps, hasWand ? 3 : 2, false);
+  var steps = Math.min(4, Math.max(1, Math.round(dist / 22)));
+  for (var s = 1; s <= steps; s++) emit(TR.x < 0 ? px : TR.x + (px - TR.x) * s / steps, TR.y < 0 ? py : TR.y + (py - TR.y) * s / steps, 2, false);
   TR.x = px; TR.y = py; TR.last = now;
 });
-setInterval(function () { if (TR.x >= 0 && Date.now() - TR.last > 120 && Date.now() - TR.last < 6000) emit(TR.x, TR.y, 1, false); }, 140);
+setInterval(function () { if (TR.x >= 0 && Date.now() - TR.last > 120 && Date.now() - TR.last < 8000) emit(TR.x, TR.y, Math.random() < .5 ? 1 : 2, false, true); }, 110);
 $('stage').addEventListener('mouseleave', function () { $('tip').style.opacity = 0; TR.x = -1; });
 function burstAt(el) {
   var r = $('stage').getBoundingClientRect(), b = el.getBoundingClientRect();
@@ -1229,6 +1230,7 @@ function endDuel(win) {
   $('duelEnd').style.display = 'flex';
   if (win) { burstAt($('duelQ')); if (!already) run('duelWin', [S.boy, 10], function (st) { S.st = st; render(); }); }
 }
+function wandHash(boy, wand) { var s = String(boy).toLowerCase() + '|' + String(wand).trim().toLowerCase(), h = 5381; for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
 function renderWandShop() {
   var b = boyObj(), st = b.wandStage, favs = b.favs || [];
   if (S.favSel === null) S.favSel = favs.slice();
@@ -1277,6 +1279,10 @@ document.addEventListener('click', function (e) {
     var b = boyObj(), m = wandMeta(t.dataset.wand); wandInfo(t.dataset.wand);
     if (b.wandStage === 'pick') { var i = S.favSel.indexOf(m[1]); if (i >= 0) S.favSel.splice(i, 1); else if (S.favSel.length < 3) S.favSel.push(m[1]); renderWandShop(); }
     else if (b.wandStage === 'try') {
+      var hit = b.wandHash ? wandHash(b.name, m[1]) === b.wandHash : null;
+      if (hit === true) { burstAt(t); b.wand = m[1]; b.wandStage = 'done'; render(); renderWandShop(); run('tryWand', [S.boy, m[1]], function (res) { S.st = res.state; render(); }); return; }
+      if (hit === false) { var el0 = $('wsMiss'); if (el0) { el0.textContent = ['The ' + m[1] + ' wand sparks and fizzles. Not this one... try another!', 'The ' + m[1] + ' wand shivers, then goes quiet. Keep trying!'][Math.random() < .5 ? 0 : 1]; el0.classList.remove('fizzle'); void el0.offsetWidth; el0.classList.add('fizzle'); } return; }
+      var el1 = $('wsMiss'); if (el1) el1.textContent = 'The wandmaker hands you the ' + m[1] + ' wand…';
       run('tryWand', [S.boy, m[1]], function (res) {
         if (res.match) { burstAt(t); S.st = res.state; render(); renderWandShop(); }
         else { var el = $('wsMiss'); if (el) { el.textContent = ['The ' + m[1] + ' wand sparks and fizzles. Not this one... try another!', 'The ' + m[1] + ' wand shivers, then goes quiet. Keep trying!'][Math.random() < .5 ? 0 : 1]; el.classList.remove('fizzle'); void el.offsetWidth; el.classList.add('fizzle'); } }
@@ -1284,7 +1290,7 @@ document.addEventListener('click', function (e) {
     }
     return;
   }
-  if (t.id === 'wsAsk') { run('setFavorites', [S.boy, S.favSel], function (st) { S.st = st; render(); renderWandShop(); }); return; }
+  if (t.id === 'wsAsk') { var bb = boyObj(); bb.favs = S.favSel.slice(); bb.wandStage = 'wait'; burstAt(t); render(); renderWandShop(); run('setFavorites', [S.boy, S.favSel], function (st) { S.st = st; render(); renderWandShop(); }); return; }
   if (t.dataset.ans) { S.sortStep++; if (S.sortStep === 4) setTimeout(function () { S.sortStep = 5; renderSorting(); var bx = document.querySelector('#sorting .parch'); if (bx) burstAt(bx); }, 2600); renderSorting(); return; }
   if (t.id === 'sortDone') { $('sorting').classList.remove('on'); run('finishSorting', [S.boy], function (st) { S.st = st; render(); }); boyObj().sorted = true; render(); return; }
 });
