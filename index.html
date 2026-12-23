@@ -928,7 +928,7 @@ function findItem(id) { var f = null; S.st.slots.forEach(function (s) { s.items.
 /* ---------- Headmaster's Office ---------- */
 function openParent() {
   $('kidsWrap').style.display = 'none'; $('parent').classList.add('on'); stopAlarm(); document.body.className = document.body.className.replace(/\bw-\S+/g, '').trim(); $('scrModal').classList.remove('on');
-  try { S.pin = localStorage.getItem('wizPin') || sessionStorage.getItem('wizPin') || ''; var at = Number(localStorage.getItem('wizPinAt') || 0); if (S.pin && Date.now() - at > 24 * 3600000) { localStorage.removeItem('wizPin'); sessionStorage.removeItem('wizPin'); S.pin = ''; } } catch (e) {}
+  try { S.pin = localStorage.getItem('wizPin') || sessionStorage.getItem('wizPin') || ''; var at = Number(localStorage.getItem('wizPinAt') || 0); if (S.pin && !at) { at = Date.now(); localStorage.setItem('wizPinAt', String(at)); } if (S.pin && Date.now() - at > 24 * 3600000) { localStorage.removeItem('wizPin'); sessionStorage.removeItem('wizPin'); S.pin = ''; } } catch (e) {}
   if (S.pin) { $('pinBox').style.display = 'none'; $('pinWait').style.display = ''; unlock(S.pin); }
 }
 $('pinGo').addEventListener('click', function () { unlock($('pinIn').value); });
