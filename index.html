@@ -926,7 +926,7 @@ function findItem(id) { var f = null; S.st.slots.forEach(function (s) { s.items.
 
 /* ---------- Headmaster's Office ---------- */
 function openParent() {
-  $('kidsWrap').style.display = 'none'; $('parent').classList.add('on');
+  $('kidsWrap').style.display = 'none'; $('parent').classList.add('on'); stopAlarm(); $('scrModal').classList.remove('on');
   try { S.pin = localStorage.getItem('wizPin') || sessionStorage.getItem('wizPin') || ''; } catch (e) {}
   if (S.pin) unlock(S.pin);
 }
@@ -1177,6 +1177,7 @@ function scrState() { var sc = S.st && S.st.screen; return sc && sc.running ? sc
 function scrTick() {
   var r = scrState(), pill = $('scrPill');
   if (SCR.ending) { pill.style.display = 'none'; return; }
+  if ($('parent').classList.contains('on')) { pill.style.display = 'none'; stopAlarm(); $('scrModal').classList.remove('on'); return; }
   if (!r) { pill.style.display = 'none'; clearInterval(SCR.t); SCR.t = null; stopAlarm(); return; }
   var left = r.start + r.minutes * 60000 - (Date.now() + SCR.offset), mm = Math.max(0, Math.ceil(left / 1000));
   var txt = Math.floor(mm / 60) + ':' + ('0' + mm % 60).slice(-2);
