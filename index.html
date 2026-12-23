@@ -934,6 +934,7 @@ function openParent() {
 $('pinGo').addEventListener('click', function () { unlock($('pinIn').value); });
 $('pinIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') unlock(this.value); });
 function unlock(pin) {
+  $('pinErr').textContent = ''; $('pinBox').style.display = 'none'; $('pinWait').style.display = '';
   google.script.run.withSuccessHandler(function (p) {
     var fresh = S.pin !== pin || !localStorage.getItem('wizPinAt'); S.pin = pin; try { localStorage.setItem('wizPin', pin); if (fresh) localStorage.setItem('wizPinAt', String(Date.now())); } catch (e) {}
     $('pinWait').style.display = 'none'; $('pinBox').style.display = 'none'; $('office').style.display = 'block'; renderOffice(p); startAutoRefresh();
