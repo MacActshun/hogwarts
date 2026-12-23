@@ -920,7 +920,7 @@ document.addEventListener('click', function (e) {
   if (t.id === 'owlBtn') { $('tour').classList.add('on'); return; }
   if (t.id === 'reveal') { $('answer').style.display = 'block'; return; }
   if (t.id === 'parentLink') { e.preventDefault(); openParent(); return; }
-  if (t.id === 'toCastle') { e.preventDefault(); $('parent').classList.remove('on'); $('kidsWrap').style.display = 'flex'; load(); return; }
+  if (t.id === 'toCastle') { e.preventDefault(); stopAlarm(); $('parent').classList.remove('on'); $('kidsWrap').style.display = 'flex'; load(); return; }
 });
 function findItem(id) { var f = null; S.st.slots.forEach(function (s) { s.items.forEach(function (it) { if (it.id === id) f = it; }); }); return f; }
 
@@ -1031,6 +1031,7 @@ function renderOffice(p) {
   var argObj = p.boys.filter(function (b) { return b.name === P.argBoy; })[0] || {};
   var scrT = p.screenToday || [];
   h += '<div class="pp"><h2>Screen time today</h2><p class="note">Set the minutes, setup time and points in the Screen Time tab. Stop timer ends a running timer and its alarm. Revive lets a boy use one again today.</p>'
+    + '<div style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><span style="flex:1;font-weight:800">Beep on this parent page when time is up</span><button class="pb' + (pMuted() ? '' : ' on') + '" id="muteGo">' + (pMuted() ? '🔕 Muted' : '🔔 On') + '</button></div><p class="note" style="margin:0 0 8px">This only changes this device. The boys\' Chromebooks still beep.</p>'
     + (scrT.length ? scrT.map(function (s) { return '<div class="pend"><span class="rs"><b>' + esc(s.boy) + '</b> · ' + esc(s.name) + ' · ' + (s.off ? 'off at ' + esc(s.off) + (s.onTime === 'Yes' ? ' (on time)' : s.onTime === 'Parent stopped' ? ' (you stopped it)' : ' (late)') : 'timer running') + '</span>' + (s.off ? '' : '<button class="pb" data-stopb="' + esc(s.boy) + '">Stop timer</button> ') + '<button class="pb" data-revb="' + esc(s.boy) + '" data-revn="' + esc(s.name) + '">Revive</button></div>'; }).join('') : '<p style="margin:4px 0 0;color:#CFC3E0">No screen time used yet today.</p>') + '</div>';
   h += '<div class="pp"><h2>When brothers argue</h2><p class="note">Who argued, and who was hurt? Then pick how he makes it right.</p>'
     + '<label class="l">Who argued or yelled</label><div class="chips">' + boys.map(function (b) { return '<button class="pb' + (b === P.argBoy ? ' on' : '') + '" data-arg="' + esc(b) + '">' + esc(b) + '</button>'; }).join(' ') + '</div>'
@@ -1085,6 +1086,7 @@ $('office').addEventListener('click', function (e) {
   if (t.dataset.jump) { var k = t.dataset.jump, sec = $('sec-' + k); if (sec && sec.closest('details') && !sec.closest('details').open) { sec.closest('details').open = true; P.setupOpen = true; } if (sec) window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY - 118, behavior: 'smooth' }); return; }
   if (t.id === 'pRefresh') { refreshOffice(true); return; }
   if (t.id === 'pLock') { try { localStorage.removeItem('wizPin'); sessionStorage.removeItem('wizPin'); } catch (e2) {} S.pin = ''; $('office').style.display = 'none'; $('pinBox').style.display = ''; $('pinIn').value = ''; $('pinErr').textContent = 'Locked. Enter the PIN to open the office.'; return; }
+  if (t.id === 'muteGo') { try { localStorage.setItem('wizMute', pMuted() ? '0' : '1'); } catch (e2) {} parentBeep(); renderOffice(P.data); ptoast(pMuted() ? 'Beeping muted on this device' : 'Beeping is on for this device'); return; }
   if (t.dataset.stopb) { prun('stopScreen', [t.dataset.stopb], t.dataset.stopb + '\'s timer is stopped'); return; }
   if (t.dataset.revb) { prun('reviveScreen', [t.dataset.revb, t.dataset.revn], t.dataset.revn + ' is available again for ' + t.dataset.revb); return; }
   if (t.dataset.arg) { P.argBoy = t.dataset.arg; renderOffice(P.data); return; }
@@ -1178,7 +1180,7 @@ function scrState() { var sc = S.st && S.st.screen; return sc && sc.running ? sc
 function scrTick() {
   var r = scrState(), pill = $('scrPill');
   if (SCR.ending) { pill.style.display = 'none'; return; }
-  if ($('parent').classList.contains('on')) { pill.style.display = 'none'; stopAlarm(); $('scrModal').classList.remove('on'); return; }
+  if ($('parent').classList.contains('on')) { pill.style.display = 'none'; $('scrModal').classList.remove('on'); clearInterval(SCR.t); SCR.t = null; return; }
   if (!r) { pill.style.display = 'none'; clearInterval(SCR.t); SCR.t = null; stopAlarm(); return; }
   var left = r.start + r.minutes * 60000 - (Date.now() + SCR.offset), mm = Math.max(0, Math.ceil(left / 1000));
   var txt = Math.floor(mm / 60) + ':' + ('0' + mm % 60).slice(-2);
@@ -1210,6 +1212,13 @@ function startAlarm() {
   ring(); SCR.alarm = setInterval(ring, 2500);
 }
 function stopAlarm() { if (SCR.alarm) { clearInterval(SCR.alarm); SCR.alarm = null; } }
+function pMuted() { try { return localStorage.getItem('wizMute') === '1'; } catch (e) { return false; } }
+function parentBeep() {
+  if (!$('parent').classList.contains('on')) return;
+  var list = (P.data && P.data.screenToday) || [], up = list.some(function (s) { return !s.off && s.start && Date.now() >= s.start + s.minutes * 60000; });
+  if (up && !pMuted()) { if (!SCR.alarm) { startAlarm(); try { SCR.ctx.resume(); } catch (e) {} } } else stopAlarm();
+}
+setInterval(parentBeep, 2000);
 function confirmScr(nm) {
   var it = (S.st.screen.items || []).filter(function (x) { return x.name === nm; })[0]; if (!it) return false;
   $('scrBox').className = 'timerbox';
