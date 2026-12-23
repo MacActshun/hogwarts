@@ -61,6 +61,17 @@ button{font-family:inherit;cursor:pointer}
 .blk span.free{background:#3FB59A;color:#0E2A22}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 3.2cqw 4.4cqw 4.4cqw;gap:.5cqw;align-items:center;min-height:2.75cqw;padding:0 .8cqw;margin-bottom:.4cqw;border-radius:.8cqw;background:rgba(255,255,255,.05);border:1px solid rgba(110,95,170,.5);font-size:1.02cqw;font-weight:800}
 .row.done{background:rgba(217,164,65,.18);border-color:#D9A441}
+.row.wait{background:rgba(120,110,190,.16);border-color:#8E7CD8;border-style:dashed}
+.box.on.wt{background:#8E7CD8;border-color:#B9ABF0}
+.waittag{display:inline-block;margin-left:.6cqw;padding:.1cqw .6cqw;border-radius:999px;background:rgba(142,124,216,.3);color:#E3DBFF;font-size:.8cqw;font-weight:800;vertical-align:middle}
+.tile.done.wt{background:rgba(142,124,216,.3);border-color:#B9ABF0;border-style:dashed}
+.tile.done.wt .chk{background:#B9ABF0}
+.pend{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #3A3168}
+.pend .rs{flex:1;font-size:14px}
+.pend .ok{border-color:#3FB59A;color:#9FD8B8}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0 4px}
+.sw button{min-width:92px}
+.sw button.on{background:#3FB59A;border-color:#3FB59A;color:#0E2A22}
 .tag{display:inline-block;margin-left:.5cqw;padding:.05cqw .5cqw;border-radius:999px;font-size:.72cqw;background:#D9A441;color:#2A170C;font-weight:900}
 .tag.extra{background:#7A1616;color:#FBE5B6}
 .pts{color:#F6C766;text-align:right}
@@ -478,7 +489,7 @@ function renderOwlery() {
     if (mode === 'Pictures') {
       html += '<div class="tiles">' + slot.items.map(function (it) {
         var p = pick(it.label);
-        return '<button class="tile' + (it.done ? ' done' : '') + '" data-done="' + esc(it.id) + '" aria-label="' + esc(it.label) + (it.done ? ', done' : '') + '"><img src="' + p[0] + '" alt=""><span class="chk"><svg viewBox="0 0 24 24" width="70%" height="70%"><path d="M5 12l4 4 10-10" stroke="#0E2A22" stroke-width="3.4" fill="none" stroke-linecap="round"/></svg></span></button>';
+        return '<button class="tile' + (it.done ? ' done' : '') + (it.wait ? ' wt' : '') + '" data-done="' + esc(it.id) + '" aria-label="' + esc(it.label) + (it.done ? ', done' : '') + '"><img src="' + p[0] + '" alt=""><span class="chk"><svg viewBox="0 0 24 24" width="70%" height="70%"><path d="M5 12l4 4 10-10" stroke="#0E2A22" stroke-width="3.4" fill="none" stroke-linecap="round"/></svg></span></button>';
       }).join('') + '</div>';
     } else {
       if (mode !== 'Pictures' && slot === st.slots[0]) html += '<div class="colhead"><span></span><span>Points</span><span>Done</span><span>No reminder</span></div>';
@@ -489,8 +500,8 @@ function renderOwlery() {
           : esc(it.label) + (it.keeper ? '<span class="tag">' + esc(it.keeper) + '</span>' : '') + (it.extra ? '<span class="tag extra">' + esc(it.extra) + '</span>' : '');
         var check = '<svg viewBox="0 0 24 24" width="80%" height="80%"><path d="M5 12l4 4 10-10" stroke="#2A170C" stroke-width="3.4" fill="none" stroke-linecap="round"/></svg>';
         var star = '<svg viewBox="0 0 24 24" width="80%" height="80%"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.1 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.1 6.1-.7z" fill="#F6C766"/></svg>';
-        html += '<div class="row' + (it.done ? ' done' : '') + '"><span>' + name + '</span><span class="pts">' + (it.pts ? '+' + it.pts : '') + '</span>'
-          + '<button class="box' + (it.done ? ' on' : '') + '" data-done="' + esc(it.id) + '" aria-label="Done: ' + esc(it.label) + '">' + (it.done ? check : '') + '</button>'
+        html += '<div class="row' + (it.wait ? ' wait' : it.done ? ' done' : '') + '"><span>' + name + (it.wait ? '<span class="waittag">⏳ Waiting for Dad or Mom</span>' : '') + '</span><span class="pts">' + (it.pts ? '+' + it.pts : '') + '</span>'
+          + '<button class="box' + (it.done ? ' on' : '') + (it.wait ? ' wt' : '') + '" data-done="' + esc(it.id) + '" aria-label="Done: ' + esc(it.label) + '">' + (it.done ? check : '') + '</button>'
           + (mode !== 'Pictures' ? '<button class="box star' + (it.self ? ' on' : '') + '" data-self="' + esc(it.id) + '" aria-label="Did it without a reminder: ' + esc(it.label) + '">' + (it.self ? star : '') + '</button>' : '<span></span>') + '</div>';
       });
     }
@@ -564,8 +575,10 @@ document.addEventListener('click', function (e) {
   if (t.dataset.done || t.dataset.self) {
     var id = t.dataset.done || t.dataset.self, it = findItem(id); if (!it) return;
     var wasDone = t.dataset.done ? it.done : it.self;
+    if (wasDone && !it.wait && !S.st.auto) { toast('Dad or Mom already approved this one!'); return; }
     if (!wasDone) burstAt(t);
     if (t.dataset.done) it.done = !it.done; else { it.self = !it.self; if (it.self) it.done = true; }
+    it.wait = it.done && !S.st.auto;
     renderOwlery(); $('questText') && render();
     run(t.dataset.done ? 'toggleDone' : 'toggleSelf', [S.boy, id, it.label, it.pts], function (st) { S.st = st; render(); });
     return;
@@ -574,7 +587,7 @@ document.addEventListener('click', function (e) {
   if (t.dataset.why) { S.shoutWhy = t.dataset.why; renderOwlery(); return; }
   if (t.id === 'shoutSend') {
     if (!S.shoutTo || !S.shoutWhy) { toast('Pick a brother and a reason first'); return; }
-    burstAt(t); toast('Shout-out sent to ' + S.shoutTo + '! +5 for Gryffindor');
+    burstAt(t); toast('Shout-out sent to ' + S.shoutTo + '!' + (S.st.auto ? ' +5 for Gryffindor' : ' Dad or Mom will OK the +5.'));
     run('sendShoutout', [S.boy, S.shoutTo, S.shoutWhy], function (st) { S.st = st; S.shoutTo = S.shoutWhy = null; render(); });
     return;
   }
@@ -611,6 +624,14 @@ function renderOffice(p) {
   function house(h) { for (var i = 0; i < p.houses.length; i++) if (p.houses[i].house === h) return p.houses[i].total; return 0; }
   var h = '';
   h += '<p id="pmsg" style="min-height:20px;margin:8px 0 0;color:#9FD8B8;font-weight:800"></p>';
+  var pend = p.pending || [];
+  h += '<div class="pp"><h2>Waiting for your OK' + (pend.length ? ' · ' + pend.length : '') + '</h2>'
+    + '<p class="note">When a boy checks something off, it waits here. Check that it\'s really done, then tap ✓. Points count only after you OK them.</p>'
+    + (pend.length ? pend.map(function (r) { return '<div class="pend"><span class="rs"><b>' + esc(r.boy || '') + '</b> · ' + esc(r.reason) + ' <span style="color:#F6C766;font-weight:900">+' + r.pts + '</span>' + (r.date !== p.today ? ' <span style="color:#CFC3E0">(' + esc(r.date) + ')</span>' : '') + '</span>'
+        + '<button class="pb ok" data-ok="' + r.row + '" data-ref="' + esc(r.ref) + '">✓ OK</button><button class="pb" data-no="' + r.row + '" data-ref="' + esc(r.ref) + '">Not yet</button></div>'; }).join('')
+        + '<div style="height:8px"></div><button class="pb main" id="okAll">OK all ' + pend.length + '</button>'
+      : '<p style="margin:4px 0;font-weight:800;color:#9FD8B8">All caught up!</p>')
+    + '<div class="sw"><span><b>Auto-approve</b><br><span style="font-size:13px;color:#CFC3E0">On: check-offs count right away, no OK needed.</span></span><button class="pb' + (p.autoApprove ? ' on' : '') + '" id="autoSw">' + (p.autoApprove ? 'On' : 'Off') + '</button></div></div>';
   h += '<div class="pp"><h2>The House Cup</h2><p class="note">Totals for this week. Gryffindor earns from the boys\' duties, shout-outs and good deeds.</p>'
     + '<div class="prow"><b>Gryffindor</b><span style="font-size:20px;font-weight:900;color:#F6C766">' + house('Gryffindor') + '</span></div>'
     + '<div class="prow"><b>Ravenclaw · Kristen</b><span style="font-weight:900">' + house('Ravenclaw') + '</span><button class="pb" data-h="Ravenclaw" data-p="5">+5</button><button class="pb" data-h="Ravenclaw" data-p="10">+10</button></div>'
@@ -650,6 +671,10 @@ function renderOffice(p) {
 $('office').addEventListener('change', function (e) { var t = e.target; if (t.dataset && t.dataset.house) prun('setHouse', [t.dataset.house, t.value], t.dataset.house + ' will be sorted into ' + t.value); });
 $('office').addEventListener('click', function (e) {
   var t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.ok) { prun('approveRow', [Number(t.dataset.ok), t.dataset.ref], 'Approved!'); return; }
+  if (t.dataset.no) { prun('rejectRow', [Number(t.dataset.no), t.dataset.ref], 'Sent back. The box is unchecked for him.'); return; }
+  if (t.id === 'okAll') { prun('approveAll', [], 'All approved!'); return; }
+  if (t.id === 'autoSw') { prun('saveSetting', ['Auto-approve check-offs', P.data.autoApprove ? 'No' : 'Yes'], P.data.autoApprove ? 'Auto-approve is off. Check-offs wait for your OK.' : 'Auto-approve is on.'); return; }
   if (t.dataset.h) prun('addPoints', [t.dataset.h, Number(t.dataset.p), 'Points from a parent', ''], (Number(t.dataset.p) > 0 ? '+' : '') + t.dataset.p + ' for ' + t.dataset.h);
   else if (t.dataset.deedboy) { P.deedBoy = t.dataset.deedboy; renderOffice(P.data); }
   else if (t.dataset.deed) { var pts = t.dataset.deed === 'Owl letter mission' ? (P.data.letterPts || 25) : 10; prun('goodDeed', [P.deedBoy, t.dataset.deed, pts], '+' + pts + ' to Gryffindor for ' + P.deedBoy); }
@@ -711,7 +736,7 @@ function renderClasses() {
     bar.innerHTML = '<svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;width:2.4cqw;height:2.4cqw"><path d="M12 2.5l2.9 6.2 6.6.7-5 4.5 1.4 6.6L12 17.2l-5.9 3.3 1.4-6.6-5-4.5 6.6-.7z" fill="#7A1616"/></svg>'
       + '<div style="flex:1"><p class="lk">Today\'s lesson</p><p class="lt">' + esc(lesson.cls) + ': ' + esc(lesson.note || lesson.name) + '</p></div>'
       + (lesson.link ? '<a href="' + esc(lesson.link) + '" target="_blank" rel="noopener">Open ' + esc(lesson.name) + '</a>' : '')
-      + (lesson.pts ? '<button data-lesson="' + esc(lesson.id) + '" class="' + (lesson.done ? 'done' : '') + '">' + (lesson.done ? 'Done today! ✓' : 'I finished! +' + lesson.pts) + '</button>' : '');
+      + (lesson.pts ? '<button data-lesson="' + esc(lesson.id) + '" class="' + (lesson.done ? 'done' : '') + '">' + (lesson.wait ? '⏳ Waiting for Dad or Mom' : lesson.done ? 'Done today! ✓' : 'I finished! +' + lesson.pts) + '</button>' : '');
   } else { bar.hidden = true; bar.innerHTML = ''; }
   grid.classList.toggle('nolesson', !lesson);
   grid.style.gridTemplateColumns = 'repeat(' + Math.max(order.length, 1) + ', minmax(0, 1fr))';
@@ -729,7 +754,7 @@ function renderRor() {
     return '<div class="ccard' + (q.done ? ' done' : '') + '"><h4>' + esc(q.title) + '</h4><p>' + esc(q.desc) + '</p>'
       + '<div style="display:flex;gap:.6cqw;align-items:center;margin-top:auto;flex-wrap:wrap">'
       + (q.link ? '<a class="chip" href="' + esc(q.link) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Open it</a>' : '')
-      + '<button class="btn" data-quest="' + esc(q.id) + '" style="' + (q.done ? 'background:#3FB59A;color:#0E2A22;border-color:#3FB59A' : '') + '">' + (q.done ? 'Done today! ✓' : 'I did it!') + '</button>'
+      + '<button class="btn" data-quest="' + esc(q.id) + '" style="' + (q.wait ? 'background:#8E7CD8;color:#120C26;border-color:#B9ABF0' : q.done ? 'background:#3FB59A;color:#0E2A22;border-color:#3FB59A' : '') + '">' + (q.wait ? '⏳ Waiting for Dad or Mom' : q.done ? 'Done today! ✓' : 'I did it!') + '</button>'
       + (q.pts ? '<b style="color:#F6C766;font-size:1cqw">+' + q.pts + '</b>' : '') + '</div></div>';
   }).join('') : '<p style="font-size:1.3cqw">The room is quiet today. Check back for new quests!</p>';
 }
@@ -776,8 +801,8 @@ document.addEventListener('click', function (e) {
   if (t.id === 'wandPill') { S.favSel = null; renderWandShop(); $('wsInfo').textContent = ''; $('wandShop').classList.add('on'); return; }
   if (t.id === 'sortPrompt' || t.id === 'sortAgain') { openSorting(); return; }
   if (t.dataset.badge) { S.badgeSel = Number(t.dataset.badge); renderProfile(); return; }
-  if (t.dataset.lesson) { var L = (S.st.classes || []).filter(function (x) { return x.id === t.dataset.lesson; })[0]; if (!L) return; if (!L.done) burstAt(t); L.done = !L.done; renderClasses(); run('doQuest', [S.boy, L.id, 'Lesson: ' + L.name, L.pts], function (st) { S.st = st; render(); }); return; }
-  if (t.dataset.quest) { var q = (S.st.quests || []).filter(function (x) { return x.id === t.dataset.quest; })[0]; if (!q) return; if (!q.done) burstAt(t); q.done = !q.done; renderRor(); run('doQuest', [S.boy, q.id, q.title, q.pts], function (st) { S.st = st; render(); }); return; }
+  if (t.dataset.lesson) { var L = (S.st.classes || []).filter(function (x) { return x.id === t.dataset.lesson; })[0]; if (!L) return; if (L.done && !L.wait && !S.st.auto) { toast('Dad or Mom already approved this one!'); return; } if (!L.done) burstAt(t); L.done = !L.done; L.wait = L.done && !S.st.auto; renderClasses(); run('doQuest', [S.boy, L.id, 'Lesson: ' + L.name, L.pts], function (st) { S.st = st; render(); }); return; }
+  if (t.dataset.quest) { var q = (S.st.quests || []).filter(function (x) { return x.id === t.dataset.quest; })[0]; if (!q) return; if (q.done && !q.wait && !S.st.auto) { toast('Dad or Mom already approved this one!'); return; } if (!q.done) burstAt(t); q.done = !q.done; q.wait = q.done && !S.st.auto; renderRor(); run('doQuest', [S.boy, q.id, q.title, q.pts], function (st) { S.st = st; render(); }); return; }
   if (t.dataset.wand) {
     var b = boyObj(), m = wandMeta(t.dataset.wand); wandInfo(t.dataset.wand);
     if (b.wandStage === 'pick') { var i = S.favSel.indexOf(m[1]); if (i >= 0) S.favSel.splice(i, 1); else if (S.favSel.length < 3) S.favSel.push(m[1]); renderWandShop(); }
