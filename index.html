@@ -809,7 +809,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-24-0900';
+var APP_VER = '2026-12-24-0905';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1859,7 +1859,7 @@ function swirlMemory() {
   S.pensLast = pick; S.pensShown = true;
   var el = $('pensPic'); el.classList.remove('swirl'); void el.offsetWidth; el.classList.add('swirl');
   function put(src) { setTimeout(function () { el.innerHTML = src ? '<img src="' + src + '" alt="">' : '<span>That memory is hiding.</span>'; $('pensCap').textContent = pick.caption || ''; }, 600); }
-  if (pick.video) { setTimeout(function () { el.innerHTML = '<video src="' + pick.video + '" poster="' + pick.photo + '" autoplay playsinline title="Tap to pause or play"></video>'; var v = el.querySelector('video'); v.onclick = function () { if (v.paused) v.play(); else v.pause(); }; v.onerror = function () { el.innerHTML = '<img src="' + pick.photo + '" alt="">'; }; var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; v.play().catch(function () {}); }); $('pensCap').textContent = pick.caption || '🎬 A moving memory! Tap it to pause.'; }, 600); return; }
+  if (pick.video) { setTimeout(function () { el.innerHTML = '<video src="' + pick.video + '" poster="' + pick.photo + '" autoplay playsinline title="Tap to pause or play"></video>'; var v = el.querySelector('video'); v.onclick = function () { if (v.muted) { v.muted = false; v.play(); } else if (v.paused) v.play(); else v.pause(); }; v.onerror = function () { el.innerHTML = '<img src="' + pick.photo + '" alt="">'; }; var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; v.play().catch(function () {}); }); $('pensCap').textContent = pick.caption || '🎬 A moving memory! Tap it to pause.'; }, 600); return; }
   if (/^https?:/.test(pick.photo)) put(pick.photo);
   else if (S.imgs[pick.photo]) put(S.imgs[pick.photo]);
   else google.script.run.withSuccessHandler(function (r) { if (r && r[pick.photo]) S.imgs[pick.photo] = r[pick.photo]; put(r && r[pick.photo]); }).getImages([pick.photo]);
