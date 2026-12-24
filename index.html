@@ -322,7 +322,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 .cat{margin:0;font-size:.88cqw;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#E9B9B9}
 .pens{position:relative;border-radius:50%;padding:.7cqw;background:radial-gradient(circle,rgba(170,200,255,.35) 0%,rgba(90,110,200,.15) 60%,rgba(0,0,0,0) 72%)}
 #pensPic{width:100%;aspect-ratio:1/1;border-radius:50%;overflow:hidden;background:#2B2E5A;box-shadow:0 0 0 .3cqw #A9B7E0,0 0 2.2cqw rgba(160,190,255,.6);display:flex;align-items:center;justify-content:center;color:#C9D3F2;font-weight:700;font-size:1.1cqw;text-align:center}
-#pensPic img{width:100%;height:100%;object-fit:cover}
+#pensPic img,#pensPic video{width:100%;height:100%;object-fit:cover;cursor:pointer}
 #pensPic.swirl{animation:swirl 1.2s ease-in-out}
 @keyframes swirl{0%{filter:blur(0) brightness(1);transform:rotate(0)}50%{filter:blur(6px) brightness(1.6);transform:rotate(200deg) scale(.9)}100%{filter:blur(0) brightness(1);transform:rotate(360deg)}}
 .duelbox{width:56cqw;padding:2cqw 2.4cqw;border-radius:1.6cqw;background:radial-gradient(ellipse at 50% 0%,#3A2C66 0%,#1A1433 70%);border:.15cqw solid #D9A441;box-shadow:0 1.4cqw 3.6cqw rgba(0,0,0,.7);display:flex;flex-direction:column;align-items:center;gap:1cqw;text-align:center;font-family:'Nunito',sans-serif;color:#F3E6CF}
@@ -688,7 +688,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
     </section>
     <section class="pnl prfR">
       <h3 class="ph" style="color:#9FC4FF">The Pensieve</h3>
-      <p style="margin:0;font-size:1.05cqw;color:#CFC3E0">Swirl the silver memories to see a moment from your life.</p>
+      <p style="margin:0;font-size:1.05cqw;color:#CFC3E0">Swirl the silver memories to see a moment from your life. Some of them move!</p>
       <div class="pens"><div id="pensPic"><span>Memory photo</span></div></div>
       <p id="pensCap" style="margin:0;min-height:1.4cqw;text-align:center;font-size:1.05cqw;font-weight:800;color:#E3E9FF"></p>
       <button class="btn" id="pensGo" style="background:#3A4A8F;color:#fff;border-color:#A9B7E0">Swirl for a memory</button>
@@ -809,7 +809,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-24-0850';
+var APP_VER = '2026-12-24-0900';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -945,6 +945,7 @@ function applyImages(m) {
 
 /* ---------- rendering ---------- */
 function show(view) {
+  try { document.querySelectorAll('#pensPic video').forEach(function (v) { v.pause(); }); } catch (e) {}
   S.view = view;
   ['home', 'owlery', 'hall', 'classes', 'ror', 'profile'].forEach(function (v) { $(v).classList.toggle('on', v === view); });
   render();
@@ -1258,7 +1259,7 @@ var OFFICE_HELP = {
   quests: ['Quests are bigger jobs for bigger points, like building a fort or helping a neighbor.', 'Active quests appear as parchment cards in the Room of Requirement. He taps "I did it" and it waits for your OK.', 'Add one with a name and points. 👁 Showing / Hidden hides it from the boys but keeps it saved for later. ✏️ Edit changes it. 🗑 deletes it for good (tap twice).'],
   wand: ['Secret: each boy picks up to 3 favorite wands. You choose which one "chooses" him.', 'In the Wand Shop, every wand fizzles until he picks up the one you chose, then it lights up and becomes his cursor.', 'Tap the wand you want under his name. "Let him pick again" starts over.'],
   sort: ['Secret: you choose each boy\'s house.', 'At the Sorting Ceremony the hat spins and always lands on the house you picked.', 'Pick a house from the list. "Sort again" lets him do the ceremony again.'],
-  photos: ['Connects each boy\'s shared Google Photos album to his castle.', 'The Pensieve on his Profile swirls up a random photo from his album each time he stirs it. His profile picture shows on his castle card and Profile.', 'Paste the album\'s share link and tap Save. Then tap Choose his profile picture and pick one. Add photos to the album from Google Photos anytime.'],
+  photos: ['Connects each boy\'s shared Google Photos album to his castle.', 'The Pensieve on his Profile swirls up a random photo or video from his album each time he stirs it. Videos play with sound; he taps to pause. His profile picture shows on his castle card and Profile.', 'Paste the album\'s share link and tap Save. Then tap Choose his profile picture and pick one. Add photos to the album from Google Photos anytime.'],
   codes: ['A password for each boy\'s page. Anyone who opens his page without it sees a locked castle door.', 'The first time he opens his page on a Chromebook, he types the password once. That Chromebook remembers it after that.', 'Type 3 to 6 numbers and tap Save. Clear the box and tap Save to remove it. Changing it means he types the new one once.'],
   badges: ['Badges celebrate character and growth: who he is becoming, not chores done.', 'Badges show on his Profile with what they mean. Some unlock games in the Room of Requirement (set in the Games tab of the Sheet). At 6 badges the Wizard\'s Hat appears by itself.', 'Pick the boy. Tap a badge name to read what it means and a line you can say. Tap Give when you have seen it happen, and tell him why. Tap again to take it back.']
 };
@@ -1858,6 +1859,7 @@ function swirlMemory() {
   S.pensLast = pick; S.pensShown = true;
   var el = $('pensPic'); el.classList.remove('swirl'); void el.offsetWidth; el.classList.add('swirl');
   function put(src) { setTimeout(function () { el.innerHTML = src ? '<img src="' + src + '" alt="">' : '<span>That memory is hiding.</span>'; $('pensCap').textContent = pick.caption || ''; }, 600); }
+  if (pick.video) { setTimeout(function () { el.innerHTML = '<video src="' + pick.video + '" poster="' + pick.photo + '" autoplay playsinline title="Tap to pause or play"></video>'; var v = el.querySelector('video'); v.onclick = function () { if (v.paused) v.play(); else v.pause(); }; v.onerror = function () { el.innerHTML = '<img src="' + pick.photo + '" alt="">'; }; var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; v.play().catch(function () {}); }); $('pensCap').textContent = pick.caption || '🎬 A moving memory! Tap it to pause.'; }, 600); return; }
   if (/^https?:/.test(pick.photo)) put(pick.photo);
   else if (S.imgs[pick.photo]) put(S.imgs[pick.photo]);
   else google.script.run.withSuccessHandler(function (r) { if (r && r[pick.photo]) S.imgs[pick.photo] = r[pick.photo]; put(r && r[pick.photo]); }).getImages([pick.photo]);
