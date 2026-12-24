@@ -299,6 +299,48 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 .owlsave .owlico{display:inline-block;font-size:1.5cqw;animation:owlflap .5s ease-in-out infinite alternate}
 @keyframes owlflap{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-.35cqw) rotate(8deg)}}
 .sechead{display:flex;align-items:baseline;justify-content:space-between;gap:1cqw}
+.btabs{display:flex;gap:.4cqw}
+.bkform input:not([type=checkbox]),.bkform textarea,#mBadge,#mMove,#mNote,#hText,#hKind,#hWho{background:#1E1838;color:#F3E6CF;border:1px solid #6E5FA0;border-radius:8px;padding:7px 9px;font:600 14px 'Nunito',sans-serif;box-sizing:border-box;max-width:100%}
+.btab{background:none;border:0;padding:0 .2cqw;font-family:'Alegreya',serif;font-size:1.9cqw;font-weight:800;color:#8E7FB0;cursor:pointer;border-bottom:.2cqw solid transparent}
+.btab.on{color:#F6C766;border-bottom-color:#F6C766}
+.qview{display:flex;flex-direction:column;gap:.8cqw;min-height:0;flex:1;overflow:auto}
+.qview[hidden]{display:none}
+.qtiles{display:flex;gap:.6cqw;flex-wrap:wrap}
+.qtile{display:flex;align-items:center;gap:.6cqw;padding:.45cqw .9cqw .45cqw .5cqw;border-radius:2cqw;border:.12cqw solid rgba(246,199,102,.35);background:rgba(255,255,255,.04);color:#F3E6CF;cursor:pointer;font:800 1cqw 'Nunito',sans-serif;text-align:left}
+.qtile.on{border-color:#F6C766;background:rgba(246,199,102,.14)}
+.qtile svg{width:2.2cqw;height:2.6cqw;flex:none}
+.qtile small{display:block;font-weight:700;color:#BFB2D8;font-size:.8cqw}
+.qmain{display:flex;gap:1.2cqw;align-items:center}
+.qart{flex:none;width:7.5cqw;height:8.5cqw;display:flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle,rgba(246,199,102,.18),rgba(0,0,0,0) 70%)}
+.qart svg{width:100%;height:100%;overflow:visible}
+.qart .qemo{font-size:4cqw}
+.qname{margin:0;font-family:'Alegreya',serif;font-size:1.9cqw;color:#F6C766}
+.qclaim{margin:.2cqw 0 .3cqw;font-size:1.1cqw;font-weight:800;color:#F3E6CF}
+.qhero{margin:0;font-size:.95cqw;color:#BFB2D8}
+.qbars{display:grid;grid-template-columns:repeat(3,1fr);gap:.6cqw}
+.qbar{font-size:.85cqw;color:#CFC3E0;font-weight:700}
+.qbar i{display:block;height:.6cqw;border-radius:1cqw;background:rgba(255,255,255,.1);margin-top:.25cqw;overflow:hidden}
+.qbar i b{display:block;height:100%;background:linear-gradient(90deg,#D9A441,#F6E3A1);border-radius:1cqw}
+.qready{padding:.5cqw .9cqw;border-radius:1cqw;background:rgba(246,199,102,.18);color:#FBE5B6;font-weight:800;font-size:1cqw;text-align:center}
+.qmoves{display:grid;grid-template-columns:1fr 1fr;gap:.45cqw}
+.qmove{padding:.45cqw .7cqw;border-radius:.8cqw;background:rgba(255,255,255,.05);font-size:.88cqw;color:#CFC3E0;line-height:1.3}
+.qmove b{color:#F3E6CF;font-size:.98cqw}
+.qmove.got{background:rgba(246,199,102,.12)}
+.qmove em{display:block;color:#B9A6E6}
+.qmove .n{float:right;color:#F6C766;font-weight:900}
+.qbtns{display:flex;gap:.6cqw;flex-wrap:wrap;align-items:center}
+.qbtns .btn{font-size:1cqw;padding:.55cqw 1.1cqw}
+.qnom{display:flex;gap:.5cqw;flex-wrap:wrap;align-items:center;padding:.6cqw;border-radius:1cqw;background:rgba(255,255,255,.05);width:100%}
+.qnom select,.qnom input{font:700 .95cqw 'Nunito',sans-serif;padding:.35cqw .5cqw;border-radius:.5cqw;border:.1cqw solid #8E7FB0;background:#1E1838;color:#F3E6CF}
+.qnom input{flex:1;min-width:10cqw}
+.qscroll{padding:.7cqw 1cqw;border-radius:1cqw;font-size:.92cqw;line-height:1.45;color:#3B2410}
+.qscroll h4{margin:0 0 .3cqw;font-family:'Alegreya',serif;font-size:1.15cqw;color:#5A1414}
+.qscroll p{margin:.15cqw 0}
+.hintline{margin:.5cqw auto 0;max-width:42cqw;min-height:1.6cqw;font-size:1.1cqw;font-weight:700;color:#FBE5B6;text-shadow:0 .1cqw .4cqw rgba(0,0,0,.85);opacity:0;transition:opacity .8s}
+.hintline.on{opacity:1}
+.hintline b{color:#F6C766}
+.loadhint{margin:1.4cqw auto 0;max-width:40cqw;font:700 1.05cqw 'Nunito',sans-serif;color:#E3D7F5;min-height:1.5cqw}
+.loadhint b{color:#F6C766}
 .sechead h3{margin:0;font-family:'Alegreya',serif;font-size:2.1cqw;color:#F6C766}
 .sechead span{font-size:1cqw;color:#CFC3E0}
 .pnl{background:rgba(26,19,52,.92);border:1px solid rgba(232,184,90,.45);border-radius:1.3cqw;box-shadow:0 .7cqw 1.9cqw rgba(0,0,0,.45);padding:1.2cqw 1.45cqw;font-family:'Nunito',sans-serif;color:#F3E6CF;box-sizing:border-box}
@@ -594,6 +636,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
       <h1 style="margin:-.36cqw 0 0;font-size:7.06cqw;font-weight:900;line-height:1;background:linear-gradient(180deg,#FFF1C4 0%,#F4C766 45%,#C98A2E 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .24cqw .36cqw rgba(40,15,0,.75))">Hogwarts!</h1>
       <svg viewBox="0 0 520 60" aria-hidden="true" style="width:31.1cqw;height:3.59cqw;margin-top:-.24cqw"><defs><linearGradient id="tr" x1="0" x2="1"><stop offset="0" stop-color="#FFE7A8"/><stop offset="1" stop-color="#FFB64D" stop-opacity="0"/></linearGradient></defs><path d="M30 40 C 140 52, 300 40, 500 8" stroke="url(#tr)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M30 22l4 13 13 5-13 5-4 13-4-13-13-5 13-5z" fill="#FFF3C9"/></svg>
       <p style="margin:.6cqw 0 0;font-size:1.85cqw;font-weight:500;color:#F3E6CF;text-shadow:0 .12cqw .48cqw rgba(0,0,0,.7)">Dream · Learn · Explore · Grow</p>
+      <p id="hintLine" class="hintline" aria-live="polite"></p>
     </div>
 
     <button class="card hot" id="kidCard" aria-label="Switch wizard">
@@ -748,12 +791,15 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
       </section>
     </div>
     <section class="pnl prfM">
-      <div class="sechead"><h3>My badges</h3><span>Tap a badge</span></div>
+      <div class="sechead"><div class="btabs"><button class="btab on" data-btab="badges">My badges</button><button class="btab" data-btab="quests">⚔ Badge quests</button></div><span id="bHint">Tap a badge</span></div>
+      <div id="questView" class="qview" hidden></div>
+      <div id="badgeView" class="bview" style="display:contents">
       <p class="cat">Who I'm becoming</p>
       <div class="bgrid" id="badgeGrid1"></div>
       <div class="bgrid cat" style="margin-top:.2cqw"><span style="grid-column:span 2">What I can do</span><span>Trust</span><span>Milestone</span></div>
       <div class="bgrid" id="badgeGrid2"></div>
       <div class="parch" id="badgeInfo" style="margin-top:auto;padding:.9cqw 1.2cqw;border-radius:1cqw;font-size:1.02cqw;line-height:1.4"></div>
+      </div>
     </section>
     <section class="pnl prfR">
       <h3 class="ph" style="color:#9FC4FF">The Pensieve</h3>
@@ -882,6 +928,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
     <div class="track"></div>
     <p class="ridet">All aboard! The Hogwarts Express is on its way to the castle<span class="dots"><i>.</i><i>.</i><i>.</i></span></p>
     <p class="rides">Platform 9¾</p>
+    <p class="loadhint" id="loadHint"></p>
   </div></div>
 </div>
 </div>
@@ -898,7 +945,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-24-1200';
+var APP_VER = '2026-12-24-1230';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1041,6 +1088,7 @@ function show(view) {
   render();
 }
 function render() {
+  if (S.st) setTimeout(startHints, 0);
   if (!S.st) return;
   var b = boyObj();
   var key = b.wand ? (WANDS[b.wand.toLowerCase()] || '') : ''; /* normal cursor until his wand chooses him */
@@ -1374,14 +1422,17 @@ var OFFICE_TABS = [
   ['help', '❓', 'Help', 'Quick answers. Tap any question.', null]
 ];
 var OFFICE_CARDS = [
-  ['ok', 'Waiting for your OK', 'today'], ['argue', 'When brothers argue', 'today'], ['deed', 'Award a good deed', 'today'], ['screen', 'Screen time today', 'today'],
+  ['ok', 'Waiting for your OK', 'today'], ['moments', 'Badge moments', 'today'], ['argue', 'When brothers argue', 'today'], ['deed', 'Award a good deed', 'today'], ['screen', 'Screen time today', 'today'],
   ['duty', 'Add a job for the boys', 'owlery'], ['mine', 'Dad &amp; Mom', 'owlery'],
   ['prophet', 'The Daily Prophet', 'today'], ['cup', 'The House Cup', 'hall'], ['recent', 'Recent points', 'hall'],
   ['classes', 'Class websites', 'classes'], ['quests', 'Room of Requirement quests', 'ror'], ['games', 'Games &amp; unlockables', 'ror'],
-  ['wand', 'The Wand Shop', 'profiles'], ['sort', 'The Sorting Hat', 'profiles'], ['photos', 'Photos &amp; Pensieve', 'profiles'], ['badges', 'Badges', 'profiles'], ['codes', 'Secret codes', 'profiles']
+  ['wand', 'The Wand Shop', 'profiles'], ['sort', 'The Sorting Hat', 'profiles'], ['photos', 'Photos &amp; Pensieve', 'profiles'], ['badges', 'Badges', 'profiles'], ['book', 'Badge Book', 'profiles'], ['hints', 'Hermione', 'profiles'], ['codes', 'Secret codes', 'profiles']
 ];
-var OFFICE_ICON = { ok: '✅', deed: '⭐', argue: '🤝', screen: '📺', mine: '🧹', duty: '📝', cup: '🏆', recent: '↩️', prophet: '📰', quests: '🗝️', games: '🔓', classes: '📚', wand: '🪄', sort: '🎩', badges: '🏅', codes: '🔑', photos: '🖼' };
+var OFFICE_ICON = { moments: '⚔️', book: '📖', hints: '💡', ok: '✅', deed: '⭐', argue: '🤝', screen: '📺', mine: '🧹', duty: '📝', cup: '🏆', recent: '↩️', prophet: '📰', quests: '🗝️', games: '🔓', classes: '📚', wand: '🪄', sort: '🎩', badges: '🏅', codes: '🔑', photos: '🖼' };
 var OFFICE_HELP = {
+  moments: ['Logs a real moment toward a badge quest (Neville\'s Remembrall for resilience, Dobby\'s Sock for kindness), and checks moments the brothers spotted.', 'Each moment becomes a line on his story scroll in Profile › Badge quests, and his sword or sock fills in. When he reaches a level, it waits here for the Feast.', 'Pick the boy, the badge and the move, type one line about what happened, and tap Log it. Use the "Say it like this" words out loud. At the Sunday Feast, read his scroll aloud and tap Award it.'],
+  book: ['The list of badge quests and the rules for each one.', 'Each badge shows as a quest in Profile › Badge quests, with its claim, moves and progress.', 'Tap Edit to change one, or New badge to add one. Levels are three numbers: moments, different moves, days. Kindness badges should never earn points.'],
+  hints: ['Short tips that teach cleaning, kindness and courage.', 'One fades in every 12 seconds under "Dream · Learn · Explore · Grow" on the castle, and on the loading screen.', 'Type a hint with a reason, pick the kind and who sees it, then Add. 👁 hides or shows one.'],
   ok: ['When a boy taps "I did it" on a chore, it lands here and waits.', 'Until you OK it, his chore shows a little hourglass. After you tap ✓ OK, the points are added to Gryffindor.', 'Peek to make sure it\'s really done, then tap ✓ OK. "Not yet" sends it back so he can try again. Tired of approving? Turn on Auto-approve and points count right away.'],
   deed: ['Gives a boy +10 for Gryffindor for something good you caught him doing.', 'It shows up in "What our family showed" in the Daily Prophet, with his name.', 'Tap the boy, then tap what he did. That\'s it. Wrong one? Undo it in Great Hall › Recent points.'],
   argue: ['Tools for when brothers fight. Pick who argued and who was hurt first.', 'Make it right: the job moves to his list and the hurt brother gets the points. Repair mission: a "say sorry and do something kind" job appears on his list. Calm-down corner: his whole screen turns into a breathing exercise and feelings check until he finishes.', 'Start gentle (Calm-down corner), then use Make it right or a Repair mission. Taking points away is the last resort.'],
@@ -1524,7 +1575,8 @@ function weekPlanBox(p) {
 }
 function officeTyping() {
   var a = document.activeElement; if (a && $('office').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return true;
-  return (P.qEdit ? ['qTitle'] : []).concat(P.cEdit ? ['cName'] : [], ['cName', 'cLink', 'cNote', 'gName', 'gLink', 'phAlbum']).concat(['dDuty', 'qTitle', 'qDesc', 'qLink', 'qKind', 'mTask', 'wWhat', 'wTime']).some(function (id) { var e = document.getElementById(id); return e && e.value.trim(); });
+  if (P.bkEdit) return true;
+  return (P.qEdit ? ['qTitle'] : []).concat(P.cEdit ? ['cName'] : [], ['cName', 'cLink', 'cNote', 'gName', 'gLink', 'phAlbum', 'mNote', 'hText']).concat(['dDuty', 'qTitle', 'qDesc', 'qLink', 'qKind', 'mTask', 'wWhat', 'wTime']).some(function (id) { var e = document.getElementById(id); return e && e.value.trim(); });
 }
 function refreshOffice(force) {
   if (!S.pin || $('office').style.display === 'none' || !$('parent').classList.contains('on')) return;
@@ -1609,6 +1661,47 @@ function renderOffice(p) {
     + (pb.album ? '<div style="margin-top:10px"><button class="pb" id="phPick">' + (P.phPics && P.phPics.boy === pb.name ? 'Hide photos' : '🖼 Choose his profile picture') + '</button>' + (pb.photo ? ' <button class="pb" id="phClear">Use his initial instead</button>' : '') + '</div>' : '')
     + (P.phPics && P.phPics.boy === pb.name ? (P.phPics.list.length ? '<div class="phgrid">' + P.phPics.list.map(function (u) { return '<button class="phpic' + (pb.photo === u ? ' on' : '') + '" data-phset="' + esc(u) + '" title="Make this his profile picture"><img src="' + esc(u) + '=w160-h160-c" alt="" loading="lazy"></button>'; }).join('') + '</div>' : '<p class="note">No photos found yet. Add some to the album, or check that its link sharing is on.</p>') : '')
     + '<details class="why" style="margin-top:12px"><summary>How to make his album (one time, 2 minutes)</summary><p><b>1.</b> In the Google Photos app, tap <b>Collections → New album</b>. Name it "' + esc(pb.name) + '\'s Pensieve" and add some photos of him.</p><p><b>2.</b> Tap <b>Share</b>, choose <b>Kristen</b> (so you can both add photos), and turn on <b>Collaborate</b>.</p><p><b>3.</b> In the same Share menu, tap <b>Create link</b> (or Copy link). Paste it above and tap Save.</p><p>To add more later, just add photos to the album. New ones show up within about an hour. Anyone with the link can view the album, so keep the link in the family.</p></details></div>';
+  /* Badge moments: one tap logs a real moment toward a badge quest. */
+  var book = (p.book || []).filter(function (d) { return d.active; }), qa = p.questAll || {};
+  P.mBoy = P.mBoy || boys[0];
+  var mq = (qa[P.mBoy] || {}).quest;
+  P.mBadge = P.mBadge && book.some(function (d) { return d.name === P.mBadge; }) ? P.mBadge : (mq || (book[0] || {}).name || '');
+  var mdef = book.filter(function (d) { return d.name === P.mBadge; })[0];
+  var noms = p.nominations || [], readyList = [];
+  boys.forEach(function (b) { var pr = (qa[b] || {}).prog || {}; Object.keys(pr).forEach(function (k) { if (pr[k].ready) readyList.push([b, k, pr[k].ready]); }); });
+  h += '<div class="pp"><h2>Badge moments' + (noms.length ? ' · ' + noms.length + ' to check' : '') + '</h2><p class="note">Saw a Neville or Dobby moment? Log it in one line. It goes on his story scroll and moves his badge forward.</p>'
+    + '<div class="chips" style="display:flex;gap:6px;margin:6px 0 8px;flex-wrap:wrap">' + boys.map(function (b) { var q = (qa[b] || {}).quest; return '<button class="pb' + (P.mBoy === b ? ' on' : '') + '" data-mboy="' + esc(b) + '" style="flex:1" title="' + (q ? esc(b) + ' is questing for ' + esc(q) : esc(b) + ' hasn\'t picked a quest yet') + '">' + esc(b) + (q ? ' ⭐' : '') + '</button>'; }).join('') + '</div>'
+    + (book.length ? '<div class="frow" style="display:flex;gap:6px;flex-wrap:wrap"><select id="mBadge" style="flex:1">' + book.map(function (d) { return '<option' + (d.name === P.mBadge ? ' selected' : '') + '>' + esc(d.name) + '</option>'; }).join('') + '</select>'
+      + '<select id="mMove" style="flex:1">' + (mdef ? mdef.moves.map(function (m) { return '<option value="' + esc(m.name) + '">' + esc(m.name) + '</option>'; }).join('') : '') + '</select></div>'
+      + '<div class="frow" style="display:flex;gap:6px;margin-top:6px"><input id="mNote" maxlength="160" placeholder="What happened? (one line, e.g. couldn\'t zip his coat, said \'not yet\', tried 4 times)" style="flex:1"><button class="pb" id="mLog">Log it</button></div>'
+      + (mdef && mdef.say ? '<p class="note" style="margin-top:6px">💬 Say it like this: "' + esc(mdef.say) + '"</p>' : '') : '<p class="note">No badges in the Badge Book yet.</p>')
+    + (noms.length ? '<label class="l">Spotted by a brother (check, then confirm)</label>' + noms.map(function (m) { return '<div class="nrow"><span style="flex:1"><b>' + esc(m.by) + '</b> saw <b>' + esc(m.who) + '</b>: ' + esc(m.move) + (m.note ? ' · ' + esc(m.note) : '') + '</span><button class="pb mini" data-mok="' + m.row + '">✓ Yes</button><button class="pb mini" data-mdel="' + m.row + '" title="Not quite, remove it">✕</button></div>'; }).join('') : '')
+    + (readyList.length ? '<label class="l">🎉 Ready for the Great Hall Feast</label>' + readyList.map(function (r) { return '<div class="nrow"><span style="flex:1"><b>' + esc(r[0]) + '</b> reached <b>' + esc(r[2]) + '</b> in ' + esc(r[1]) + '</span><button class="pb mini" data-award="' + esc(r[0]) + '|' + esc(r[1]) + '|' + esc(r[2]) + '" title="Tap at the Feast, after you read his story scroll aloud">Award it</button></div>'; }).join('') : '')
+    + ((p.moments || []).length ? '<details class="why" style="margin-top:10px"><summary>Recent moments</summary>' + p.moments.slice(0, 8).map(function (m) { return '<div class="nrow"><span style="flex:1">' + esc(m.date.slice(5)) + ' · <b>' + esc(m.who) + '</b> · ' + esc(m.badge) + ': ' + esc(m.move) + (m.note ? ' · ' + esc(m.note) : '') + '</span><button class="pb mini" data-mdel="' + m.row + '" title="Remove this moment">✕</button></div>'; }).join('') + '</details>' : '')
+    + '</div>';
+  /* Badge Book: every badge is defined by the same parameters. */
+  var ed = P.bkEdit === 'new' ? { row: 0, name: '', hero: '', claim: '', moves: [], say: '', levels: [{ n: 5, moves: 3, days: 14 }, { n: 17, moves: 4, days: 42 }, { n: 30, moves: 4, days: 100 }], nominate: false, icon: '🏅', active: true, why: '' } : (p.book || []).filter(function (d) { return String(d.row) === String(P.bkEdit); })[0];
+  function lv(x) { return x.n + ', ' + x.moves + ', ' + x.days; }
+  h += '<div class="pp"><h2>Badge Book</h2><p class="note">Every badge follows the same rules: a claim, a hero, 3 to 5 moves you can see, and levels that take weeks. Add a badge whenever you notice something one of the boys needs.</p>'
+    + (p.book || []).map(function (d) { return '<div class="nrow"><span style="font-size:20px;width:26px;text-align:center">' + (d.icon === 'remembrall' ? '🔮' : d.icon === 'sock' ? '🧦' : esc(d.icon)) + '</span><span style="flex:1"><b>' + esc(d.name) + '</b>' + (d.active ? '' : ' <i>(hidden)</i>') + '<br><small>' + esc(d.claim) + '</small></span><button class="pb mini" data-bkedit="' + d.row + '">Edit</button></div>'; }).join('')
+    + '<button class="pb" data-bkedit="new" style="margin-top:8px">＋ New badge</button>'
+    + (ed ? '<div class="bkform" style="margin-top:10px;display:grid;gap:6px">'
+      + '<label class="l">Name</label><input id="bkName" value="' + esc(ed.name) + '" placeholder="Hermione\'s Time-Turner">'
+      + '<label class="l">Hero to channel</label><input id="bkHero" value="' + esc(ed.hero) + '" placeholder="Hermione Granger">'
+      + '<label class="l">Claim, in kid words</label><input id="bkClaim" value="' + esc(ed.claim) + '" placeholder="I start my jobs without being reminded.">'
+      + '<label class="l">Moves, one per line: Move | what it looks like | spell (optional)</label><textarea id="bkMoves" rows="5" placeholder="Starts on time | Begins a job before anyone asks | Tempus!">' + esc(ed.moves.map(function (m) { return [m.name, m.looks, m.spell].join(' | '); }).join('\n')) + '</textarea>'
+      + '<label class="l">Say it like this (identity words)</label><input id="bkSay" value="' + esc(ed.say) + '" placeholder="You\'re a real Hermione: you didn\'t need a reminder.">'
+      + '<label class="l">Levels: moments, different moves, days</label><div style="display:flex;gap:6px"><input id="bkL1" value="' + lv(ed.levels[0]) + '" title="First Year"><input id="bkL2" value="' + lv(ed.levels[1]) + '" title="O.W.L."><input id="bkL3" value="' + lv(ed.levels[2]) + '" title="N.E.W.T."></div>'
+      + '<div style="display:flex;gap:6px;align-items:center"><label class="l" style="margin:0">Icon</label><input id="bkIcon" value="' + esc(ed.icon) + '" style="width:90px" title="remembrall, sock, or any emoji"><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="bkNom"' + (ed.nominate ? ' checked' : '') + '> Brothers can nominate</label><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="bkActive"' + (ed.active ? ' checked' : '') + '> Show to the boys</label></div>'
+      + '<label class="l">Why it works (for you)</label><input id="bkWhy" value="' + esc(ed.why) + '">'
+      + '<div style="display:flex;gap:6px"><button class="pb" id="bkSave">Save badge</button><button class="pb" data-bkedit="">Cancel</button></div></div>' : '')
+    + '</div>';
+  /* Hermione's Hints. */
+  var hints = p.hintsAll || [];
+  h += '<div class="pp"><h2>Hermione\'s Hints</h2><p class="note">Short tips that fade in under the castle title and on the loading screen. Each one has a reason, because a reason makes a rule feel like his own.</p>'
+    + '<div style="display:flex;gap:6px;flex-wrap:wrap"><input id="hText" placeholder="New hint (one sentence with a reason)" style="flex:1;min-width:200px"><select id="hKind"><option value="clean">Cleaning</option><option value="kind">Kindness</option><option value="brave">Brave heart</option></select><select id="hWho">' + ['Everyone', 'Kids'].concat(boys).map(function (b) { return '<option>' + esc(b) + '</option>'; }).join('') + '</select><button class="pb" id="hAdd">Add</button></div>'
+    + '<details class="why" style="margin-top:8px"><summary>All ' + hints.length + ' hints</summary>' + hints.map(function (x) { return '<div class="nrow"><span style="flex:1;' + (x.show ? '' : 'opacity:.5') + '">' + ({ clean: '🧹', kind: '💛', brave: '🦁' }[x.kind] || '✦') + ' ' + esc(x.text) + (x.who !== 'Everyone' ? ' <i>(' + esc(x.who) + ')</i>' : '') + '</span><button class="pb mini" data-hshow="' + x.row + '" title="' + (x.show ? 'Hide it' : 'Show it') + '">' + (x.show ? '👁' : '🚫') + '</button><button class="pb mini" data-hdel="' + x.row + '" title="Delete">✕</button></div>'; }).join('') + '</details>'
+    + '</div>';
   P.badgeBoy = P.badgeBoy || boys[0];
   var bb = p.boys.filter(function (x) { return x.name === P.badgeBoy; })[0] || p.boys[0];
   var nHave = BADGES.filter(function (x) { return x[1] !== 'mile' && bb.badges.indexOf(x[0]) >= 0; }).length;
@@ -1681,7 +1774,7 @@ function renderOffice(p) {
   $('office').innerHTML = h;
   arrangeOffice(p);
 }
-$('office').addEventListener('change', function (e) { var t = e.target; if (t.dataset && t.dataset.glock) { var g0 = (P.data.gameList || []).filter(function (g) { return g.row === Number(t.dataset.glock); })[0]; if (!g0) return; P.lastBtn = null; prun('saveGame', [g0.row, g0.name, g0.name, g0.link, g0.who, t.value], t.value ? g0.name + ' now unlocks with ' + t.value : g0.name + ' is open to play'); return; } if (t.id === 'rsBoy') { P.rsBoy = t.value; return; } if (t.dataset && t.dataset.limb) { P.lastBtn = null; prun('setScreenLimit', [t.dataset.limb, t.dataset.lims, Number(t.value)], t.dataset.limb + '\'s ' + t.dataset.lims + ' is now ' + t.value + ' minutes'); return; } if (t.dataset && t.dataset.house) prun('setHouse', [t.dataset.house, t.value], t.dataset.house + ' will be sorted into ' + t.value); });
+$('office').addEventListener('change', function (e) { var t = e.target; if (t.id === 'mBadge') { P.mBadge = t.value; renderOffice(P.data); return; } if (t.dataset && t.dataset.glock) { var g0 = (P.data.gameList || []).filter(function (g) { return g.row === Number(t.dataset.glock); })[0]; if (!g0) return; P.lastBtn = null; prun('saveGame', [g0.row, g0.name, g0.name, g0.link, g0.who, t.value], t.value ? g0.name + ' now unlocks with ' + t.value : g0.name + ' is open to play'); return; } if (t.id === 'rsBoy') { P.rsBoy = t.value; return; } if (t.dataset && t.dataset.limb) { P.lastBtn = null; prun('setScreenLimit', [t.dataset.limb, t.dataset.lims, Number(t.value)], t.dataset.limb + '\'s ' + t.dataset.lims + ' is now ' + t.value + ' minutes'); return; } if (t.dataset && t.dataset.house) prun('setHouse', [t.dataset.house, t.value], t.dataset.house + ' will be sorted into ' + t.value); });
 $('office').addEventListener('click', function (e) {
   var t = e.target.closest('button'); if (!t) return; P.lastBtn = t;
   if (t.dataset.ptab) { setOfficeTab(t.dataset.ptab); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
@@ -1716,6 +1809,16 @@ $('office').addEventListener('click', function (e) {
   }
   else if (t.dataset.bopen) { P.badgeOpen = P.badgeOpen === t.dataset.bopen ? null : t.dataset.bopen; renderOffice(P.data); }
   else if (t.dataset.phboy) { P.phBoy = t.dataset.phboy; P.phPics = null; renderOffice(P.data); }
+  else if (t.dataset.mboy) { P.mBoy = t.dataset.mboy; P.mBadge = ((P.data.questAll || {})[P.mBoy] || {}).quest || P.mBadge; renderOffice(P.data); }
+  else if (t.id === 'mLog') { var mn = $('mNote').value.trim(); if (!mn) { ptoast('Type one line about what happened', true); return; } prun('logMoment', [P.mBoy, $('mBadge').value, $('mMove').value, mn], 'Logged on ' + P.mBoy + '\'s story scroll'); }
+  else if (t.dataset.mok) { prun('confirmMoment', [Number(t.dataset.mok)], 'Confirmed. It\'s on his scroll.'); }
+  else if (t.dataset.mdel) { prun('deleteMoment', [Number(t.dataset.mdel)], 'Removed'); }
+  else if (t.dataset.award) { var aw = t.dataset.award.split('|'); prun('awardLevel', [aw[0], aw[1], aw[2]], '🎉 ' + aw[0] + ' earned ' + aw[1] + ': ' + aw[2] + '!'); }
+  else if (t.dataset.bkedit !== undefined) { P.bkEdit = t.dataset.bkedit; renderOffice(P.data); }
+  else if (t.id === 'bkSave') { var def = { row: P.bkEdit === 'new' ? 0 : Number(P.bkEdit), name: $('bkName').value.trim(), hero: $('bkHero').value.trim(), claim: $('bkClaim').value.trim(), moves: $('bkMoves').value.trim(), say: $('bkSay').value.trim(), l1: $('bkL1').value, l2: $('bkL2').value, l3: $('bkL3').value, icon: $('bkIcon').value.trim(), nominate: $('bkNom').checked, active: $('bkActive').checked, why: $('bkWhy').value.trim() }; if (!def.name || !def.moves) { ptoast('Give it a name and at least one move', true); return; } P.bkEdit = ''; prun('saveBadgeDef', [def], def.name + ' is in the Badge Book'); }
+  else if (t.id === 'hAdd') { var ht = $('hText').value.trim(); if (!ht) { ptoast('Type the hint first', true); return; } prun('saveHint', [0, ht, $('hKind').value, $('hWho').value, true], 'Hint added'); }
+  else if (t.dataset.hshow) { var hh = (P.data.hintsAll || []).filter(function (x) { return x.row === Number(t.dataset.hshow); })[0]; if (hh) prun('saveHint', [hh.row, hh.text, hh.kind, hh.who, !hh.show], hh.show ? 'Hint hidden' : 'Hint showing'); }
+  else if (t.dataset.hdel) { prun('deleteHint', [Number(t.dataset.hdel)], 'Hint deleted'); }
   else if (t.id === 'phSave') { prun('setBoyAlbum', [P.phBoy, $('phAlbum').value.trim()], P.phBoy + '\'s album is connected'); P.phPics = null; }
   else if (t.id === 'phPick') { if (P.phPics && P.phPics.boy === P.phBoy) { P.phPics = null; renderOffice(P.data); return; } var who = P.phBoy; ptoast('Opening ' + who + '\'s album…', 'wait'); google.script.run.withSuccessHandler(function (list) { P.phPics = { boy: who, list: list || [] }; renderOffice(P.data); ptoast('Tap a photo to make it his profile picture'); }).withFailureHandler(function (e) { ptoast(e && e.message || 'Could not open the album', true); }).albumPreview(S.pin, who); }
   else if (t.dataset.phset) { prun('setBoyPhoto', [P.phBoy, t.dataset.phset], 'New profile picture for ' + P.phBoy + '!'); }
@@ -1965,6 +2068,86 @@ function renderRor() {
   var lvl = duelLevel();
   $('duelText').textContent = 'Work as a team: answer 10 ' + (lvl === 0 ? 'counting puzzles' : 'math facts') + ' before Slytherin\'s hourglass runs out.' + (S.st.duelDone ? ' You already beat Slytherin today. Play again for fun!' : ' Win to earn +10 for Gryffindor.');
 }
+/* Badge quests: each badge forms slowly as Dad and Mom log real moments. */
+var LEVEL_NAMES = ['', 'First Year', 'O.W.L.', 'N.E.W.T.'];
+function questArt(def, p) {
+  var lvl = p ? p.level || 0 : 0, f = !p || !p.next ? (lvl >= 3 ? 1 : 0) : Math.min(1, (p.count || 0) / Math.max(1, p.next.n));
+  var glow = [0, 4, 8, 14][lvl], gc = ['#9E8FC4', '#F6C766', '#BFD8FF', '#FFFFFF'][lvl], tag = lvl ? '<text x="30" y="4" text-anchor="middle" font-size="5" font-weight="900" fill="' + gc + '">' + LEVEL_NAMES[lvl].toUpperCase() + '</text>' : '';
+  if (def.icon === 'remembrall') {
+    var top = 18 + 56 * (1 - f);
+    return '<svg viewBox="0 0 60 100"><defs><radialGradient id="rg' + def.row + '" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".5"/><stop offset=".6" stop-color="#CFE0FF" stop-opacity=".12"/><stop offset="1" stop-color="#8FA8E0" stop-opacity=".3"/></radialGradient>'
+      + '<linearGradient id="rs' + def.row + '" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#B3262A"/><stop offset=".5" stop-color="#E86A3C"/><stop offset="1" stop-color="#F6C766"/></linearGradient>'
+      + '<clipPath id="rc' + def.row + '"><circle cx="30" cy="46" r="27"/></clipPath></defs>'
+      + '<g style="filter:drop-shadow(0 0 ' + glow + 'px ' + gc + ')">'
+      + '<g clip-path="url(#rc' + def.row + ')"><rect x="0" y="' + top.toFixed(1) + '" width="60" height="80" fill="url(#rs' + def.row + ')" opacity=".9"/>'
+      + '<path d="M6 ' + (top + 4).toFixed(1) + ' C16 ' + (top - 4).toFixed(1) + ' 24 ' + (top + 8).toFixed(1) + ' 34 ' + top.toFixed(1) + ' S50 ' + (top + 6).toFixed(1) + ' 56 ' + top.toFixed(1) + '" stroke="#FFE7A8" stroke-width="1.6" fill="none" opacity=".8"/>'
+      + '<path d="M18 ' + (top + 14).toFixed(1) + ' c6 -6 14 2 20 -4 M14 ' + (top + 26).toFixed(1) + ' c8 -4 16 4 26 -2" stroke="#FFD9A0" stroke-width="1" fill="none" opacity=".55"/></g>'
+      + '<circle cx="30" cy="46" r="27" fill="url(#rg' + def.row + ')" stroke="#DCE6FF" stroke-width="1.6"/>'
+      + '<path d="M16 34 C19 26 25 22 31 21" stroke="#FFF" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".75"/>'
+      + '<path d="M16 76 L44 76 L40 84 L20 84 Z" fill="#C9A24A" stroke="#6E5420"/><rect x="14" y="84" width="32" height="5" rx="2" fill="#A07A2A" stroke="#6E5420"/></g>' + tag + '</svg>';
+  }
+  if (def.icon === 'sock') {
+    var stripes = Math.round(f * 7), st = '';
+    for (var i = 0; i < 7; i++) st += '<rect x="14" y="' + (16 + i * 7) + '" width="34" height="4" fill="' + (i < stripes ? (i % 2 ? '#B3262A' : '#2E5BB8') : 'rgba(120,110,90,.18)') + '"/>';
+    return '<svg viewBox="0 0 60 100"><defs><clipPath id="sk' + def.row + '"><path d="M16 10 H46 V58 C46 70 52 74 52 82 C52 92 40 94 30 90 L14 84 C8 82 8 72 14 70 L16 68 Z"/></clipPath></defs><g style="filter:drop-shadow(0 0 ' + glow + 'px ' + gc + ')">'
+      + '<path d="M16 10 H46 V58 C46 70 52 74 52 82 C52 92 40 94 30 90 L14 84 C8 82 8 72 14 70 L16 68 Z" fill="#E9E2D0" stroke="#8C7A5A" stroke-width="1.4"/>'
+      + '<g clip-path="url(#sk' + def.row + ')">' + st + '<path d="M10 80 C20 76 30 80 40 84" stroke="#C9BDA0" stroke-width="1.2" fill="none"/></g>'
+      + '<rect x="14" y="6" width="34" height="8" rx="2" fill="#F5F0E0" stroke="#8C7A5A" stroke-width="1.2"/></g>' + tag + '</svg>';
+  }
+  var deg = Math.round(f * 360);
+  return '<span class="qemo" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:conic-gradient(' + gc + ' ' + deg + 'deg,rgba(255,255,255,.08) 0);filter:drop-shadow(0 0 ' + glow + 'px ' + gc + ')"><span style="display:flex;align-items:center;justify-content:center;width:84%;height:84%;border-radius:50%;background:#1E1838">' + esc(def.icon || '🏅') + '</span></span>';
+}
+function shortDate(k) { var d = new Date(k + 'T12:00:00'); return isNaN(d) ? k : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
+function emptyProg(def) { var L = def.levels[0]; return { level: 0, count: 0, moves: {}, span: 0, story: [], awarded: 0, ready: '', next: { name: 'First Year', n: L.n, moves: L.moves, days: L.days, haveMoves: 0 } }; }
+function renderQuests() {
+  var el = $('questView'); if (!el || !S.st) return;
+  var book = (S.st.book || []).filter(function (d) { return d.active; }), prog = S.st.questProg || {}, mine = S.st.quest || '';
+  if (!book.length) { el.innerHTML = '<p class="qhero">No badge quests yet. Dad or Mom can add them.</p>'; return; }
+  var sel = book.filter(function (d) { return d.name === (S.questSel || mine); })[0] || book[0], p = prog[sel.name] || emptyProg(sel);
+  var hero = (sel.hero || 'your hero').split(' ')[0];
+  var tiles = '<div class="qtiles">' + book.map(function (d) {
+    var q = prog[d.name] || emptyProg(d);
+    return '<button class="qtile' + (d.name === sel.name ? ' on' : '') + '" data-qsel="' + esc(d.name) + '">' + (d.icon === 'remembrall' || d.icon === 'sock' ? questArt(d, q) : '<span style="font-size:1.8cqw">' + esc(d.icon) + '</span>') + '<span>' + esc(d.name) + (d.name === mine ? ' ⭐' : '') + '<small>' + (q.awarded ? LEVEL_NAMES[q.awarded] + ' earned' : (q.count ? q.count + ' moment' + (q.count === 1 ? '' : 's') : 'Not started')) + '</small></span></button>';
+  }).join('') + '</div>';
+  var bars;
+  if (p.next) {
+    var nx = p.next, items = [[Math.min(p.count, nx.n), nx.n, 'moments'], [Math.min(nx.haveMoves || 0, nx.moves), nx.moves, 'different moves'], [Math.min(p.span, nx.days), nx.days, 'days']];
+    bars = '<p class="qhero" style="font-weight:800;color:#F3E6CF">Toward ' + esc(nx.name) + ':</p><div class="qbars">' + items.map(function (x) { var pct = x[1] ? Math.round(x[0] / x[1] * 100) : 100; return '<span class="qbar">' + x[0] + ' of ' + x[1] + ' ' + x[2] + '<i><b style="width:' + pct + '%"></b></i></span>'; }).join('') + '</div>';
+  } else bars = '<div class="qready">You reached N.E.W.T., the highest level. Legendary!</div>';
+  var ready = p.ready ? '<div class="qready">🎉 You reached ' + esc(p.ready) + '! It will be awarded at the Great Hall Feast.</div>' : '';
+  var moves = '<div class="qmoves">' + sel.moves.map(function (m) { var n = (p.moves || {})[m.name] || 0; return '<div class="qmove' + (n ? ' got' : '') + '"><span class="n">' + (n ? '×' + n : '') + '</span><b>' + esc(m.name) + '</b><br>' + esc(m.looks) + (m.spell ? '<em>' + esc(m.spell) + '</em>' : '') + '</div>'; }).join('') + '</div>';
+  var others = (S.st.boys || []).filter(function (b) { return b.name !== S.boy; });
+  var nom = sel.nominate && others.length ? (S.nomOpen ? '<div class="qnom"><span style="font-weight:800;font-size:.95cqw;color:#F3E6CF">🦉 I saw</span><select id="nomWho">' + others.map(function (b) { return '<option>' + esc(b.name) + '</option>'; }).join('') + '</select><select id="nomMove">' + sel.moves.map(function (m) { return '<option>' + esc(m.name) + '</option>'; }).join('') + '</select><input id="nomNote" maxlength="120" placeholder="What did they do?"><button class="btn" id="nomSend">Send owl</button></div>' : '<button class="btn" id="nomOpen" style="background:#3A4A8F;color:#fff">🦉 I saw someone do this</button>') : '';
+  var story = '<div class="parch qscroll"><h4>📜 ' + esc(S.boy) + '\'s story scroll</h4>' + (p.story && p.story.length ? p.story.map(function (m) { return '<p><b>' + esc(shortDate(m.date)) + ' · ' + esc(m.move) + '</b>' + (m.note ? ': ' + esc(m.note) : '') + (m.by && m.by !== 'Parent' ? ' <i>(spotted by ' + esc(m.by) + ')</i>' : '') + '</p>'; }).join('') : '<p>Your story starts with your first ' + esc(hero) + ' moment. Dad or Mom will write it here when they see it.</p>') + '</div>';
+  el.innerHTML = tiles
+    + '<div class="qmain"><div class="qart">' + questArt(sel, p) + '</div><div style="min-width:0"><h4 class="qname">' + esc(sel.name) + '</h4><p class="qclaim">"' + esc(sel.claim) + '"</p><p class="qhero">When it\'s hard, ask: what would ' + esc(hero) + ' do?</p></div></div>'
+    + ready + bars + moves
+    + '<div class="qbtns">' + (sel.name === mine ? '<span class="qready">⭐ This is my quest</span>' : '<button class="btn" data-qpick="' + esc(sel.name) + '">⚔ Make this my quest</button>') + nom + '</div>'
+    + story;
+}
+function setBadgeTab(tab) {
+  S.btab = tab;
+  document.querySelectorAll('.btab').forEach(function (b) { b.classList.toggle('on', b.dataset.btab === tab); });
+  $('questView').hidden = tab !== 'quests'; $('badgeView').style.display = tab === 'quests' ? 'none' : 'contents';
+  $('bHint').textContent = tab === 'quests' ? 'Earned over weeks, not days' : 'Tap a badge';
+  if (tab === 'quests') renderQuests();
+}
+/* Hermione's Hints: one short tip fades in every few seconds. */
+var HINT_FALLBACK = ['Rinse your plate right away. Dried food takes ten times longer to scrub.', 'People want to help you when you ask kindly.', '"I can\'t do it" becomes "I can\'t do it yet."', 'Put it back where it lives, and you\'ll never have to search for it.', 'Notice what someone needs before they ask. That\'s Dobby magic.'];
+function hintList() {
+  var h = ((S.st && S.st.hints) || []).map(function (x) { return x.text; });
+  if (h.length) { try { localStorage.setItem('wizHints', JSON.stringify(h.slice(0, 40))); } catch (e) {} return h; }
+  try { var c = JSON.parse(localStorage.getItem('wizHints') || '[]'); if (c.length) return c; } catch (e) {}
+  return HINT_FALLBACK;
+}
+function showHint(el) {
+  if (!el) return; var h = hintList();
+  S.hintI = (S.hintI == null ? Math.floor(Math.random() * h.length) : S.hintI + 1) % h.length;
+  el.classList.remove('on');
+  setTimeout(function () { el.innerHTML = '<b>✦ Hermione\'s hint:</b> ' + esc(h[S.hintI]); el.classList.add('on'); }, 600);
+}
+function startHints() { if (S.hintTimer) return; showHint($('hintLine')); S.hintTimer = setInterval(function () { if (document.visibilityState !== 'hidden') showHint($('hintLine')); }, 12000); }
+(function () { var lh = document.getElementById('loadHint'); if (lh) { var h = hintList(); lh.innerHTML = '<b>✦ Hermione\'s hint:</b> ' + esc(h[Math.floor(Math.random() * h.length)]); } })();
 function renderProfile() {
   var b = boyObj(), c = HOUSE[b.house] || HOUSE.Gryffindor;
   $('profAv').innerHTML = avatar(b);
@@ -1992,6 +2175,7 @@ function renderProfile() {
   if (S.pensFor !== S.boy) { S.pensFor = S.boy; S.pensSrc = S.boy; S.pensShown = false; }
   renderVials();
   if (!S.pensShown) { $('pensPic').innerHTML = '<span>' + (curMems().length ? 'Swirl to see a memory' : 'No memories yet.<br>Dad or Mom can add them.') + '</span>'; $('pensCap').textContent = ''; }
+  if (S.btab === 'quests') renderQuests();
 }
 function swirlMemory() {
   var m = curMems(); if (!m.length) { toast(S.pensSrc && S.pensSrc !== S.boy ? 'That vial is empty' : 'Dad or Mom can add photos to your memory album'); return; }
@@ -2424,6 +2608,11 @@ document.addEventListener('click', function (e) {
   if (t.id === 'duelGo' || t.dataset.duelagain) { startDuel(); return; }
   if (t.dataset.duel != null && t.closest('#duel')) { answerDuel(t); return; }
   if (t.dataset.badge) { S.badgeSel = Number(t.dataset.badge); renderProfile(); return; }
+  if (t.dataset.btab) { setBadgeTab(t.dataset.btab); return; }
+  if (t.dataset.qsel) { S.questSel = t.dataset.qsel; S.nomOpen = false; renderQuests(); return; }
+  if (t.dataset.qpick) { var qp = t.dataset.qpick; S.st.quest = qp; burstAt(t); renderQuests(); toast('⚔ ' + qp + ' is your quest now!'); run('chooseQuest', [S.boy, qp], function (st) { S.st = st; render(); }); return; }
+  if (t.id === 'nomOpen') { S.nomOpen = true; renderQuests(); return; }
+  if (t.id === 'nomSend') { var nw = $('nomWho').value, nm = $('nomMove').value, nn = $('nomNote').value.trim(), qb = S.questSel || S.st.quest || ((S.st.book || [])[0] || {}).name; if (!nn) { toast('Tell what they did first'); return; } S.nomOpen = false; burstAt(t); toast('🦉 Owl sent! Dad or Mom will read it.'); run('nominateMoment', [S.boy, nw, qb, nm, nn], function (st) { S.st = st; render(); }); renderQuests(); return; }
   if (t.dataset.lesson) { var L = (S.st.classes || []).filter(function (x) { return x.id === t.dataset.lesson; })[0]; if (!L) return; if (L.done && !L.wait && !S.st.auto) { toast('Dad or Mom already approved this one!'); return; } if (!L.done) burstAt(t); L.done = !L.done; L.wait = L.done && !S.st.auto; renderClasses(); qrun('doQuest', [S.boy, L.id, 'Lesson: ' + L.name, L.pts]); return; }
   if (t.dataset.quest) { var q = (S.st.quests || []).filter(function (x) { return x.id === t.dataset.quest; })[0]; if (!q) return; if (q.done && !q.wait && !S.st.auto) { toast('Dad or Mom already approved this one!'); return; } if (!q.done) burstAt(t); q.done = !q.done; q.wait = q.done && !S.st.auto; renderRor(); qrun('doQuest', [S.boy, q.id, q.title, q.pts]); return; }
   if (t.dataset.wand) {
