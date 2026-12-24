@@ -474,6 +474,9 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 .pb.dim{opacity:.45;border-style:dashed}
 .pb:focus-visible,.ptab:focus-visible,.phelp:focus-visible,.ptile:focus-visible{outline:3px solid #F6C766;outline-offset:2px}
 
+#wandShop.forced .wsClose{display:none}
+#wandPill.ready{animation:pillGlow 1.6s ease-in-out infinite}
+@keyframes pillGlow{50%{box-shadow:0 0 0 .3cqw rgba(246,199,102,.55),0 0 1.6cqw rgba(246,199,102,.7)}}
 #codeGate{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(42,30,80,.97),rgba(10,7,22,.99));font-family:'Nunito',sans-serif}
 #codeGate.on{display:flex}
 .cgbox{width:min(440px,90vw);padding:32px 28px;border-radius:22px;text-align:center;background:linear-gradient(160deg,#F6EBD3,#E9D3A6);color:#2E2140;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 3px rgba(122,22,22,.25)}
@@ -711,7 +714,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
     <p id="wsMsg" style="margin:0;font-size:1.3cqw;line-height:1.4"></p>
     <div id="wsBody"></div>
     <p id="wsInfo" style="margin:0;min-height:1.8cqw;font-size:1.1cqw"></p>
-    <div style="display:flex;justify-content:flex-end;gap:.8cqw"><button class="btn" id="wsAsk" style="display:none;background:#3A2F6B;font-size:1.2cqw">Ask the wandmaker</button><button class="btn" data-close="wandShop" style="font-size:1.2cqw">Close</button></div>
+    <div style="display:flex;justify-content:flex-end;gap:.8cqw"><button class="btn" id="wsAsk" style="display:none;background:#3A2F6B;font-size:1.2cqw">Ask the wandmaker</button><button class="btn wsClose" data-close="wandShop" style="font-size:1.2cqw">Close</button></div>
   </div></div>
 
   <!-- SORTING HAT -->
@@ -799,7 +802,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-24-0820';
+var APP_VER = '2026-12-24-0835';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -948,6 +951,7 @@ function render() {
   // home
   $('cardName').textContent = b.name; $('kidCard').setAttribute('aria-label', LOCKED ? 'Open my Wizard Profile' : 'Switch wizard'); $('cardHouse').textContent = b.house || 'Gryffindor';
   $('cardAv').innerHTML = avatar(b);
+  $('wandPill').classList.toggle('ready', !b.wand && b.wandStage === 'try');
   $('wandPill').textContent = b.wand ? 'Wand: ' + b.wand : ({ pick: 'Choose your wand ✨', wait: 'The wandmaker is thinking…', 'try': 'Your wand is ready to try!' })[b.wandStage] || 'Choose your wand';
   $('sortPrompt').style.display = 'block'; $('sortPrompt').textContent = b.sorted ? 'Visit the Sorting Hat' : 'Put on the Sorting Hat!'; $('sortPrompt').classList.toggle('glow', !b.sorted);
   var q = nextQuest();
@@ -1119,6 +1123,7 @@ $('stage').addEventListener('mousemove', function (e) {
   var r = this.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, x = px / r.width * 100, y = py / r.height * 100;
   var hasWand = !!boyObj().wand, tip = $('tip');
   tip.style.left = x + '%'; tip.style.top = y + '%'; tip.style.opacity = hasWand ? 1 : 0;
+  if (!sparkOK()) { TR.x = -1; return; }
   var now = Date.now(), dtm = Math.max(16, now - TR.last);
   if (TR.x >= 0) { TR.vx = (px - TR.x) / dtm * 1000; TR.vy = (py - TR.y) / dtm * 1000; }
   var dist = TR.x < 0 ? 0 : Math.hypot(px - TR.x, py - TR.y);
@@ -1128,7 +1133,8 @@ $('stage').addEventListener('mousemove', function (e) {
   for (var s = 1; s <= steps; s++) emit(TR.x < 0 ? px : TR.x + (px - TR.x) * s / steps, TR.y < 0 ? py : TR.y + (py - TR.y) * s / steps, 2, false);
   TR.x = px; TR.y = py; TR.last = now;
 });
-setInterval(function () { if (TR.x >= 0 && Date.now() - TR.last > 120 && Date.now() - TR.last < 8000) emit(TR.x, TR.y, Math.random() < .5 ? 1 : 2, false, true); }, 110);
+function sparkOK() { var b = S.st && boyObj(); return !!(b && b.sorted && b.wand); }
+setInterval(function () { if (TR.x >= 0 && sparkOK() && Date.now() - TR.last > 120 && Date.now() - TR.last < 8000) emit(TR.x, TR.y, Math.random() < .5 ? 1 : 2, false, true); }, 110);
 $('stage').addEventListener('mouseleave', function () { $('tip').style.opacity = 0; TR.x = -1; });
 function burstAt(el) {
   var r = $('stage').getBoundingClientRect(), b = el.getBoundingClientRect();
@@ -1881,6 +1887,8 @@ function renderWandShop() {
   if (S.favSel === null) S.favSel = favs.slice();
   var steps = { pick: 'Step 1 of 2 · Find wands you like', wait: 'The wandmaker is thinking...', 'try': 'Step 2 of 2 · Let a wand choose you', done: 'Your wand' };
   var msgs = { pick: 'Look closely, ' + b.name + '. Tap up to three wands that feel right to you.', wait: '"Curious... very curious." The wandmaker will study your wands tonight. Come back tomorrow, and the right one will choose you.', 'try': 'Pick up a wand and give it a wave. When it is the right one, you will feel it!', done: '' };
+  if (S.onboard && st === 'wait') msgs.wait = '"Curious... very curious." The wandmaker will study your wands. When the right one is ready, a button on your castle page will say so. Now, into the castle!';
+  if (S.onboard && st === 'done') msgs.done = (msgs.done || '') + ' Now, into the castle!';
   $('wsStep').textContent = steps[st]; $('wsMsg').textContent = msgs[st]; $('wsAsk').style.display = st === 'pick' && S.favSel.length ? 'inline-flex' : 'none';
   var card = function (m, on) { return '<button class="wcard' + (on ? ' on' : '') + '" data-wand="' + m[0] + '"><img src="img/wands/' + m[0] + '.svg" alt=""><span>' + esc(m[1]) + '</span></button>'; };
   if (st === 'pick') $('wsBody').innerHTML = '<div class="wgrid">' + WMETA.map(function (m) { return card(m, S.favSel.indexOf(m[1]) >= 0); }).join('') + '</div>';
@@ -1908,7 +1916,7 @@ function openSorting() {
   var hat = $('cHat'); hat.setAttribute('class', 'chat');
   $('corbit').className = 'corbit'; $('corbit').innerHTML = '';
   var w = $('cWhisper'); w.className = 'cwhisper'; w.textContent = ''; w.style.color = '';
-  $('cCta').innerHTML = '<button class="btn" id="cereGo">Put on the Sorting Hat</button><button class="btn" data-close="sorting" style="background:#3A2F6B">Not yet</button>';
+  $('cCta').innerHTML = '<button class="btn" id="cereGo">Put on the Sorting Hat</button>' + (S.onboard ? '' : '<button class="btn" data-close="sorting" style="background:#3A2F6B">Not yet</button>');
   $('sorting').classList.add('on');
   CERE.go = function () {
     if (CERE.run !== myRun) return;
@@ -1950,6 +1958,21 @@ function openSorting() {
     }
   };
 }
+/* First visit: every boy is sorted, then chosen by a wand, before he enters the castle. */
+function onboard() {
+  if (!S.st || $('parent').classList.contains('on')) return false;
+  var b = boyObj();
+  if (!b.sorted) { S.onboard = true; show('home'); if (!$('sorting').classList.contains('on')) openSorting(); return true; }
+  /* the wand step: he must pick his favorites; if the wand is already chosen for him, he tries it right away.
+     While the wandmaker is still deciding, he goes on into the castle with no wand yet. */
+  if (!b.wand && (b.wandStage === 'pick' || (S.onboard && b.wandStage === 'try'))) {
+    S.onboard = true; show('home'); if (b.wandStage === 'pick') S.favSel = null; renderWandShop(); $('wsInfo').textContent = '';
+    $('wandShop').classList.add('on', 'forced');
+    return true;
+  }
+  if (S.onboard) { S.onboard = false; $('wandShop').classList.remove('on', 'forced'); show('home'); var r = $('stage').getBoundingClientRect(); for (var n = 0; n < 3; n++) setTimeout(function () { emit(r.width / 2, r.height / 2, 50, true, false); }, n * 250); }
+  return false;
+}
 function hexA(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
 document.addEventListener('click', function (e) {
   var t = e.target.closest('button, a'); if (!t || !S.st) return;
@@ -1980,7 +2003,7 @@ document.addEventListener('click', function (e) {
     if (b.wandStage === 'pick') { var i = S.favSel.indexOf(m[1]); if (i >= 0) S.favSel.splice(i, 1); else if (S.favSel.length < 3) S.favSel.push(m[1]); renderWandShop(); }
     else if (b.wandStage === 'try') {
       var hit = b.wandHash ? wandHash(b.name, m[1]) === b.wandHash : null;
-      if (hit === true) { burstAt(t); b.wand = m[1]; b.wandStage = 'done'; render(); renderWandShop(); run('tryWand', [S.boy, m[1]], function (res) { S.st = res.state; render(); }); return; }
+      if (hit === true) { burstAt(t); b.wand = m[1]; b.wandStage = 'done'; render(); renderWandShop(); run('tryWand', [S.boy, m[1]], function (res) { S.st = res.state; render(); }); if (S.onboard) setTimeout(onboard, 3200); return; }
       if (hit === false) { var el0 = $('wsMiss'); if (el0) { el0.textContent = ['The ' + m[1] + ' wand sparks and fizzles. Not this one... try another!', 'The ' + m[1] + ' wand shivers, then goes quiet. Keep trying!'][Math.random() < .5 ? 0 : 1]; el0.classList.remove('fizzle'); void el0.offsetWidth; el0.classList.add('fizzle'); } return; }
       var el1 = $('wsMiss'); if (el1) el1.textContent = 'The wandmaker hands you the ' + m[1] + ' wand…';
       run('tryWand', [S.boy, m[1]], function (res) {
@@ -1990,9 +2013,9 @@ document.addEventListener('click', function (e) {
     }
     return;
   }
-  if (t.id === 'wsAsk') { var bb = boyObj(); bb.favs = S.favSel.slice(); bb.wandStage = 'wait'; burstAt(t); render(); renderWandShop(); run('setFavorites', [S.boy, S.favSel], function (st) { S.st = st; render(); renderWandShop(); }); return; }
+  if (t.id === 'wsAsk') { var bb = boyObj(); bb.favs = S.favSel.slice(); bb.wandStage = 'wait'; burstAt(t); render(); renderWandShop(); run('setFavorites', [S.boy, S.favSel], function (st) { S.st = st; render(); renderWandShop(); if (S.onboard) setTimeout(onboard, boyObj().wandStage === 'wait' ? 4500 : 300); }); return; }
   if (t.dataset.ans) { S.sortStep++; if (S.sortStep === 4) setTimeout(function () { S.sortStep = 5; renderSorting(); var bx = document.querySelector('#sorting .parch'); if (bx) burstAt(bx); }, 2600); renderSorting(); return; }
-  if (t.id === 'sortDone') { $('sorting').classList.remove('on'); run('finishSorting', [S.boy], function (st) { S.st = st; render(); }); boyObj().sorted = true; render(); return; }
+  if (t.id === 'sortDone') { $('sorting').classList.remove('on'); run('finishSorting', [S.boy], function (st) { S.st = st; render(); }); boyObj().sorted = true; render(); if (S.onboard) setTimeout(onboard, 700); return; }
 });
 document.addEventListener('mouseover', function (e) { var t = e.target.closest && e.target.closest('[data-wand]'); if (t && $('wandShop').classList.contains('on')) wandInfo(t.dataset.wand); });
 
@@ -2003,7 +2026,7 @@ if (START_PAGE === 'parent') { load(); openParent(); }
 else {
   var first = ['owlery', 'hall', 'classes', 'ror', 'profile'].indexOf(START_PAGE) >= 0 ? START_PAGE : 'home';
   try { var ci = JSON.parse(localStorage.getItem('wizImg') || 'null'); if (ci) applyImages(ci); var cs = JSON.parse(localStorage.getItem('wizSt_' + (S.boy || localStorage.getItem('wizBoy') || '')) || 'null'); if (cs && cs.today === cs.dateKey) { S.st = cs; S.boy = cs.boy; hideTrain(); show(first); S.early = true; } } catch (e) {}
-  load(function () { hideTrain(); if (!S.early) show(first); loadImages(); });
+  load(function () { hideTrain(); if (!S.early) show(first); loadImages(); onboard(); });
 }
 setInterval(function () { if (S.view !== 'owlery' && !document.hidden) load(); }, 5 * 60 * 1000);
 </script>
