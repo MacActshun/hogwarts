@@ -15,6 +15,19 @@ button{font-family:inherit;cursor:pointer}
 .bg{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s ease}
 .bg.on{opacity:1}
 .view{position:absolute;inset:0;display:none}
+#houseBanner{position:absolute;left:2.2%;top:1%;width:14%;height:39%;z-index:1;pointer-events:none;display:none}
+#houseBanner.on{display:block}
+#houseBanner svg{width:100%;height:100%;overflow:visible}
+#houseBanner .cloth{transform-origin:50% 4%;animation:bannerSway 7s ease-in-out infinite}
+@keyframes bannerSway{0%,100%{transform:rotate(-.6deg) skewX(-.4deg)}50%{transform:rotate(.6deg) skewX(.4deg)}}
+body.h-ravenclaw .btn{background:#1C3E86;border-color:#C08A4E;color:#EEF3FF}
+body.h-hufflepuff .btn{background:#E0B12E;border-color:#2A2A2A;color:#231C08}
+body.h-ravenclaw #cardHouse{color:#1C3E86!important}
+body.h-hufflepuff #cardHouse{color:#8A6400!important}
+body.h-ravenclaw .av{background:#1C3E86!important;box-shadow:0 0 0 .25cqw #C08A4E!important}
+body.h-hufflepuff .av{background:#2A2A2A!important;box-shadow:0 0 0 .25cqw #E0B12E!important}
+body.h-ravenclaw .cav{background:#1C3E86;box-shadow:0 0 0 .3cqw #C08A4E,0 0 3cqw rgba(120,160,255,.45)}
+body.h-hufflepuff .cav{background:#2A2A2A;box-shadow:0 0 0 .3cqw #E0B12E,0 0 3cqw rgba(255,215,90,.45)}
 .view.on{display:block}
 .dim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,12,40,.86),rgba(18,12,40,.93))}
 /* home */
@@ -342,6 +355,24 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 @keyframes pensGlow{0%,100%{box-shadow:0 0 0 .3cqw #A9B7E0,0 0 2.2cqw rgba(160,190,255,.6)}45%{box-shadow:0 0 0 .35cqw #E8EEFF,0 0 5cqw rgba(190,215,255,1),0 0 9cqw rgba(140,170,255,.7)}}
 .pens.suck{animation:pensSuck 1.3s cubic-bezier(.55,0,.4,1) forwards}
 @keyframes pensSuck{0%{transform:none;filter:none}100%{transform:rotate(600deg) scale(1.35);filter:brightness(2) blur(3px)}}
+.vials{display:flex;justify-content:center;gap:.15cqw;flex-wrap:nowrap;margin:.2cqw 0 -.2cqw}
+.vial{background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.1cqw;width:3.4cqw;font-family:'Nunito',sans-serif;transition:transform .25s}
+.vial svg{width:2.5cqw;height:4cqw;overflow:visible;filter:drop-shadow(0 0 .35cqw rgba(190,210,255,.55))}
+.vial span{font-size:.72cqw;font-weight:800;color:#D9DDF2;line-height:1.1;text-align:center;white-space:nowrap}
+.vial:hover{transform:translateY(-.25cqw) rotate(-6deg)}
+.vial.on svg{filter:drop-shadow(0 0 .5cqw #CFE0FF) drop-shadow(0 0 1cqw rgba(150,185,255,.9))}
+.vial.on span{color:#FFF}
+.vial.empty{cursor:help}
+.vial.empty svg{filter:none;opacity:.6}
+.vial.empty span{color:#8E86A8}
+.vial .vsw{transform-box:view-box;transform-origin:20px 45px;animation:vialSwirl 5s linear infinite}
+.vial .vsw2{animation-duration:7.5s;animation-direction:reverse}
+@keyframes vialSwirl{to{transform:rotate(360deg)}}
+.vial .vlq{animation:vialSlosh 3.2s ease-in-out infinite}
+@keyframes vialSlosh{0%,100%{transform:translateY(0)}50%{transform:translateY(.6px)}}
+#pourVial{position:fixed;z-index:120;pointer-events:none;transform-origin:50% 30%}
+#pourVial svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 10px rgba(200,220,255,.9))}
+#pourStream{position:fixed;z-index:119;pointer-events:none;width:7px;margin-left:-3.5px;border-radius:4px;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(200,220,255,.85) 50%,rgba(170,195,255,.5));box-shadow:0 0 10px 3px rgba(190,215,255,.8);transform-origin:50% 0}
 #pensAlbum{display:block;position:absolute;right:1.3cqw;top:1.2cqw;width:1.7cqw;height:2.3cqw;opacity:.5;transition:opacity .3s,transform .3s,filter .3s;filter:drop-shadow(0 0 .3cqw rgba(200,215,255,.6))}
 #pensAlbum:hover{opacity:1;transform:translateY(-.15cqw) rotate(-8deg);filter:drop-shadow(0 0 .7cqw rgba(220,232,255,1))}
 #pensDiveBtn{display:none;background:transparent;border:.12cqw solid #A9B7E0;color:#DCE4FF;font-size:1cqw;padding:.45cqw 1.2cqw;border-radius:2cqw;cursor:pointer;font-weight:800}
@@ -557,6 +588,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 
   <!-- HOME -->
   <section class="view" id="home" aria-label="Hogwarts home">
+    <div id="houseBanner" aria-hidden="true"></div>
     <div style="position:absolute;left:17.94%;top:5.53%;width:34.09%;height:29.54%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
       <div style="display:flex;align-items:center;gap:1.08cqw;font-size:3.11cqw;font-weight:700;color:#F6DDA4;text-shadow:0 .18cqw .6cqw rgba(0,0,0,.6)"><span style="width:6.58cqw;height:.12cqw;background:linear-gradient(90deg,rgba(246,221,164,0),#F6DDA4)"></span><span>Welcome to</span><span style="width:6.58cqw;height:.12cqw;background:linear-gradient(90deg,#F6DDA4,rgba(246,221,164,0))"></span></div>
       <h1 style="margin:-.36cqw 0 0;font-size:7.06cqw;font-weight:900;line-height:1;background:linear-gradient(180deg,#FFF1C4 0%,#F4C766 45%,#C98A2E 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .24cqw .36cqw rgba(40,15,0,.75))">Hogwarts!</h1>
@@ -615,7 +647,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
     </div>
     <div class="panel parch" id="letterCard" style="left:65.6%;right:2.4%;top:15%;padding:1.2cqw 1.4cqw">
       <p style="margin:0;font-size:.8cqw;font-weight:900;letter-spacing:.1em;color:#7A4A14">AN OWL HAS ARRIVED</p>
-      <h3 style="margin:.3cqw 0 .4cqw;font-family:'Alegreya',serif;font-size:1.6cqw;color:#5A1414">A secret mission for Gryffindor</h3>
+      <h3 style="margin:.3cqw 0 .4cqw;font-family:'Alegreya',serif;font-size:1.6cqw;color:#5A1414">A secret mission for <span class="hName">Gryffindor</span></h3>
       <p id="letterText" style="margin:0;font-size:1cqw;line-height:1.45"></p>
       <p id="letterPts" style="margin:.5cqw 0 0;font-size:.95cqw;font-weight:900;color:#7A1616"></p>
     </div>
@@ -686,7 +718,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
     </div>
     <div class="rorR">
       <section class="pnl"><div class="sechead"><h3 style="color:#7FD3C8">The Forbidden Forest</h3><span>Approved games</span></div><div id="gameGrid" class="ggrid"></div></section>
-      <section class="pnl" style="flex:1;display:flex;flex-direction:column;gap:.6cqw"><h3 class="ph">Wizard Duel: Gryffindor vs. Slytherin</h3><p id="duelText" style="margin:0;font-size:1.1cqw;line-height:1.45"></p><button class="btn" id="duelGo" style="margin-top:auto">Start the duel</button></section>
+      <section class="pnl" style="flex:1;display:flex;flex-direction:column;gap:.6cqw"><h3 class="ph">Wizard Duel: <span class="hName">Gryffindor</span> vs. Slytherin</h3><p id="duelText" style="margin:0;font-size:1.1cqw;line-height:1.45"></p><button class="btn" id="duelGo" style="margin-top:auto">Start the duel</button></section>
     </div>
   </section>
 
@@ -727,6 +759,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
       <h3 class="ph" style="color:#9FC4FF">The Pensieve</h3>
       <p style="margin:0;font-size:1.05cqw;color:#CFC3E0">Swirl the silver memories to see a moment from your life. Some of them move!</p>
       <div class="pens"><div id="pensPic"><span>Memory photo</span></div><canvas id="pensWisp"></canvas><canvas id="pensInk"></canvas></div>
+      <div id="vials" class="vials" aria-label="Memory vials"></div>
       <p id="pensCap" style="margin:0;min-height:1.4cqw;text-align:center;font-size:1.05cqw;font-weight:800;color:#E3E9FF"></p>
       <button class="btn" id="pensGo" style="background:#3A4A8F;color:#fff;border-color:#A9B7E0">Swirl for a memory</button>
       <button id="pensDiveBtn" title="Put your face in the Pensieve">🌀 Dive into this memory</button>
@@ -796,7 +829,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 
   <div class="modal" id="tour"><div class="parch" style="width:46cqw;padding:1.8cqw 2.2cqw;border-radius:1.2cqw;box-shadow:0 .6cqw 1.8cqw rgba(0,0,0,.6)">
     <h2 style="margin:0;font-size:2.4cqw;color:#5A1414">Hoo's there? A new student!</h2>
-    <p style="font-size:1.3cqw;line-height:1.45;margin:.6cqw 0">Welcome to Hogwarts, young Gryffindor!</p>
+    <p style="font-size:1.3cqw;line-height:1.45;margin:.6cqw 0">Welcome to Hogwarts, young <span class="hName">Gryffindor</span>!</p>
     <ul style="font-size:1.2cqw;line-height:1.45;padding-left:1.6cqw;margin:0 0 .8cqw">
       <li><b style="color:#5A1414">The Great Hall:</b> see the House Cup. Help our family beat sneaky Slytherin!</li>
       <li><b style="color:#5A1414">Owlery:</b> owls bring your duties. Finish a group to unlock free time.</li>
@@ -865,7 +898,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-24-1050';
+var APP_VER = '2026-12-24-1130';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1015,7 +1048,7 @@ function render() {
   document.body.className = document.body.className.replace(/\bw-\S+/g, '').trim() + ($('parent').classList.contains('on') || !key ? '' : ' w-' + key);
   if (key && !S.cur[key]) { S.cur[key] = 1; var cst = document.createElement('style'); cst.textContent = 'body.w-' + key + ',body.w-' + key + ' *:not(#parent):not(#parent *){cursor:url(img/cursors/' + key + '.svg?v=2) 2 2,auto!important}'; document.head.appendChild(cst); }
   // home
-  $('cardName').textContent = b.name; $('kidCard').setAttribute('aria-label', LOCKED ? 'Open my Wizard Profile' : 'Switch wizard'); $('cardHouse').textContent = b.house || 'Gryffindor';
+  $('cardName').textContent = b.name; $('kidCard').setAttribute('aria-label', LOCKED ? 'Open my Wizard Profile' : 'Switch wizard'); $('cardHouse').textContent = b.house || 'Gryffindor'; applyHouse(b);
   $('cardAv').innerHTML = avatar(b);
   $('wandPill').classList.toggle('ready', !b.wand && b.wandStage === 'try');
   $('wandPill').textContent = b.wand ? 'Wand: ' + b.wand : ({ pick: 'Choose your wand ✨', wait: 'The wandmaker is thinking…', 'try': 'Your wand is ready to try!' })[b.wandStage] || 'Choose your wand';
@@ -1084,7 +1117,7 @@ function renderOwlery() {
   $('owlList').innerHTML = html;
   $('letterCard').style.display = st.letter ? 'block' : 'none';
   $('letterText').textContent = st.letter;
-  $('letterPts').textContent = st.letterPts ? 'Reward: ' + st.letterPts + ' points for Gryffindor (Dad or Mom will award it)' : '';
+  $('letterPts').textContent = st.letterPts ? 'Reward: ' + st.letterPts + ' points for ' + myHouse() + (S.st.auto ? '' : ' (Dad or Mom will award it)') : '';
   var bros = st.boys.filter(function (k) { return k.name !== S.boy; });
   $('shoutTo').innerHTML = bros.map(function (k) { return '<button class="chip' + (S.shoutTo === k.name ? ' on' : '') + '" data-to="' + esc(k.name) + '">' + esc(k.name) + '</button>'; }).join('');
   var sentToday = (st.owl && st.owl.sentToday) || [];
@@ -1104,14 +1137,14 @@ function renderHall() {
   }).join('');
   $('prizeText').textContent = st.prize ? 'This week: ' + st.prize + '.' : '';
   var best = st.houses.slice().sort(function (a, b) { return b.total - a.total; })[0];
-  $('leadText').textContent = !best ? '' : best.house === 'Slytherin' ? 'Slytherin is ahead! Hurry, Gryffindors!' : best.house + ' leads this week' + (best.house === 'Gryffindor' ? ', so right now the boys pick!' : '.');
+  $('leadText').textContent = !best ? '' : best.house === 'Slytherin' ? 'Slytherin is ahead! Hurry, ' + myHouse() + 's!' : best.house + ' leads this week' + (best.house === 'Gryffindor' ? ', so right now the boys pick!' : '.');
   $('riddle').textContent = st.riddle || 'No riddle today.'; $('answer').textContent = st.answer;
   var DN = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var td = st.today.split('-'); $('pDate').textContent = st.dayName + ', ' + MN[Number(td[1]) - 1] + ' ' + Number(td[2]) + ', ' + td[0];
-  var gry = 0, sly = 0; st.houses.forEach(function (x) { if (x.house === 'Gryffindor') gry = x.total; if (x.house === 'Slytherin') sly = x.total; });
+  var gry = 0, sly = 0, mh = myHouse(); st.houses.forEach(function (x) { if (x.house === mh) gry = x.total; if (x.house === 'Slytherin') sly = x.total; });
   var daysLeft = Math.max(0, 5 - st.dayIndex);
   $('pHead').textContent = !best ? 'Welcome to Hogwarts' : best.house === 'Slytherin' ? 'Slytherin Sneaks Ahead!' : best.house + ' Leads the House Cup!';
-  $('pDeck').textContent = (gry >= sly ? 'Gryffindor is ' + (gry - sly) + ' points ahead of Slytherin' : 'Gryffindor trails Slytherin by ' + (sly - gry) + ' points') + (daysLeft ? ' with ' + daysLeft + (daysLeft === 1 ? ' day' : ' days') + ' until the Cup is awarded.' : '. The Cup is awarded this Saturday!');
+  $('pDeck').textContent = (gry >= sly ? mh + ' is ' + (gry - sly) + ' points ahead of Slytherin' : mh + ' trails Slytherin by ' + (sly - gry) + ' points') + (daysLeft ? ' with ' + daysLeft + (daysLeft === 1 ? ' day' : ' days') + ' until the Cup is awarded.' : '. The Cup is awarded this Saturday!');
   var wk = st.week || [], wd = st.weekDays || [];
   $('pWeek').innerHTML = wd.map(function (k, i) {
     var ev = wk.filter(function (e) { return e.day === k; });
@@ -1147,6 +1180,53 @@ var TR = { parts: [], last: 0, x: -1, y: -1, vx: 0, vy: 0, run: false };
   size(); window.addEventListener('resize', size);
 })();
 var TRC = ['#FF3B2F', '#E8433A', '#B3262A', '#FFC93C', '#F6C766', '#FFE7A8', '#FF8A3D'];
+var TRC_HOUSE = {
+  Gryffindor: ['#FF3B2F', '#E8433A', '#B3262A', '#FFC93C', '#F6C766', '#FFE7A8', '#FF8A3D'],
+  Ravenclaw: ['#3E7BFF', '#6FA0FF', '#1C3E86', '#C08A4E', '#E3B07A', '#DCE8FF', '#9FC0FF'],
+  Hufflepuff: ['#FFD23C', '#F6C766', '#FFE7A8', '#E0B12E', '#FFF3C4', '#3A3A3A', '#FFB82E']
+};
+function myHouse(name) {
+  var who = name || (window.S && S.boy), b = ((S.st && S.st.boys) || []).filter(function (x) { return x.name === who; })[0];
+  return (b && b.house) || 'Gryffindor';
+}
+function applyHouse(b) {
+  var h = (b && b.house) || 'Gryffindor', key = h.toLowerCase();
+  ['gryffindor', 'ravenclaw', 'hufflepuff', 'slytherin'].forEach(function (k) { document.body.classList.toggle('h-' + k, k === key); });
+  TRC = TRC_HOUSE[h] || TRC_HOUSE.Gryffindor;
+  document.querySelectorAll('.hName').forEach(function (el) { el.textContent = h; });
+  var hb = $('houseBanner'); if (!hb) return;
+  if (h === 'Gryffindor' || !BANNERS[h]) { hb.classList.remove('on'); hb.innerHTML = ''; return; }
+  if (hb.dataset.h !== h) { hb.dataset.h = h; hb.innerHTML = BANNERS[h](); }
+  hb.classList.add('on');
+}
+/* House banners drawn over the painted Gryffindor banner for Mom (Ravenclaw) and Dad (Hufflepuff). */
+function bannerSvg(cloth, clothDark, trim, emblem) {
+  return '<svg viewBox="0 0 200 300" preserveAspectRatio="none"><defs>'
+    + '<linearGradient id="bnC" x1="0" x2="1"><stop offset="0" stop-color="' + clothDark + '"/><stop offset=".22" stop-color="' + cloth + '"/><stop offset=".5" stop-color="' + clothDark + '" stop-opacity=".9"/><stop offset=".72" stop-color="' + cloth + '"/><stop offset="1" stop-color="' + clothDark + '"/></linearGradient>'
+    + '<linearGradient id="bnR" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8A6A3A"/><stop offset=".5" stop-color="#5A3E1E"/><stop offset="1" stop-color="#2E1E0C"/></linearGradient></defs>'
+    + '<g class="cloth"><path d="M28 18 H172 V250 L100 288 L28 250 Z" fill="url(#bnC)" stroke="' + trim + '" stroke-width="3"/>'
+    + '<path d="M38 24 H162 V244 L100 276 L38 244 Z" fill="none" stroke="' + trim + '" stroke-width="2.5" opacity=".9"/>'
+    + '<path d="M28 250 L100 288 L172 250" fill="none" stroke="' + trim + '" stroke-width="7" stroke-dasharray="2 3" opacity=".9"/>'
+    + '<g transform="translate(100 140)">' + emblem + '</g></g>'
+    + '<rect x="8" y="8" width="184" height="11" rx="5.5" fill="url(#bnR)"/><circle cx="8" cy="13.5" r="7" fill="' + trim + '"/><circle cx="192" cy="13.5" r="7" fill="' + trim + '"/></svg>';
+}
+var BANNERS = {
+  Ravenclaw: function () {
+    var eagle = '<g transform="scale(1.25)" fill="#C08A4E" stroke="#6E4A22" stroke-width="1.2" stroke-linejoin="round">'
+      + '<path d="M0 -38 c-5 0 -9 4 -9 9 l-6 3 l7 1.5 c.5 4 2 7 4 9 c-14 -3 -28 -14 -40 -30 c3 14 9 25 17 33 c-8 -1 -15 -5 -21 -11 c4 11 13 18 23 22 c-6 1 -11 0 -15 -3 c6 8 14 12 24 12 l3 8 l-9 11 l10 -4 l4 7 l3 -7 l3 7 l4 -7 l10 4 l-9 -11 l3 -8 c10 0 18 -4 24 -12 c-4 3 -9 4 -15 3 c10 -4 19 -11 23 -22 c-6 6 -13 10 -21 11 c8 -8 14 -19 17 -33 c-12 16 -26 27 -40 30 c2 -2 3.5 -5 4 -9 c0 -6 -4 -11 -9 -11 z"/>'
+      + '<circle cx="-2.5" cy="-31" r="1.6" fill="#1C2A50" stroke="none"/></g>'
+      + '<text y="96" text-anchor="middle" font-family="Alegreya,serif" font-weight="900" font-size="17" fill="#E3C08E" letter-spacing="1.5">RAVENCLAW</text>';
+    return bannerSvg('#2350A8', '#132A63', '#C08A4E', eagle);
+  },
+  Hufflepuff: function () {
+    var badger = '<g transform="translate(-62 -66) scale(1.25)">'
+      + '<path d="M10 66 c2 -7 9 -12 17 -13 c5 -7 14 -11 26 -11 c14 0 28 4 37 11 c7 5 10 11 10 15 l-5 1 l-2 9 h-7 l1 -8 c-7 2 -16 3 -25 2 l-2 7 h-7 l1 -8 c-7 -1 -11 -3 -15 -7 l-7 2 c-6 2 -13 2 -19 0 c-3 -1 -5 -2 -3 -3 z" fill="#1E1E1E" stroke="#000" stroke-width="1"/>'
+      + '<path d="M12 65 c7 -6 16 -10 27 -12 c-9 4 -16 9 -20 15 z" fill="#F5F0E0"/><path d="M27 53 c8 -5 18 -7 30 -7 c-10 2 -18 5 -24 10 z" fill="#F5F0E0" opacity=".85"/>'
+      + '<circle cx="22" cy="60" r="1.6" fill="#F6D04D"/></g>'
+      + '<text y="96" text-anchor="middle" font-family="Alegreya,serif" font-weight="900" font-size="16" fill="#1E1E1E" letter-spacing="1">HUFFLEPUFF</text>';
+    return bannerSvg('#F2C230', '#B8860B', '#1E1E1E', badger);
+  }
+};
 function emit(x, y, n, burst, idle, cols) {
   for (var i = 0; i < n; i++) {
     var a = idle ? -Math.PI / 2 + (Math.random() - .5) * 2.6 : Math.random() * Math.PI * 2;
@@ -1235,7 +1315,7 @@ document.addEventListener('click', function (e) {
   if (t.dataset.why) { S.shoutWhy = t.dataset.why; renderOwlery(); return; }
   if (t.id === 'shoutSend') {
     if (!S.shoutTo || !S.shoutWhy) { toast('Pick a brother and what he did first'); return; }
-    burstAt(t); toast('Your owl flew to ' + S.shoutTo + '!' + (S.st.auto ? ' +5 for Gryffindor' : ' Dad or Mom will OK the +5.'));
+    burstAt(t); toast('Your owl flew to ' + S.shoutTo + '!' + (S.st.auto ? ' +5 for ' + myHouse(S.shoutTo) : ' Dad or Mom will OK the +5.'));
     run('sendShoutout', [S.boy, S.shoutTo, S.shoutWhy, $('shoutMsg').value.trim()], function (st) { S.st = st; S.shoutTo = S.shoutWhy = null; $('shoutMsg').value = ''; render(); });
     return;
   }
@@ -1350,7 +1430,7 @@ function arrangeOffice(p) {
   P.tab = P.tab || (function () { try { return sessionStorage.getItem('wizTab'); } catch (e) { return ''; } })() || 'today';
   var runs = (p.screenToday || []).filter(function (s) { return !s.off; }).length;
   var nav = '<div class="pnav"><div class="pnavtop"><span class="psync" id="psync">Up to date</span><span style="flex:1"></span>'
-    + '<span class="kidl">See his page:</span>' + boys.map(function (b) { return '<a class="pb mini kidlink" target="_blank" rel="noopener" title="Open ' + esc(b) + '\'s castle in a new tab, exactly as he sees it" href="?boy=' + encodeURIComponent(b) + '">' + esc(b) + ' ↗</a>'; }).join('')
+    + '<span class="kidl">Open a page:</span>' + boys.map(function (b) { return '<a class="pb mini kidlink" target="_blank" rel="noopener" title="Open ' + esc(b) + '\'s castle in a new tab, exactly as he sees it" href="?boy=' + encodeURIComponent(b) + '">' + esc(b) + ' ↗</a>'; }).join('')
     + '<button class="pb mini" id="pRefresh" title="Get the newest check-offs now (it also refreshes on its own every 20 seconds)">⟳</button><button class="pb mini" id="pLock" title="Lock the office and forget the PIN on this device">🔒 Lock</button></div>'
     + '<div class="ptabs" role="tablist">' + OFFICE_TABS.map(function (t) {
       var badge = t[0] === 'today' && (pend || runs) ? '<i>' + (pend || '⏳') + '</i>' : '';
@@ -1439,7 +1519,7 @@ function weekPlanBox(p) {
     + (plans.length ? plans.map(function (w) { return '<div class="pend"><span class="rs"><b>' + esc(w.day ? new Date(w.day + 'T12:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) : '') + '</b>' + (w.time ? ' · ' + esc(w.time) : '') + ' · ' + esc(w.what) + (w.who ? ' <span style="color:#CFC3E0">(' + esc(w.who) + ')</span>' : '') + '</span><button class="pb mini" data-wdel="' + w.row + '" data-wwhat="' + esc(w.what) + '" title="Take this off the Daily Prophet">Remove</button></div>'; }).join('') : '<p class="note" style="margin:0 0 6px">No plans yet.</p>')
     + '<label class="l">What\'s happening</label><input id="wWhat" class="pin" placeholder="Grandma comes for dinner">'
     + '<div class="grid2"><div><label class="l">Day</label><select id="wDay" class="pin">' + optList(days, days[0][0]) + '</select></div><div><label class="l">Time (optional)</label><input id="wTime" class="pin" placeholder="6:00 PM"></div></div>'
-    + '<label class="l">Who</label><select id="wWho" class="pin">' + optList(['Everyone'].concat(boys, ['Dad', 'Mom']), 'Everyone') + '</select>'
+    + '<label class="l">Who</label><select id="wWho" class="pin">' + optList(['Everyone'].concat(boys, ['Dad', 'Mom'].filter(function (w) { return boys.indexOf(w) < 0; })), 'Everyone') + '</select>'
     + '<div style="height:10px"></div><button class="pb main" id="wAdd">Add to the Prophet</button></div>';
 }
 function officeTyping() {
@@ -1908,10 +1988,12 @@ function renderProfile() {
   var owlN = (S.st.owl && S.st.owl.sent) || 0;
   $('badgeInfo').innerHTML = '<b style="font-family:Alegreya,serif;font-size:1.6cqw;color:#5A1414">' + esc(x[0]) + '</b> <span style="color:#6B3A14">· ' + SHAPE[x[1]][1] + ' · ' + (earned ? 'Earned!' : 'Not earned yet') + '</span><br><b style="color:#7A1616">Builds:</b> ' + esc(x[3]) + '<br><b>Earn it by:</b> ' + esc(x[4]) + (x[0] === 'Owl Keeper' ? ' <b>You\'ve sent ' + owlN + ' Owl Post letter' + (owlN === 1 ? '' : 's') + ' so far.</b>' : '') + '<br><b>Unlocks:</b> ' + esc(x[5]);
   var a = $('pensAlbum'); if (b.album) { a.href = b.album; a.title = b.name + '\'s memory vials (opens his photo album)'; a.setAttribute('aria-label', a.title); a.style.display = ''; } else a.style.display = 'none';
-  if (!S.pensShown) { $('pensPic').innerHTML = '<span>' + ((S.st.memories || []).length ? 'Swirl to see a memory' : 'No memories yet.<br>Dad or Mom can add them.') + '</span>'; $('pensCap').textContent = ''; }
+  if (S.pensFor !== S.boy) { S.pensFor = S.boy; S.pensSrc = S.boy; S.pensShown = false; }
+  renderVials();
+  if (!S.pensShown) { $('pensPic').innerHTML = '<span>' + (curMems().length ? 'Swirl to see a memory' : 'No memories yet.<br>Dad or Mom can add them.') + '</span>'; $('pensCap').textContent = ''; }
 }
 function swirlMemory() {
-  var m = S.st.memories || []; if (!m.length) { toast('Dad or Mom can add photos to your memory album'); return; }
+  var m = curMems(); if (!m.length) { toast(S.pensSrc && S.pensSrc !== S.boy ? 'That vial is empty' : 'Dad or Mom can add photos to your memory album'); return; }
   var pick = m[Math.floor(Math.random() * m.length)]; if (m.length > 1) while (pick === S.pensLast) pick = m[Math.floor(Math.random() * m.length)];
   S.pensLast = pick; S.pensShown = true;
   var el = $('pensPic'); el.classList.remove('glow'); void el.offsetWidth; el.classList.add('glow', 'stir'); setTimeout(function () { el.classList.remove('glow'); }, 1900);
@@ -1919,8 +2001,8 @@ function swirlMemory() {
   try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
   $('pensCap').textContent = ''; pensInk(); S.wispBoost = 1; var pz = document.querySelector('.pens'); pz.classList.add('lit'); setTimeout(function () { pz.classList.remove('lit'); }, 2600);
   var bg = function (u) { return '<div class="pBg" style="background-image:url(\'' + u + '\')"></div>'; };
-  function put(src) { setTimeout(function () { el.classList.remove('stir'); el.innerHTML = src ? bg(src) + '<img class="pMem" src="' + src + '" alt="" title="Tap to dive in" onclick="diveIn()">' : '<span>That memory is hiding.</span>'; $('pensDiveBtn').classList.toggle('on', !!src); $('pensCap').textContent = pick.caption || ''; }, 1100); }
-  if (pick.video) { setTimeout(function () { el.classList.remove('stir'); el.innerHTML = bg(pick.photo) + '<video class="pMem" src="' + pick.video + '" poster="' + pick.photo + '"' + (S.diving ? '' : ' autoplay') + ' playsinline title="Tap to dive in"></video>'; var v = el.querySelector('video'); v.onclick = function () { diveIn(); }; $('pensDiveBtn').classList.add('on'); if (S.diving) { v.muted = true; return; } var pp = v.play(); if (pp && pp.catch) pp.catch(function () { v.muted = true; v.play().catch(function () {}); $('pensCap').textContent = '🎬 Tap it to dive in and hear it.'; }); v.onerror = function () { el.innerHTML = bg(pick.photo) + '<img class="pMem" src="' + pick.photo + '" alt="">'; }; var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; v.play().catch(function () {}); }); $('pensCap').textContent = pick.caption || '🎬 A moving memory! Tap it to dive in.'; }, 1100); return; }
+  function put(src) { setTimeout(function () { el.classList.remove('stir'); el.innerHTML = src ? bg(src) + '<img class="pMem" src="' + src + '" alt="" title="Tap to dive in" onclick="diveIn()">' : '<span>That memory is hiding.</span>'; $('pensDiveBtn').classList.toggle('on', !!src); $('pensCap').textContent = pick.caption || srcCap(); }, 1100); }
+  if (pick.video) { setTimeout(function () { el.classList.remove('stir'); el.innerHTML = bg(pick.photo) + '<video class="pMem" src="' + pick.video + '" poster="' + pick.photo + '"' + (S.diving ? '' : ' autoplay') + ' playsinline title="Tap to dive in"></video>'; var v = el.querySelector('video'); v.onclick = function () { diveIn(); }; $('pensDiveBtn').classList.add('on'); if (S.diving) { v.muted = true; return; } var pp = v.play(); if (pp && pp.catch) pp.catch(function () { v.muted = true; v.play().catch(function () {}); $('pensCap').textContent = '🎬 Tap it to dive in and hear it.'; }); v.onerror = function () { el.innerHTML = bg(pick.photo) + '<img class="pMem" src="' + pick.photo + '" alt="">'; }; var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; v.play().catch(function () {}); }); $('pensCap').textContent = pick.caption || srcCap('🎬 ') || '🎬 A moving memory! Tap it to dive in.'; }, 1100); return; }
   if (/^https?:/.test(pick.photo)) put(pick.photo);
   else if (S.imgs[pick.photo]) put(S.imgs[pick.photo]);
   else google.script.run.withSuccessHandler(function (r) { if (r && r[pick.photo]) S.imgs[pick.photo] = r[pick.photo]; put(r && r[pick.photo]); }).getImages([pick.photo]);
@@ -2064,6 +2146,71 @@ function pensRim() {
     + '<circle cx="100" cy="100" r="90.4" fill="none" stroke="#C7CDE0" stroke-width=".45" opacity=".8"/><circle cx="100" cy="100" r="91.5" fill="none" stroke="#2C3040" stroke-width=".5" opacity=".7"/>'
     + '<g class="spin"><g class="runes" fill="none" stroke="#D9E4FF" stroke-width=".55" stroke-linecap="round">' + runes + '</g></g>' + gems + '</svg>');
 }
+/* Memory vials: a corked bottle for each family member. Full ones swirl with silver; empty ones wait for an album. */
+function curMems() { return S.pensSrc && S.pensSrc !== S.boy ? ((S.memCache || {})[S.pensSrc] || []) : (S.st.memories || []); }
+function srcCap(pre) { return S.pensSrc && S.pensSrc !== S.boy ? (pre || '✨ ') + 'One of ' + S.pensSrc + '\'s memories' : ''; }
+function vialSvg(i, full) {
+  var id = 'v' + i + (full ? 'f' : 'e');
+  return '<svg viewBox="0 0 40 64" aria-hidden="true"><defs>'
+    + '<clipPath id="' + id + 'c"><path d="M15.5 16 h9 v8 c7 2.5 11.5 8.5 11.5 15.5 0 9-7.2 16.5-16 16.5 S4 48.5 4 39.5 c0-7 4.5-13 11.5-15.5z"/></clipPath>'
+    + '<linearGradient id="' + id + 'k" x1="0" x2="1"><stop offset="0" stop-color="#6B4422"/><stop offset=".45" stop-color="#B07A44"/><stop offset="1" stop-color="#5A3818"/></linearGradient>'
+    + '<radialGradient id="' + id + 'l" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#C9D8FF"/><stop offset="1" stop-color="#6F86C8"/></radialGradient></defs>'
+    + (full ? '<g clip-path="url(#' + id + 'c)"><g class="vlq"><rect x="0" y="28" width="40" height="36" fill="url(#' + id + 'l)" opacity=".92"/>'
+      + '<path d="M2 30 q6 -3 12 0 t12 0 t12 0" fill="none" stroke="#FFF" stroke-width="1.2" opacity=".85"/></g>'
+      + '<g class="vsw"><path d="M20 45 c6 -1 8 -6 4 -9 c-4 -3 -11 0 -10 6 c1 7 11 9 15 3" fill="none" stroke="#FFF" stroke-width="1.1" stroke-linecap="round" opacity=".9"/></g>'
+      + '<g class="vsw vsw2"><path d="M12 47 c3 4 11 5 15 0 M14 40 c2 -2 6 -2 8 0" fill="none" stroke="#EEF3FF" stroke-width=".9" stroke-linecap="round" opacity=".75"/></g></g>'
+      : '<path d="M9 50 q4 2 9 1" stroke="#8F8AA8" stroke-width=".7" fill="none" opacity=".6"/>')
+    + '<path d="M15.5 16 h9 v8 c7 2.5 11.5 8.5 11.5 15.5 0 9-7.2 16.5-16 16.5 S4 48.5 4 39.5 c0-7 4.5-13 11.5-15.5z" fill="rgba(210,225,255,' + (full ? '.10' : '.07') + ')" stroke="#DCE6FF" stroke-width="1.2" stroke-linejoin="round"/>'
+    + '<path d="M14 15 h12 a1.5 1.5 0 0 1 0 3 h-12 a1.5 1.5 0 0 1 0-3z" fill="#C9D3EE" stroke="#8C96B8" stroke-width=".6"/>'
+    + '<path d="M8.5 34 c-1.5 3-1.8 7-.6 10" stroke="#FFF" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".75"/><path d="M18 19 v4" stroke="#FFF" stroke-width="1" stroke-linecap="round" opacity=".6"/>'
+    + '<g class="vcork"><path d="M15 4 h10 l-1 11 h-8 z" fill="url(#' + id + 'k)" stroke="#3E2410" stroke-width=".8" stroke-linejoin="round"/>'
+    + '<path d="M16.5 7 h7 M16.8 10 h6.4 M17.2 13 h5.6" stroke="#4A2C12" stroke-width=".5" opacity=".7"/><circle cx="19" cy="8.5" r=".5" fill="#3E2410"/><circle cx="21.5" cy="11.5" r=".45" fill="#3E2410"/>'
+    + (full ? '<path d="M25 9 q5 1 6 6" stroke="#C9A24A" stroke-width=".8" fill="none"/><rect x="28.5" y="14" width="6" height="4" rx=".8" fill="#EADBB4" stroke="#8A6A3A" stroke-width=".5" transform="rotate(14 31 16)"/>' : '')
+    + '</g></svg>';
+}
+function renderVials() {
+  var el = $('vials'); if (!el) return; var people = (S.st && S.st.boys) || [], cur = S.pensSrc || S.boy;
+  el.innerHTML = people.map(function (p, i) {
+    var full = !!p.album, mine = p.name === S.boy;
+    return '<button class="vial' + (full ? '' : ' empty') + (p.name === cur ? ' on' : '') + '" data-vial="' + esc(p.name) + '" title="' + (full ? (mine ? 'Your own memories' : 'Pour ' + esc(p.name) + '\'s memories into the Pensieve') : esc(p.name) + '\'s vial is empty. Dad or Mom can fill it with a photo album.') + '">'
+      + vialSvg(i, full) + '<span>' + (mine ? 'Mine' : esc(p.name)) + '</span></button>';
+  }).join('');
+}
+function pourVial(name) {
+  var p = ((S.st && S.st.boys) || []).filter(function (x) { return x.name === name; })[0];
+  if (!p) return; if (!p.album) { toast(name + '\'s vial is empty. Dad or Mom can fill it with a photo album.'); return; }
+  if (S.pouring || S.diving) return; S.pouring = true;
+  S.memCache = S.memCache || {};
+  var ready = name === S.boy || S.memCache[name] ? Promise.resolve() : new Promise(function (res) {
+    google.script.run.withSuccessHandler(function (list) { S.memCache[name] = list || []; res(); }).withFailureHandler(function () { S.memCache[name] = []; res(); }).memoriesFor(S.boy, name);
+  });
+  var btn = document.querySelector('.vial[data-vial="' + CSS.escape(name) + '"]'), svg = btn && btn.querySelector('svg'), pens = $('pensPic');
+  if (!svg) { S.pouring = false; return; }
+  var r = svg.getBoundingClientRect(), pr = pens.getBoundingClientRect();
+  var fv = document.createElement('div'); fv.id = 'pourVial'; fv.innerHTML = svg.outerHTML.replace(/\bv\d+([fe])/g, 'pv$1');
+  fv.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+  document.body.appendChild(fv); svg.style.visibility = 'hidden';
+  var tx = pr.left + pr.width * 0.62 - r.left - r.width / 2, ty = pr.top - r.height * 1.1 - r.top;
+  var fly = fv.animate([{ transform: 'none' }, { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(2.1) rotate(-10deg)', offset: 0.55 }, { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(2.1) rotate(-128deg)' }], { duration: 1100, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+  var cork = fv.querySelector('.vcork'); if (cork) cork.animate([{ transform: 'none', opacity: 1 }, { transform: 'none', opacity: 1, offset: 0.45 }, { transform: 'translate(-10px,-26px) rotate(-40deg)', opacity: 0 }], { duration: 1000, easing: 'ease-out', fill: 'forwards' });
+  fly.onfinish = function () {
+    var vr = fv.getBoundingClientRect(), mx = vr.left + vr.width * 0.28, my = vr.top + vr.height * 0.62, cx = pr.left + pr.width / 2, cy = pr.top + pr.height * 0.5;
+    var st = document.createElement('div'); st.id = 'pourStream'; document.body.appendChild(st);
+    var len = Math.hypot(cx - mx, cy - my), ang = Math.atan2(cy - my, cx - mx) * 180 / Math.PI - 90;
+    st.style.cssText = 'left:' + mx + 'px;top:' + my + 'px;height:' + len + 'px;transform:rotate(' + ang + 'deg) scaleY(0)';
+    st.animate([{ transform: 'rotate(' + ang + 'deg) scaleY(0)' }, { transform: 'rotate(' + ang + 'deg) scaleY(1)' }], { duration: 380, easing: 'ease-in', fill: 'forwards' });
+    setTimeout(function () { pensInk(); S.wispBoost = 1; pens.classList.remove('glow'); void pens.offsetWidth; pens.classList.add('glow'); var pz = document.querySelector('.pens'); pz.classList.add('lit'); }, 380);
+    setTimeout(function () {
+      st.animate([{ opacity: 1 }, { opacity: 0, transform: 'rotate(' + ang + 'deg) scaleY(1) translateY(' + len * 0.3 + 'px)' }], { duration: 350, fill: 'forwards' }).onfinish = function () { st.remove(); };
+      fv.animate([{ transform: 'translate(' + tx + 'px,' + ty + 'px) scale(2.1) rotate(-128deg)', opacity: 1 }, { transform: 'none', opacity: 0 }], { duration: 700, easing: 'ease-in', fill: 'forwards' }).onfinish = function () { fv.remove(); svg.style.visibility = ''; };
+      ready.then(function () {
+        S.pensSrc = name; S.pensLast = null; S.pensShown = false; S.pouring = false; renderVials();
+        document.querySelector('.pens').classList.remove('lit');
+        if (curMems().length) swirlMemory(); else { $('pensPic').innerHTML = '<span>This vial\'s memories are still settling. Try again soon.</span>'; }
+      });
+    }, 1400);
+  };
+}
 /* Ink dropping into the Pensieve: a few silver drops fall, splash, and swirl out as glowing ink. */
 function pensInk() {
   var c = $('pensInk'); if (!c) return; var W = c.offsetWidth; if (!W) return;
@@ -2133,10 +2280,10 @@ function answerDuel(btn) {
 }
 function endDuel(win) {
   var d = DUEL; d.done = true; clearInterval(d.t);
-  $('duelAns').style.display = 'none'; $('duelQ').textContent = win ? 'Gryffindor wins!' : 'Slytherin wins this time…';
+  $('duelAns').style.display = 'none'; $('duelQ').textContent = win ? myHouse() + ' wins!' : 'Slytherin wins this time…';
   $('duelTop').textContent = win ? 'You answered all ' + d.total + ' before the sand ran out!' : 'You answered ' + d.n + ' of ' + d.total + '. Practice and try again!';
   var already = S.st.duelDone;
-  $('duelEnd').innerHTML = (win ? '<p style="margin:0;font-size:1.3cqw">' + (already ? 'You already earned today\'s duel points. Great practice!' : (S.st.auto ? '+10 for Gryffindor!' : '+10 for Gryffindor once Dad or Mom OK it.')) + '</p>' : '')
+  $('duelEnd').innerHTML = (win ? '<p style="margin:0;font-size:1.3cqw">' + (already ? 'You already earned today\'s duel points. Great practice!' : (S.st.auto ? '+10 for ' + myHouse() + '!' : '+10 for ' + myHouse() + ' once Dad or Mom OK it.')) + '</p>' : '')
     + '<div style="display:flex;gap:.8cqw"><button class="btn" data-duelagain="1">Duel again</button><button class="btn" data-close="duel">Close</button></div>';
   $('duelEnd').style.display = 'flex';
   if (win) { burstAt($('duelQ')); if (!already) run('duelWin', [S.boy, 10], function (st) { S.st = st; render(); }); }
@@ -2240,6 +2387,7 @@ document.addEventListener('click', function (e) {
   if (t.id === 'sortPrompt' || t.id === 'sortAgain') { openSorting(); return; }
   if (t.id === 'cereGo') { CERE.go && CERE.go(); return; }
   if (t.id === 'pensGo') { swirlMemory(); return; }
+  var vb = t.closest && t.closest('.vial'); if (vb) { pourVial(vb.dataset.vial); return; }
   if (t.id === 'pensDiveBtn') { diveIn(); return; }
   if (t.id === 'diveOut') { diveOut(); return; }
   if (t.id === 'diveSwirl') { diveSwirl(); return; }
