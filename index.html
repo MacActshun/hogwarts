@@ -763,7 +763,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-24-0800';
+var APP_VER = '2026-12-24-0805';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -905,10 +905,10 @@ function show(view) {
 function render() {
   if (!S.st) return;
   var b = boyObj();
-  var key = WANDS[(b.wand || '').toLowerCase()] || 'starter';
+  var key = b.wand ? (WANDS[b.wand.toLowerCase()] || '') : ''; /* normal cursor until his wand chooses him */
   $('stage').className = 'stage';
-  document.body.className = document.body.className.replace(/\bw-\S+/g, '').trim() + ($('parent').classList.contains('on') ? '' : ' w-' + key);
-  if (!S.cur[key]) { S.cur[key] = 1; var cst = document.createElement('style'); cst.textContent = 'body.w-' + key + ',body.w-' + key + ' *:not(#parent):not(#parent *){cursor:url(img/cursors/' + key + '.svg?v=2) 2 2,auto!important}'; document.head.appendChild(cst); }
+  document.body.className = document.body.className.replace(/\bw-\S+/g, '').trim() + ($('parent').classList.contains('on') || !key ? '' : ' w-' + key);
+  if (key && !S.cur[key]) { S.cur[key] = 1; var cst = document.createElement('style'); cst.textContent = 'body.w-' + key + ',body.w-' + key + ' *:not(#parent):not(#parent *){cursor:url(img/cursors/' + key + '.svg?v=2) 2 2,auto!important}'; document.head.appendChild(cst); }
   // home
   $('cardName').textContent = b.name; $('kidCard').setAttribute('aria-label', LOCKED ? 'Open my Wizard Profile' : 'Switch wizard'); $('cardHouse').textContent = b.house || 'Gryffindor';
   $('cardAv').innerHTML = avatar(b);
