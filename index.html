@@ -337,6 +337,8 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 @keyframes pensGlow{0%,100%{box-shadow:0 0 0 .3cqw #A9B7E0,0 0 2.2cqw rgba(160,190,255,.6)}45%{box-shadow:0 0 0 .35cqw #E8EEFF,0 0 5cqw rgba(190,215,255,1),0 0 9cqw rgba(140,170,255,.7)}}
 .pens.suck{animation:pensSuck 1.3s cubic-bezier(.55,0,.4,1) forwards}
 @keyframes pensSuck{0%{transform:none;filter:none}100%{transform:rotate(600deg) scale(1.35);filter:brightness(2) blur(3px)}}
+#pensAlbum{display:block;position:absolute;right:1.3cqw;top:1.2cqw;width:1.7cqw;height:2.3cqw;opacity:.5;transition:opacity .3s,transform .3s,filter .3s;filter:drop-shadow(0 0 .3cqw rgba(200,215,255,.6))}
+#pensAlbum:hover{opacity:1;transform:translateY(-.15cqw) rotate(-8deg);filter:drop-shadow(0 0 .7cqw rgba(220,232,255,1))}
 #pensDiveBtn{display:none;background:transparent;border:.12cqw solid #A9B7E0;color:#DCE4FF;font-size:1cqw;padding:.45cqw 1.2cqw;border-radius:2cqw;cursor:pointer;font-weight:800}
 #pensDiveBtn.on{display:inline-block}
 #dive{position:fixed;inset:0;z-index:9000;display:none;background:#0A0D22;overflow:hidden;font-family:'Nunito',sans-serif}
@@ -723,7 +725,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
       <p id="pensCap" style="margin:0;min-height:1.4cqw;text-align:center;font-size:1.05cqw;font-weight:800;color:#E3E9FF"></p>
       <button class="btn" id="pensGo" style="background:#3A4A8F;color:#fff;border-color:#A9B7E0">Swirl for a memory</button>
       <button id="pensDiveBtn" title="Put your face in the Pensieve">🌀 Dive into this memory</button>
-      <a id="pensAlbum" target="_blank" rel="noopener" style="text-align:center;font-weight:800;font-size:1.05cqw;color:#F6DDA4"></a>
+      <a id="pensAlbum" target="_blank" rel="noopener"><svg viewBox="0 0 24 32" width="100%" height="100%" aria-hidden="true"><rect x="9" y="1.5" width="6" height="3" rx="1" fill="#B07A3A"/><path d="M9.5 4.5h5v5.5c3.2 1.4 5 4.3 5 7.6 0 4.8-3.4 8.4-7.5 8.4S4.5 22.4 4.5 17.6c0-3.3 1.8-6.2 5-7.6z" fill="rgba(210,225,255,.22)" stroke="#DCE6FF" stroke-width="1.1"/><path d="M6.3 18.2c1.6-1 3.4.6 5.7-.2s3.6-1 5.7.2c-.3 3.7-2.9 6.3-5.7 6.3s-5.4-2.6-5.7-6.3z" fill="#E9EFFF" opacity=".85"/><path d="M8 20.5c1.5.8 2.6-.9 4-.2s2.5.9 4 .1" fill="none" stroke="#9FB0DA" stroke-width=".8"/></svg></a>
     </section>
   </section>
 
@@ -840,7 +842,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-24-1000';
+var APP_VER = '2026-12-24-1020';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1882,7 +1884,7 @@ function renderProfile() {
   var x = BADGES[S.badgeSel], earned = have.indexOf(x[0]) >= 0 || (x[1] === 'mile' && n >= 6);
   var owlN = (S.st.owl && S.st.owl.sent) || 0;
   $('badgeInfo').innerHTML = '<b style="font-family:Alegreya,serif;font-size:1.6cqw;color:#5A1414">' + esc(x[0]) + '</b> <span style="color:#6B3A14">· ' + SHAPE[x[1]][1] + ' · ' + (earned ? 'Earned!' : 'Not earned yet') + '</span><br><b style="color:#7A1616">Builds:</b> ' + esc(x[3]) + '<br><b>Earn it by:</b> ' + esc(x[4]) + (x[0] === 'Owl Keeper' ? ' <b>You\'ve sent ' + owlN + ' Owl Post letter' + (owlN === 1 ? '' : 's') + ' so far.</b>' : '') + '<br><b>Unlocks:</b> ' + esc(x[5]);
-  var a = $('pensAlbum'); if (b.album) { a.href = b.album; a.textContent = 'Open ' + b.name + '\'s memory album'; a.style.display = ''; } else a.style.display = 'none';
+  var a = $('pensAlbum'); if (b.album) { a.href = b.album; a.title = b.name + '\'s memory vials (opens his photo album)'; a.setAttribute('aria-label', a.title); a.style.display = ''; } else a.style.display = 'none';
   if (!S.pensShown) { $('pensPic').innerHTML = '<span>' + ((S.st.memories || []).length ? 'Swirl to see a memory' : 'No memories yet.<br>Dad or Mom can add them.') + '</span>'; $('pensCap').textContent = ''; }
 }
 function swirlMemory() {
@@ -1894,7 +1896,7 @@ function swirlMemory() {
   $('pensCap').textContent = ''; pensInk(); S.wispBoost = 1;
   var bg = function (u) { return '<div class="pBg" style="background-image:url(\'' + u + '\')"></div>'; };
   function put(src) { setTimeout(function () { el.classList.remove('stir'); el.innerHTML = src ? bg(src) + '<img class="pMem" src="' + src + '" alt="" title="Tap to dive in" onclick="diveIn()">' : '<span>That memory is hiding.</span>'; $('pensDiveBtn').classList.toggle('on', !!src); $('pensCap').textContent = pick.caption || ''; }, 1100); }
-  if (pick.video) { setTimeout(function () { el.classList.remove('stir'); el.innerHTML = bg(pick.photo) + '<video class="pMem" src="' + pick.video + '" poster="' + pick.photo + '" playsinline title="Tap to dive in"></video>'; var v = el.querySelector('video'); v.onclick = function () { diveIn(); }; $('pensDiveBtn').classList.add('on'); if (S.diving) { v.muted = true; return; } var pp = v.play(); if (pp && pp.catch) pp.catch(function () { v.muted = true; v.play().catch(function () {}); }); v.onerror = function () { el.innerHTML = bg(pick.photo) + '<img class="pMem" src="' + pick.photo + '" alt="">'; }; var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; v.play().catch(function () {}); }); $('pensCap').textContent = pick.caption || '🎬 A moving memory! Tap it to dive in.'; }, 1100); return; }
+  if (pick.video) { setTimeout(function () { el.classList.remove('stir'); el.innerHTML = bg(pick.photo) + '<video class="pMem" src="' + pick.video + '" poster="' + pick.photo + '"' + (S.diving ? '' : ' autoplay') + ' playsinline title="Tap to dive in"></video>'; var v = el.querySelector('video'); v.onclick = function () { diveIn(); }; $('pensDiveBtn').classList.add('on'); if (S.diving) { v.muted = true; return; } var pp = v.play(); if (pp && pp.catch) pp.catch(function () { v.muted = true; v.play().catch(function () {}); $('pensCap').textContent = '🎬 Tap it to dive in and hear it.'; }); v.onerror = function () { el.innerHTML = bg(pick.photo) + '<img class="pMem" src="' + pick.photo + '" alt="">'; }; var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; v.play().catch(function () {}); }); $('pensCap').textContent = pick.caption || '🎬 A moving memory! Tap it to dive in.'; }, 1100); return; }
   if (/^https?:/.test(pick.photo)) put(pick.photo);
   else if (S.imgs[pick.photo]) put(S.imgs[pick.photo]);
   else google.script.run.withSuccessHandler(function (r) { if (r && r[pick.photo]) S.imgs[pick.photo] = r[pick.photo]; put(r && r[pick.photo]); }).getImages([pick.photo]);
@@ -1969,7 +1971,9 @@ function startWisps() {
     var w = c.offsetWidth; if (!w) { requestAnimationFrame(frame); return; }
     var dpr = Math.min(2, window.devicePixelRatio || 1); if (w !== W) { W = w; c.width = c.height = Math.round(w * dpr); R = c.width / 2; }
     S.wispBoost = Math.max(0, (S.wispBoost || 0) - dt * 0.45);
-    var boost = 1 + S.wispBoost * 9, hasMem = !!document.querySelector('#pensPic .pMem');
+    var boost = 1 + S.wispBoost * 9, pic = $('pensPic'), hasMem = !!pic.querySelector('.pMem') && !pic.classList.contains('stir');
+    S.wispA = S.wispA == null ? 1 : S.wispA + ((hasMem ? 0 : 1) - S.wispA) * Math.min(1, dt * 2.5);
+    if (S.wispA < 0.02) { x.clearRect(0, 0, c.width, c.height); requestAnimationFrame(frame); return; }
     x.clearRect(0, 0, c.width, c.height); x.save(); x.beginPath(); x.arc(R, R, R, 0, 6.283); x.clip();
     x.lineCap = 'round';
     ws.forEach(function (s) {
@@ -1980,7 +1984,7 @@ function startWisps() {
       }
       for (var k = 1; k < pts.length; k++) {
         var f = k / pts.length, env = Math.sin(f * Math.PI);
-        var al = (hasMem ? 0.22 : 0.55) * env, lw = R * (0.004 + 0.012 * env);
+        var al = 0.55 * S.wispA * env, lw = R * (0.004 + 0.012 * env);
         var mx = (pts[k - 1][0] + pts[k][0]) / 2 + Math.sin(T + k) * R * 0.006, my = (pts[k - 1][1] + pts[k][1]) / 2 + Math.cos(T + k) * R * 0.006;
         for (var g = 0; g < 2; g++) {
           x.strokeStyle = g ? 'rgba(250,252,255,' + al + ')' : 'rgba(225,235,255,' + (al * 0.3) + ')'; x.lineWidth = g ? lw : lw * 4;
