@@ -521,7 +521,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
     <button class="arch" style="left:60.89%;width:14.83%" data-go="ror" aria-label="Room of Requirement"></button><span class="win" style="left:62.44%;width:11.72%"><img data-img="w4.jpg" alt=""></span>
     <button class="arch" style="left:78.83%;width:14.59%" data-go="profile" aria-label="My Wizard Profile"></button><span class="win" style="left:80.38%;top:41.66%;width:11.6%"><img data-img="w5.jpg" alt=""></span>
 
-    <button class="scroll hot" data-go="owlery" aria-label="Open your next quest in the Owlery">
+    <button class="scroll hot" data-go="owlery" aria-label="Open your next duty in the Owlery">
       <span class="rod" style="left:0"></span><span class="rod" style="right:0"></span>
       <span class="paper">
         <span style="display:flex;flex-direction:column;align-items:center;gap:.12cqw;min-width:0">
@@ -720,7 +720,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
     <ul style="font-size:1.2cqw;line-height:1.45;padding-left:1.6cqw;margin:0 0 .8cqw">
       <li><b style="color:#5A1414">The Great Hall:</b> see the House Cup. Help our family beat sneaky Slytherin!</li>
       <li><b style="color:#5A1414">Owlery:</b> owls bring your duties. Finish a group to unlock free time.</li>
-      <li><b style="color:#5A1414">The scroll:</b> always shows your very next quest.</li>
+      <li><b style="color:#5A1414">The scroll:</b> always shows your very next duty.</li>
       <li><b style="color:#5A1414">Classes, Room of Requirement, Profile:</b> school links, special quests, and your badges.</li>
       <li><b style="color:#5A1414">The Wand Shop:</b> tap the wand button under your name. The wand chooses the wizard!</li>
     </ul>
@@ -763,7 +763,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-24-0755';
+var APP_VER = '2026-12-24-0800';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -915,7 +915,7 @@ function render() {
   $('wandPill').textContent = b.wand ? 'Wand: ' + b.wand : ({ pick: 'Choose your wand ✨', wait: 'The wandmaker is thinking…', 'try': 'Your wand is ready to try!' })[b.wandStage] || 'Choose your wand';
   $('sortPrompt').style.display = 'block'; $('sortPrompt').textContent = b.sorted ? 'Visit the Sorting Hat' : 'Put on the Sorting Hat!'; $('sortPrompt').classList.toggle('glow', !b.sorted);
   var q = nextQuest();
-  $('questWhen').textContent = '✦ Your Next Quest' + (q.when ? ' · ' + q.when : '');
+  $('questWhen').textContent = '✦ Your Next Duty' + (q.when ? ' · ' + q.when : '');
   $('questText').textContent = q.text; $('questText').style.fontSize = q.text.length > 24 ? '1.4cqw' : '1.75cqw';
   // kid switchers
   document.querySelectorAll('[data-kids]').forEach(function (el) {
