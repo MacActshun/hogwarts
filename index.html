@@ -898,7 +898,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-24-1130';
+var APP_VER = '2026-12-24-1135';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -2320,6 +2320,7 @@ function renderSorting() {}
 function openSorting() {
   var b = boyObj(), myRun = ++CERE.run;
   $('cAv').innerHTML = avatar(b);
+  (function retry(n) { if (n > 30 || $('cAv').querySelector('img')) return; setTimeout(function () { var h = avatar(boyObj()); if (h.indexOf('<img') === 0) $('cAv').innerHTML = h; else retry(n + 1); }, 400); })(0);
   var hat = $('cHat'); hat.setAttribute('class', 'chat');
   $('corbit').className = 'corbit'; $('corbit').innerHTML = '';
   var w = $('cWhisper'); w.className = 'cwhisper'; w.textContent = ''; w.style.color = '';
