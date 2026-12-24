@@ -120,7 +120,7 @@ button{font-family:inherit;cursor:pointer}
 .puffs b{position:absolute;left:0;top:0;width:1.6cqw;height:1.6cqw;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FFFFFF,#CFC8E0 70%);opacity:0;animation:puff 2.2s ease-out infinite}
 .puffs b:nth-child(2){animation-delay:.44s}.puffs b:nth-child(3){animation-delay:.88s}.puffs b:nth-child(4){animation-delay:1.32s}.puffs b:nth-child(5){animation-delay:1.76s}
 @keyframes puff{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:.9}100%{opacity:0;transform:translate(6cqw,-5cqw) scale(2.6)}}
-.track{width:34cqw;height:.5cqw;margin-top:-.3cqw;border-radius:.3cqw;background:repeating-linear-gradient(90deg,#5A4A7A 0 1.2cqw,transparent 1.2cqw 2cqw) 0 100%/2cqw .35cqw no-repeat,linear-gradient(#8A7BB0,#8A7BB0) 0 0/100% .15cqw no-repeat;background-repeat:repeat-x,no-repeat;animation:trackMove .4s linear infinite}
+.track{width:34cqw;height:.5cqw;margin-top:-1.3cqw;border-radius:.3cqw;background:repeating-linear-gradient(90deg,#5A4A7A 0 1.2cqw,transparent 1.2cqw 2cqw) 0 100%/2cqw .35cqw no-repeat,linear-gradient(#8A7BB0,#8A7BB0) 0 0/100% .15cqw no-repeat;background-repeat:repeat-x,no-repeat;animation:trackMove .4s linear infinite}
 @keyframes trackMove{to{background-position:2cqw 100%,0 0}}
 .ridet{margin:2.4cqw 0 0;font-size:1.7cqw;text-align:center;color:#F6DDA4;text-shadow:0 2px 8px rgba(0,0,0,.5)}
 .rides{margin:.6cqw 0 0;font:700 1.05cqw 'Nunito',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#A99CC6}
@@ -266,7 +266,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 .cstool{position:absolute;left:50%;top:50%;width:10cqw;height:10cqw;margin:-3cqw 0 0 -5cqw}
 .cav{display:flex;align-items:center;justify-content:center;width:10cqw;height:10cqw;border-radius:50%;overflow:hidden;background:#7A1616;color:#F6C766;font-size:5cqw;font-weight:900;box-shadow:0 0 0 .3cqw #D9A441,0 0 3cqw rgba(255,210,120,.35)}
 .cav img{width:100%;height:100%;object-fit:cover}
-.chat{position:absolute;left:50%;top:50%;width:12cqw;height:10cqw;margin:-9.6cqw 0 0 -6cqw;transform:translateY(-40cqw) rotate(-14deg);transition:transform 1.3s cubic-bezier(.3,1.35,.5,1);filter:drop-shadow(0 .6cqw 1cqw rgba(0,0,0,.6))}
+.chat{position:absolute;left:50%;top:50%;width:12cqw;height:10cqw;margin:-8.2cqw 0 0 -6cqw;transform:translateY(-40cqw) rotate(-14deg);transition:transform 1.3s cubic-bezier(.3,1.35,.5,1);filter:drop-shadow(0 .6cqw 1cqw rgba(0,0,0,.6))}
 .chat.on{transform:none}
 .chat.think{animation:hatthink 1.6s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes hatthink{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-.4cqw)}}
@@ -770,7 +770,25 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
     <div class="cstage">
       <div class="corbit" id="corbit"></div>
       <div class="cstool"><span class="cav" id="cAv"></span></div>
-      <svg class="chat" id="cHat" viewBox="0 0 120 100" aria-hidden="true"><path d="M60 6c-6 0-10 8-14 22-3 11-6 22-14 30l-20 12c10 10 82 10 96 0l-22-12c-6-8-9-20-12-34-3-12-7-18-14-18z" fill="#6B4A2A" stroke="#3A2614" stroke-width="2.5" stroke-linejoin="round"/><path d="M38 64c8 5 36 5 46 0" stroke="#3A2614" stroke-width="3" fill="none" stroke-linecap="round"/><path class="chatbrow" d="M50 46c3 2 6 2 9 0M64 44c3 2 6 2 9 0" stroke="#2A1A0C" stroke-width="2.6" fill="none" stroke-linecap="round"/><path class="chatmouth" d="M48 56q12 6 24 0" stroke="#2A1A0C" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
+      <svg class="chat" id="cHat" viewBox="0 0 120 100" aria-hidden="true"><defs>
+<linearGradient id="hatG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4A3018"/><stop offset=".35" stop-color="#7A5530"/><stop offset=".6" stop-color="#6A4626"/><stop offset="1" stop-color="#3A2412"/></linearGradient>
+<linearGradient id="brimG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6E4B2A"/><stop offset="1" stop-color="#3A2614"/></linearGradient>
+<radialGradient id="hatShade" cx=".55" cy=".55" r=".6"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient></defs>
+<path d="M8 74c2-5 14-9 30-11l46 0c16 2 28 6 30 11 1 5-10 9-30 10-20 1-44 1-62-1C12 82 7 79 8 74z" fill="url(#brimG)" stroke="#2A1A0C" stroke-width="1.6"/>
+<path d="M14 77l3 3M24 80l2 3M37 82l1 3M52 83v3M68 83l-1 3M82 82l-1 3M95 80l-2 3M105 77l-3 3" stroke="#2A1A0C" stroke-width="1.1" stroke-linecap="round"/>
+<path d="M30 70c4-9 7-20 10-31 3-12 7-22 13-28 5-5 11-7 16-6 5 1 8 5 9 10-4-3-8-3-11-1 6 3 8 9 8 16l1 12c1 9 4 18 9 26 1 2-2 4-5 5-14 3-35 3-46 1-3-1-5-2-4-4z" fill="url(#hatG)" stroke="#2A1A0C" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M30 70c4-9 7-20 10-31 3-12 7-22 13-28 5-5 11-7 16-6 5 1 8 5 9 10-4-3-8-3-11-1 6 3 8 9 8 16l1 12c1 9 4 18 9 26 1 2-2 4-5 5-14 3-35 3-46 1-3-1-5-2-4-4z" fill="url(#hatShade)"/>
+<path d="M78 15c3 1 6 4 6 9-2-2-4-3-6-3" fill="#5A3A1E" stroke="#2A1A0C" stroke-width="1.3" stroke-linejoin="round"/>
+<path d="M45 30c4-2 9-2 13 1M50 21c3-1 6 0 8 2M41 42c6-2 14-1 20 3" stroke="#3A2412" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".8"/>
+<path d="M62 25l9-2 2 8-9 2z" fill="#8A6438" stroke="#2A1A0C" stroke-width="1"/><path d="M63 26l1 1M65 25.5l1 1M70 24l1 1M71 30l1 1M65 32l1 1" stroke="#E8D3A8" stroke-width=".6" stroke-linecap="round"/>
+<path d="M36 58l8-1 1 7-8 1z" fill="#5E7A3A" stroke="#2A1A0C" stroke-width="1"/><path d="M37 58.5l.8 1M44 57.5l.6 1M37.5 64l.8-1M44.5 63.5l-.4-1" stroke="#E8D3A8" stroke-width=".6" stroke-linecap="round"/>
+<path class="chatbrow" d="M46 47c3-3 8-3 11 0M64 46c3-3 8-3 11 1" stroke="#1E1208" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<path d="M48 51c2 1 5 1 7 0M66 50c2 1 5 1 7 1" stroke="#1E1208" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+<path d="M57 55c1 2 3 2 4 0" stroke="#2A1A0C" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+<path class="chatmouth" d="M45 61c5 5 26 5 31-1" stroke="#1E1208" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M44 59c0 2 1 3 2 3M77 58c0 2-1 3-2 3" stroke="#1E1208" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+<path d="M33 67c10 3 40 3 52 0" stroke="#C9A24A" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".85"/><path d="M33 67c10 3 40 3 52 0" stroke="#2A1A0C" stroke-width=".6" fill="none" stroke-dasharray="1.5 2.5"/>
+<path d="M52 12c2-3 6-5 9-5" stroke="#B08A5A" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".7"/><path d="M41 38c1-6 3-12 6-17" stroke="#9A7448" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".6"/>
+</svg>
     </div>
     <p class="cwhisper" id="cWhisper"></p>
     <div id="cCta"></div>
@@ -847,7 +865,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-24-1040';
+var APP_VER = '2026-12-24-1050';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
