@@ -471,6 +471,13 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 .addbox.glow{box-shadow:0 0 0 3px #D9A441}
 .ccat i{font-style:normal;font-weight:700;letter-spacing:0;text-transform:none;color:#A99CC6;font-size:12.5px}
 .plesson{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;background:#D9A441;color:#2A170C;font-size:11.5px;font-weight:900;vertical-align:1px}
+.phrow{display:flex;gap:12px;align-items:center}
+.phav{width:64px;height:64px;border-radius:50%;overflow:hidden;flex:none;background:#3A2F6B;display:flex;align-items:center;justify-content:center;font:900 26px 'Nunito',sans-serif;color:#F6DDA4;border:2px solid #D9A441}
+.phav img{width:100%;height:100%;object-fit:cover}
+.phgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;margin-top:10px;max-height:320px;overflow:auto}
+.phpic{padding:0;border:3px solid transparent;border-radius:10px;overflow:hidden;cursor:pointer;background:#1E1640;aspect-ratio:1}
+.phpic img{width:100%;height:100%;object-fit:cover;display:block}
+.phpic:hover,.phpic.on{border-color:#D9A441}
 .pb.dim{opacity:.45;border-style:dashed}
 .pb:focus-visible,.ptab:focus-visible,.phelp:focus-visible,.ptile:focus-visible{outline:3px solid #F6C766;outline-offset:2px}
 
@@ -802,7 +809,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-24-0840';
+var APP_VER = '2026-12-24-0850';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -905,7 +912,8 @@ function pick(label) {
   return [ICONS.broom, label.split(' ').slice(0, 2).join(' ')];
 }
 function boyObj() { var b = (S.st && S.st.boys) || []; for (var i = 0; i < b.length; i++) if (b[i].name === S.boy) return b[i]; return b[0] || { name: S.boy, view: 'Words' }; }
-function avatar(b) { return b.photo && S.imgs[b.photo] ? '<img src="' + S.imgs[b.photo] + '" alt="">' : esc((b.name || '?').charAt(0)); }
+function photoUrl(u, sz) { return /googleusercontent\.com/.test(u) && u.indexOf('=') < 0 ? u + '=' + sz : u; }
+function avatar(b) { if (b.photo && /^https?:/.test(b.photo)) return '<img src="' + esc(photoUrl(b.photo, 'w400-h400-c')) + '" alt="">'; return b.photo && S.imgs[b.photo] ? '<img src="' + S.imgs[b.photo] + '" alt="">' : esc((b.name || '?').charAt(0)); }
 
 /* ---------- loading ---------- */
 function load(cb) {
@@ -919,7 +927,7 @@ function loadImages() {
   var local = { 'bg-small.jpg': 'img/bg.jpg', 'w1.jpg': 'img/w1.jpg', 'w2.jpg': 'img/w2.jpg', 'w3.jpg': 'img/w3.jpg', 'w4.jpg': 'img/w4.jpg', 'w5.jpg': 'img/w5.jpg' };
   applyImages(Object.assign({}, S.imgs, local));
   var names = [];
-  (S.st.boys || []).forEach(function (b) { if (b.photo) names.push(b.photo); });
+  (S.st.boys || []).forEach(function (b) { if (b.photo && !/^https?:/.test(b.photo)) names.push(b.photo); });
   if (!names.length) return;
   run('getImages', [names], function (m) {
     m = Object.assign({}, local, m);
@@ -1232,9 +1240,9 @@ var OFFICE_CARDS = [
   ['duty', 'Add a job for the boys', 'owlery'], ['mine', 'Dad &amp; Mom', 'owlery'],
   ['prophet', 'The Daily Prophet', 'today'], ['cup', 'The House Cup', 'hall'], ['recent', 'Recent points', 'hall'],
   ['classes', 'Class websites', 'classes'], ['quests', 'Room of Requirement quests', 'ror'], ['games', 'Games &amp; unlockables', 'ror'],
-  ['wand', 'The Wand Shop', 'profiles'], ['sort', 'The Sorting Hat', 'profiles'], ['badges', 'Badges', 'profiles'], ['codes', 'Secret codes', 'profiles']
+  ['wand', 'The Wand Shop', 'profiles'], ['sort', 'The Sorting Hat', 'profiles'], ['photos', 'Photos &amp; Pensieve', 'profiles'], ['badges', 'Badges', 'profiles'], ['codes', 'Secret codes', 'profiles']
 ];
-var OFFICE_ICON = { ok: '✅', deed: '⭐', argue: '🤝', screen: '📺', mine: '🧹', duty: '📝', cup: '🏆', recent: '↩️', prophet: '📰', quests: '🗝️', games: '🔓', classes: '📚', wand: '🪄', sort: '🎩', badges: '🏅', codes: '🔑' };
+var OFFICE_ICON = { ok: '✅', deed: '⭐', argue: '🤝', screen: '📺', mine: '🧹', duty: '📝', cup: '🏆', recent: '↩️', prophet: '📰', quests: '🗝️', games: '🔓', classes: '📚', wand: '🪄', sort: '🎩', badges: '🏅', codes: '🔑', photos: '🖼' };
 var OFFICE_HELP = {
   ok: ['When a boy taps "I did it" on a chore, it lands here and waits.', 'Until you OK it, his chore shows a little hourglass. After you tap ✓ OK, the points are added to Gryffindor.', 'Peek to make sure it\'s really done, then tap ✓ OK. "Not yet" sends it back so he can try again. Tired of approving? Turn on Auto-approve and points count right away.'],
   deed: ['Gives a boy +10 for Gryffindor for something good you caught him doing.', 'It shows up in "What our family showed" in the Daily Prophet, with his name.', 'Tap the boy, then tap what he did. That\'s it. Wrong one? Undo it in Great Hall › Recent points.'],
@@ -1250,6 +1258,7 @@ var OFFICE_HELP = {
   quests: ['Quests are bigger jobs for bigger points, like building a fort or helping a neighbor.', 'Active quests appear as parchment cards in the Room of Requirement. He taps "I did it" and it waits for your OK.', 'Add one with a name and points. 👁 Showing / Hidden hides it from the boys but keeps it saved for later. ✏️ Edit changes it. 🗑 deletes it for good (tap twice).'],
   wand: ['Secret: each boy picks up to 3 favorite wands. You choose which one "chooses" him.', 'In the Wand Shop, every wand fizzles until he picks up the one you chose, then it lights up and becomes his cursor.', 'Tap the wand you want under his name. "Let him pick again" starts over.'],
   sort: ['Secret: you choose each boy\'s house.', 'At the Sorting Ceremony the hat spins and always lands on the house you picked.', 'Pick a house from the list. "Sort again" lets him do the ceremony again.'],
+  photos: ['Connects each boy\'s shared Google Photos album to his castle.', 'The Pensieve on his Profile swirls up a random photo from his album each time he stirs it. His profile picture shows on his castle card and Profile.', 'Paste the album\'s share link and tap Save. Then tap Choose his profile picture and pick one. Add photos to the album from Google Photos anytime.'],
   codes: ['A password for each boy\'s page. Anyone who opens his page without it sees a locked castle door.', 'The first time he opens his page on a Chromebook, he types the password once. That Chromebook remembers it after that.', 'Type 3 to 6 numbers and tap Save. Clear the box and tap Save to remove it. Changing it means he types the new one once.'],
   badges: ['Badges celebrate character and growth: who he is becoming, not chores done.', 'Badges show on his Profile with what they mean. Some unlock games in the Room of Requirement (set in the Games tab of the Sheet). At 6 badges the Wizard\'s Hat appears by itself.', 'Pick the boy. Tap a badge name to read what it means and a line you can say. Tap Give when you have seen it happen, and tell him why. Tap again to take it back.']
 };
@@ -1377,7 +1386,7 @@ function weekPlanBox(p) {
 }
 function officeTyping() {
   var a = document.activeElement; if (a && $('office').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return true;
-  return (P.qEdit ? ['qTitle'] : []).concat(P.cEdit ? ['cName'] : [], ['cName', 'cLink', 'cNote', 'gName', 'gLink']).concat(['dDuty', 'qTitle', 'qDesc', 'qLink', 'qKind', 'mTask', 'wWhat', 'wTime']).some(function (id) { var e = document.getElementById(id); return e && e.value.trim(); });
+  return (P.qEdit ? ['qTitle'] : []).concat(P.cEdit ? ['cName'] : [], ['cName', 'cLink', 'cNote', 'gName', 'gLink', 'phAlbum']).concat(['dDuty', 'qTitle', 'qDesc', 'qLink', 'qKind', 'mTask', 'wWhat', 'wTime']).some(function (id) { var e = document.getElementById(id); return e && e.value.trim(); });
 }
 function refreshOffice(force) {
   if (!S.pin || $('office').style.display === 'none' || !$('parent').classList.contains('on')) return;
@@ -1454,6 +1463,14 @@ function renderOffice(p) {
     }).join('') + '</div>';
   h += '<div class="pp"><h2>Secret codes</h2><p class="note">A password each boy types once on his own Chromebook. It keeps anyone else who finds the website link out of his page. Leave it blank for no password.</p>'
     + p.boys.map(function (b) { var c = (p.codes || {})[b.name] || ''; return '<div class="prow"><b>' + esc(b.name) + '<span class="where" style="color:' + (c ? '#9FD8B8' : '#CFC3E0') + '">' + (c ? '🔒 Locked' : 'No password yet') + '</span></b><input class="pin codein" id="code-' + esc(b.name) + '" inputmode="numeric" maxlength="6" placeholder="3–6 numbers" value="' + esc(c) + '" style="width:130px;min-height:42px;text-align:center;letter-spacing:.2em"><button class="pb" data-codeb="' + esc(b.name) + '">Save</button></div>'; }).join('') + '</div>';
+  P.phBoy = P.phBoy || boys[0];
+  var pb = p.boys.filter(function (b) { return b.name === P.phBoy; })[0] || p.boys[0];
+  h += '<div class="pp"><h2>Photos &amp; Pensieve</h2><p class="note">Each boy gets a shared Google Photos album. Anything you or Kristen add to it swirls up in his Pensieve. Pick his profile picture from it too.</p>'
+    + '<div class="chips" style="display:flex;gap:6px;margin:6px 0 10px">' + boys.map(function (b) { return '<button class="pb' + (P.phBoy === b ? ' on' : '') + '" data-phboy="' + esc(b) + '" style="flex:1">' + esc(b) + '</button>'; }).join('') + '</div>'
+    + '<div class="phrow"><div class="phav">' + (pb.photo && /^https?:/.test(pb.photo) ? '<img src="' + esc(photoUrl(pb.photo, 'w200-h200-c')) + '" alt="">' : '<span>' + esc(pb.name.charAt(0)) + '</span>') + '</div><div style="flex:1;min-width:0"><label class="l" style="margin-top:0">' + esc(pb.name) + '\'s memory album link <span class="where">📍 Profile › Pensieve</span></label><div class="fixrow"><input id="phAlbum" class="pin" placeholder="https://photos.app.goo.gl/..." value="' + esc(pb.album || '') + '"><button class="pb" id="phSave">Save</button></div></div></div>'
+    + (pb.album ? '<div style="margin-top:10px"><button class="pb" id="phPick">' + (P.phPics && P.phPics.boy === pb.name ? 'Hide photos' : '🖼 Choose his profile picture') + '</button>' + (pb.photo ? ' <button class="pb" id="phClear">Use his initial instead</button>' : '') + '</div>' : '')
+    + (P.phPics && P.phPics.boy === pb.name ? (P.phPics.list.length ? '<div class="phgrid">' + P.phPics.list.map(function (u) { return '<button class="phpic' + (pb.photo === u ? ' on' : '') + '" data-phset="' + esc(u) + '" title="Make this his profile picture"><img src="' + esc(u) + '=w160-h160-c" alt="" loading="lazy"></button>'; }).join('') + '</div>' : '<p class="note">No photos found yet. Add some to the album, or check that its link sharing is on.</p>') : '')
+    + '<details class="why" style="margin-top:12px"><summary>How to make his album (one time, 2 minutes)</summary><p><b>1.</b> In the Google Photos app, tap <b>Collections → New album</b>. Name it "' + esc(pb.name) + '\'s Pensieve" and add some photos of him.</p><p><b>2.</b> Tap <b>Share</b>, choose <b>Kristen</b> (so you can both add photos), and turn on <b>Collaborate</b>.</p><p><b>3.</b> In the same Share menu, tap <b>Create link</b> (or Copy link). Paste it above and tap Save.</p><p>To add more later, just add photos to the album. New ones show up within about an hour. Anyone with the link can view the album, so keep the link in the family.</p></details></div>';
   P.badgeBoy = P.badgeBoy || boys[0];
   var bb = p.boys.filter(function (x) { return x.name === P.badgeBoy; })[0] || p.boys[0];
   var nHave = BADGES.filter(function (x) { return x[1] !== 'mile' && bb.badges.indexOf(x[0]) >= 0; }).length;
@@ -1560,6 +1577,11 @@ $('office').addEventListener('click', function (e) {
     prun('addExtraDuty', [key, $('dWho').value, $('dTime').value, $('dDuty').value.trim(), Number($('dPts').value), 'Added by a parent'], 'Sent by owl!');
   }
   else if (t.dataset.bopen) { P.badgeOpen = P.badgeOpen === t.dataset.bopen ? null : t.dataset.bopen; renderOffice(P.data); }
+  else if (t.dataset.phboy) { P.phBoy = t.dataset.phboy; P.phPics = null; renderOffice(P.data); }
+  else if (t.id === 'phSave') { prun('setBoyAlbum', [P.phBoy, $('phAlbum').value.trim()], P.phBoy + '\'s album is connected'); P.phPics = null; }
+  else if (t.id === 'phPick') { if (P.phPics && P.phPics.boy === P.phBoy) { P.phPics = null; renderOffice(P.data); return; } var who = P.phBoy; ptoast('Opening ' + who + '\'s album…', 'wait'); google.script.run.withSuccessHandler(function (list) { P.phPics = { boy: who, list: list || [] }; renderOffice(P.data); ptoast('Tap a photo to make it his profile picture'); }).withFailureHandler(function (e) { ptoast(e && e.message || 'Could not open the album', true); }).albumPreview(S.pin, who); }
+  else if (t.dataset.phset) { prun('setBoyPhoto', [P.phBoy, t.dataset.phset], 'New profile picture for ' + P.phBoy + '!'); }
+  else if (t.id === 'phClear') { prun('setBoyPhoto', [P.phBoy, ''], P.phBoy + ' shows his initial again'); }
   else if (t.dataset.codeb) { var cb = t.dataset.codeb, cv = $('code-' + cb).value.trim(); if (cv && !/^\d{3,6}$/.test(cv)) { ptoast('Use 3 to 6 numbers', true); return; } prun('setBoyCode', [cb, cv], cv ? cb + '\'s password is saved' : cb + '\'s password is removed'); }
   else if (t.id === 'rsGo') {
     var rb = $('rsBoy').value; if (!rb) { ptoast('Pick a boy first', true); return; }
@@ -1831,7 +1853,7 @@ function renderProfile() {
   if (!S.pensShown) { $('pensPic').innerHTML = '<span>' + ((S.st.memories || []).length ? 'Swirl to see a memory' : 'No memories yet.<br>Dad or Mom can add them.') + '</span>'; $('pensCap').textContent = ''; }
 }
 function swirlMemory() {
-  var m = S.st.memories || []; if (!m.length) { toast('Dad or Mom can add memories in the Memories tab'); return; }
+  var m = S.st.memories || []; if (!m.length) { toast('Dad or Mom can add photos to your memory album'); return; }
   var pick = m[Math.floor(Math.random() * m.length)]; if (m.length > 1) while (pick === S.pensLast) pick = m[Math.floor(Math.random() * m.length)];
   S.pensLast = pick; S.pensShown = true;
   var el = $('pensPic'); el.classList.remove('swirl'); void el.offsetWidth; el.classList.add('swirl');
