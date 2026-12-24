@@ -1640,11 +1640,11 @@ function renderOffice(p) {
   var WN = WMETA.map(function (m) { return m[1]; });
   h += '<div class="pp"><h2>The Wand Shop <span style="font-size:13px;color:#9FD8B8;font-family:Nunito">· secret</span></h2><p class="note">Each boy taps up to three favorite wands. Pick the one that will choose him. Every other wand fizzles until he picks up yours.</p>'
     + p.boys.map(function (b) {
-      var status = b.wand ? 'Chosen by the <b>' + esc(b.wand) + '</b> wand' : b.favs.length ? (b.destined ? 'Ready to try. The <b>' + esc(b.destined) + '</b> wand will choose him.' : '<b style="color:#F6C766">Waiting for you to pick</b>') : 'Hasn\'t picked favorites yet';
+      var status = b.wand ? 'Chosen by the <b>' + esc(b.wand) + '</b> wand' : b.favs.length ? (b.destined ? 'Ready to try. The <b>' + esc(b.destined) + '</b> wand will choose ' + himOf(b.name) + '.' : '<b style="color:#F6C766">Waiting for you to pick</b>') : 'Hasn\'t picked favorites yet';
       var chips = b.wand ? '' : b.favs.map(function (f) { var on = f === b.destined; return '<button class="pb' + (on ? ' on' : '') + '" data-dwand="' + esc(f) + '" data-dboy="' + esc(b.name) + '" style="min-height:38px" title="' + (on ? 'This wand will choose him' : 'Tap to make this the wand that chooses him') + '">' + (on ? '✓ ' : '') + esc(f) + '</button>'; }).join('');
       return '<div class="prow" style="flex-direction:column;align-items:stretch"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(b.name) + '</b><span style="font-size:13px;color:#CFC3E0;text-align:right">' + status + '</span></div>'
         + (chips ? '<div style="display:flex;flex-wrap:wrap;gap:6px">' + chips + '</div>' : '')
-        + '<button class="pb" data-wreset="' + esc(b.name) + '" style="min-height:34px;font-size:13px;align-self:flex-start">Let him pick again</button></div>';
+        + '<button class="pb" data-wreset="' + esc(b.name) + '" style="min-height:34px;font-size:13px;align-self:flex-start">Let ' + himOf(b.name) + ' pick again</button></div>';
     }).join('') + '</div>';
   h += '<div class="pp"><h2>The Sorting Hat <span style="font-size:13px;color:#9FD8B8;font-family:Nunito">· secret</span></h2><p class="note">Choose each boy\'s house. The Hat always "decides" what you pick here.</p>'
     + p.boys.map(function (b) {
@@ -1658,9 +1658,9 @@ function renderOffice(p) {
   h += '<div class="pp"><h2>Photos &amp; Pensieve</h2><p class="note">Each boy gets a shared Google Photos album. Anything you or Kristen add to it swirls up in his Pensieve. Pick his profile picture from it too.</p>'
     + '<div class="chips" style="display:flex;gap:6px;margin:6px 0 10px">' + boys.map(function (b) { return '<button class="pb' + (P.phBoy === b ? ' on' : '') + '" data-phboy="' + esc(b) + '" style="flex:1">' + esc(b) + '</button>'; }).join('') + '</div>'
     + '<div class="phrow"><div class="phav">' + (pb.photo && /^https?:/.test(pb.photo) ? '<img src="' + esc(photoUrl(pb.photo, 'w200-h200-c')) + '" alt="">' : '<span>' + esc(pb.name.charAt(0)) + '</span>') + '</div><div style="flex:1;min-width:0"><label class="l" style="margin-top:0">' + esc(pb.name) + '\'s memory album link <span class="where">📍 Profile › Pensieve</span></label><div class="fixrow"><input id="phAlbum" class="pin" placeholder="https://photos.app.goo.gl/..." value="' + esc(pb.album || '') + '"><button class="pb" id="phSave">Save</button></div></div></div>'
-    + (pb.album ? '<div style="margin-top:10px"><button class="pb" id="phPick">' + (P.phPics && P.phPics.boy === pb.name ? 'Hide photos' : '🖼 Choose his profile picture') + '</button>' + (pb.photo ? ' <button class="pb" id="phClear">Use his initial instead</button>' : '') + '</div>' : '')
+    + (pb.album ? '<div style="margin-top:10px"><button class="pb" id="phPick">' + (P.phPics && P.phPics.boy === pb.name ? 'Hide photos' : '🖼 Choose ' + hisOf(pb.name) + ' profile picture') + '</button>' + (pb.photo ? ' <button class="pb" id="phClear">Use his initial instead</button>' : '') + '</div>' : '')
     + (P.phPics && P.phPics.boy === pb.name ? (P.phPics.list.length ? '<div class="phgrid">' + P.phPics.list.map(function (u) { return '<button class="phpic' + (pb.photo === u ? ' on' : '') + '" data-phset="' + esc(u) + '" title="Make this his profile picture"><img src="' + esc(u) + '=w160-h160-c" alt="" loading="lazy"></button>'; }).join('') + '</div>' : '<p class="note">No photos found yet. Add some to the album, or check that its link sharing is on.</p>') : '')
-    + '<details class="why" style="margin-top:12px"><summary>How to make his album (one time, 2 minutes)</summary><p><b>1.</b> In the Google Photos app, tap <b>Collections → New album</b>. Name it "' + esc(pb.name) + '\'s Pensieve" and add some photos of him.</p><p><b>2.</b> Tap <b>Share</b>, choose <b>Kristen</b> (so you can both add photos), and turn on <b>Collaborate</b>.</p><p><b>3.</b> In the same Share menu, tap <b>Create link</b> (or Copy link). Paste it above and tap Save.</p><p>To add more later, just add photos to the album. New ones show up within about an hour. Anyone with the link can view the album, so keep the link in the family.</p></details></div>';
+    + '<details class="why" style="margin-top:12px"><summary>How to make ' + hisOf(pb.name) + ' album (one time, 2 minutes)</summary><p><b>1.</b> In the Google Photos app, tap <b>Collections → New album</b>. Name it "' + esc(pb.name) + '\'s Pensieve" and add some photos of him.</p><p><b>2.</b> Tap <b>Share</b>, choose <b>Kristen</b> (so you can both add photos), and turn on <b>Collaborate</b>.</p><p><b>3.</b> In the same Share menu, tap <b>Create link</b> (or Copy link). Paste it above and tap Save.</p><p>To add more later, just add photos to the album. New ones show up within about an hour. Anyone with the link can view the album, so keep the link in the family.</p></details></div>';
   /* Badge moments: one tap logs a real moment toward a badge quest. */
   var book = (p.book || []).filter(function (d) { return d.active; }), qa = p.questAll || {};
   P.mBoy = P.mBoy || boys[0];
@@ -1822,7 +1822,7 @@ $('office').addEventListener('click', function (e) {
   else if (t.id === 'phSave') { prun('setBoyAlbum', [P.phBoy, $('phAlbum').value.trim()], P.phBoy + '\'s album is connected'); P.phPics = null; }
   else if (t.id === 'phPick') { if (P.phPics && P.phPics.boy === P.phBoy) { P.phPics = null; renderOffice(P.data); return; } var who = P.phBoy; ptoast('Opening ' + who + '\'s album…', 'wait'); google.script.run.withSuccessHandler(function (list) { P.phPics = { boy: who, list: list || [] }; renderOffice(P.data); ptoast('Tap a photo to make it his profile picture'); }).withFailureHandler(function (e) { ptoast(e && e.message || 'Could not open the album', true); }).albumPreview(S.pin, who); }
   else if (t.dataset.phset) { prun('setBoyPhoto', [P.phBoy, t.dataset.phset], 'New profile picture for ' + P.phBoy + '!'); }
-  else if (t.id === 'phClear') { prun('setBoyPhoto', [P.phBoy, ''], P.phBoy + ' shows his initial again'); }
+  else if (t.id === 'phClear') { prun('setBoyPhoto', [P.phBoy, ''], P.phBoy + ' shows ' + hisOf(P.phBoy) + ' initial again'); }
   else if (t.dataset.codeb) { var cb = t.dataset.codeb, cv = $('code-' + cb).value.trim(); if (cv && !/^\d{3,6}$/.test(cv)) { ptoast('Use 3 to 6 numbers', true); return; } prun('setBoyCode', [cb, cv], cv ? cb + '\'s password is saved' : cb + '\'s password is removed'); }
   else if (t.id === 'rsGo') {
     var rb = $('rsBoy').value; if (!rb) { ptoast('Pick a boy first', true); return; }
@@ -2174,7 +2174,7 @@ function renderProfile() {
   var x = BADGES[S.badgeSel], earned = have.indexOf(x[0]) >= 0 || (x[1] === 'mile' && n >= 6);
   var owlN = (S.st.owl && S.st.owl.sent) || 0;
   $('badgeInfo').innerHTML = '<b style="font-family:Alegreya,serif;font-size:1.6cqw;color:#5A1414">' + esc(x[0]) + '</b> <span style="color:#6B3A14">· ' + SHAPE[x[1]][1] + ' · ' + (earned ? 'Earned!' : 'Not earned yet') + '</span><br><b style="color:#7A1616">Builds:</b> ' + esc(x[3]) + '<br><b>Earn it by:</b> ' + esc(x[4]) + (x[0] === 'Owl Keeper' ? ' <b>You\'ve sent ' + owlN + ' Owl Post letter' + (owlN === 1 ? '' : 's') + ' so far.</b>' : '') + '<br><b>Unlocks:</b> ' + esc(x[5]);
-  var a = $('pensAlbum'); if (b.album) { a.href = b.album; a.title = b.name + '\'s memory vials (opens his photo album)'; a.setAttribute('aria-label', a.title); a.style.display = ''; } else a.style.display = 'none';
+  var a = $('pensAlbum'); if (b.album) { a.href = b.album; a.title = b.name + '\'s memory vials (opens ' + hisOf(b.name) + ' photo album)'; a.setAttribute('aria-label', a.title); a.style.display = ''; } else a.style.display = 'none';
   if (S.pensFor !== S.boy) { S.pensFor = S.boy; S.pensSrc = S.boy; S.pensShown = false; }
   renderVials();
   if (!S.pensShown) { $('pensPic').innerHTML = '<span>' + (curMems().length ? 'Swirl to see a memory' : 'No memories yet.<br>Dad or Mom can add them.') + '</span>'; $('pensCap').textContent = ''; }
@@ -2520,6 +2520,9 @@ function sortLines(b) {
   return lines.length > 4 ? [lines[0], lines[1], lines[2], lines[lines.length - 1]] : lines;
 }
 function renderSorting() {}
+function isShe(n) { return /^(mom|kristen)$/i.test(String(n || '')); }
+function hisOf(n) { return isShe(n) ? 'her' : 'his'; }
+function himOf(n) { return isShe(n) ? 'her' : 'him'; }
 function openSorting() {
   var b = boyObj(), myRun = ++CERE.run;
   $('cAv').innerHTML = avatar(b);
@@ -2645,8 +2648,8 @@ if (!S.boy) { try { S.boy = localStorage.getItem('wizBoy') || ''; } catch (e) {}
 if (START_PAGE === 'parent') { load(); openParent(); }
 else {
   var first = ['owlery', 'hall', 'classes', 'ror', 'profile'].indexOf(START_PAGE) >= 0 ? START_PAGE : 'home';
-  try { var ci = JSON.parse(localStorage.getItem('wizImg') || 'null'); if (ci) applyImages(ci); var cs = JSON.parse(localStorage.getItem('wizSt_' + (S.boy || localStorage.getItem('wizBoy') || '')) || 'null'); if (cs && cs.today === cs.dateKey) { S.st = cs; S.boy = cs.boy; hideTrain(); show(first); S.early = true; } } catch (e) {}
-  load(function () { hideTrain(); if (!S.early) show(first); loadImages(); onboard(); });
+  try { var ci = JSON.parse(localStorage.getItem('wizImg') || 'null'); if (ci) applyImages(ci); var cs = JSON.parse(localStorage.getItem('wizSt_' + (S.boy || localStorage.getItem('wizBoy') || '')) || 'null'); if (cs && cs.today === cs.dateKey && (cs.boys || []).some(function (k) { return k.name === cs.boy && k.sorted; })) { S.st = cs; S.boy = cs.boy; hideTrain(); show(first); S.early = true; } } catch (e) {}
+  load(function () { var b0 = S.st && boyObj(); if (b0 && !b0.sorted && !$('parent').classList.contains('on')) { S.onboard = true; show('home'); openSorting(); hideTrain(); loadImages(); return; } hideTrain(); if (!S.early) show(first); loadImages(); onboard(); });
 }
 setInterval(function () { if (S.view !== 'owlery' && !document.hidden) load(); }, 5 * 60 * 1000);
 </script>
