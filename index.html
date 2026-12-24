@@ -353,6 +353,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 #dive .dvBar button{font:800 18px 'Nunito',sans-serif;padding:12px 24px;border-radius:999px;border:2px solid #A9B7E0;background:rgba(58,74,143,.85);color:#fff;cursor:pointer}
 #dive .dvBar button:hover{background:#4A5CA8}
 #diveCap{position:absolute;left:0;right:0;bottom:11vh;margin:0;text-align:center;color:#E3E9FF;font-weight:800;font-size:17px;text-shadow:0 2px 8px #000}
+#pensWisp{position:absolute;left:.7cqw;top:.7cqw;width:calc(100% - 1.4cqw);aspect-ratio:1/1;border-radius:50%;pointer-events:none;z-index:2}
 #pensInk{position:absolute;left:.7cqw;top:.7cqw;width:calc(100% - 1.4cqw);aspect-ratio:1/1;border-radius:50%;pointer-events:none;z-index:3}
 .duelbox{width:56cqw;padding:2cqw 2.4cqw;border-radius:1.6cqw;background:radial-gradient(ellipse at 50% 0%,#3A2C66 0%,#1A1433 70%);border:.15cqw solid #D9A441;box-shadow:0 1.4cqw 3.6cqw rgba(0,0,0,.7);display:flex;flex-direction:column;align-items:center;gap:1cqw;text-align:center;font-family:'Nunito',sans-serif;color:#F3E6CF}
 .duelbox h2{margin:0;font-family:'Alegreya',serif;font-size:3.4cqw;color:#F6C766;min-height:4cqw}
@@ -718,7 +719,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
     <section class="pnl prfR">
       <h3 class="ph" style="color:#9FC4FF">The Pensieve</h3>
       <p style="margin:0;font-size:1.05cqw;color:#CFC3E0">Swirl the silver memories to see a moment from your life. Some of them move!</p>
-      <div class="pens"><div id="pensPic"><span>Memory photo</span></div><canvas id="pensInk"></canvas></div>
+      <div class="pens"><div id="pensPic"><span>Memory photo</span></div><canvas id="pensWisp"></canvas><canvas id="pensInk"></canvas></div>
       <p id="pensCap" style="margin:0;min-height:1.4cqw;text-align:center;font-size:1.05cqw;font-weight:800;color:#E3E9FF"></p>
       <button class="btn" id="pensGo" style="background:#3A4A8F;color:#fff;border-color:#A9B7E0">Swirl for a memory</button>
       <button id="pensDiveBtn" title="Put your face in the Pensieve">🌀 Dive into this memory</button>
@@ -839,7 +840,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-24-0950';
+var APP_VER = '2026-12-24-1000';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -975,6 +976,7 @@ function applyImages(m) {
 
 /* ---------- rendering ---------- */
 function show(view) {
+  if (view === 'profile') setTimeout(startWisps, 50);
   try { document.querySelectorAll('#pensPic video').forEach(function (v) { v.pause(); }); } catch (e) {}
   S.view = view;
   ['home', 'owlery', 'hall', 'classes', 'ror', 'profile'].forEach(function (v) { $(v).classList.toggle('on', v === view); });
@@ -1889,10 +1891,10 @@ function swirlMemory() {
   S.pensLast = pick; S.pensShown = true;
   var el = $('pensPic'); el.classList.remove('glow'); void el.offsetWidth; el.classList.add('glow', 'stir'); setTimeout(function () { el.classList.remove('glow'); }, 1900);
   try { document.querySelectorAll('#pensPic video').forEach(function (v) { v.pause(); }); } catch (e) {}
-  $('pensCap').textContent = ''; pensInk();
+  $('pensCap').textContent = ''; pensInk(); S.wispBoost = 1;
   var bg = function (u) { return '<div class="pBg" style="background-image:url(\'' + u + '\')"></div>'; };
   function put(src) { setTimeout(function () { el.classList.remove('stir'); el.innerHTML = src ? bg(src) + '<img class="pMem" src="' + src + '" alt="" title="Tap to dive in" onclick="diveIn()">' : '<span>That memory is hiding.</span>'; $('pensDiveBtn').classList.toggle('on', !!src); $('pensCap').textContent = pick.caption || ''; }, 1100); }
-  if (pick.video) { setTimeout(function () { el.classList.remove('stir'); el.innerHTML = bg(pick.photo) + '<video class="pMem" src="' + pick.video + '" poster="' + pick.photo + '" playsinline title="Tap to dive in"></video>'; var v = el.querySelector('video'); v.onclick = function () { diveIn(); }; $('pensDiveBtn').classList.add('on'); if (S.diving) { v.muted = true; return; } v.onerror = function () { el.innerHTML = bg(pick.photo) + '<img class="pMem" src="' + pick.photo + '" alt="">'; }; var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; v.play().catch(function () {}); }); $('pensCap').textContent = pick.caption || '🎬 A moving memory! Dive in to watch it big.'; }, 1100); return; }
+  if (pick.video) { setTimeout(function () { el.classList.remove('stir'); el.innerHTML = bg(pick.photo) + '<video class="pMem" src="' + pick.video + '" poster="' + pick.photo + '" playsinline title="Tap to dive in"></video>'; var v = el.querySelector('video'); v.onclick = function () { diveIn(); }; $('pensDiveBtn').classList.add('on'); if (S.diving) { v.muted = true; return; } var pp = v.play(); if (pp && pp.catch) pp.catch(function () { v.muted = true; v.play().catch(function () {}); }); v.onerror = function () { el.innerHTML = bg(pick.photo) + '<img class="pMem" src="' + pick.photo + '" alt="">'; }; var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; v.play().catch(function () {}); }); $('pensCap').textContent = pick.caption || '🎬 A moving memory! Tap it to dive in.'; }, 1100); return; }
   if (/^https?:/.test(pick.photo)) put(pick.photo);
   else if (S.imgs[pick.photo]) put(S.imgs[pick.photo]);
   else google.script.run.withSuccessHandler(function (r) { if (r && r[pick.photo]) S.imgs[pick.photo] = r[pick.photo]; put(r && r[pick.photo]); }).getImages([pick.photo]);
@@ -1908,6 +1910,7 @@ function diveFill(pick) {
   if (pick.video) {
     m.innerHTML = '<video src="' + pick.video + '" poster="' + src + '" playsinline title="Tap to pause or play"></video>';
     var v = m.querySelector('video'); v.onclick = function () { if (v.muted) { v.muted = false; v.play(); } else if (v.paused) v.play(); else v.pause(); };
+    var sv = document.querySelector('#pensPic video'); if (sv && sv.currentTime > 0.3 && sv.currentTime < sv.duration - 0.3) { var st = sv.currentTime; v.addEventListener('loadedmetadata', function () { try { v.currentTime = st; } catch (e) {} }, { once: true }); }
   } else m.innerHTML = src ? '<img src="' + src + '" alt="">' : '';
   $('diveCap').textContent = pick.caption || (pick.video ? '🎬 Tap the memory to pause it' : '');
 }
@@ -1955,6 +1958,40 @@ function diveSwirl() {
   };
 }
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.diving) diveOut(); });
+/* Silvery memory wisps: thin glowing threads that drift and curl in the basin, like the strands in the films. */
+function startWisps() {
+  if (S.wispOn) return; var c = $('pensWisp'); if (!c) return; S.wispOn = true; S.wispBoost = S.wispBoost || 0;
+  var x = c.getContext('2d'), W = 0, R = 0, last = performance.now(), T = Math.random() * 100;
+  var ws = []; for (var i = 0; i < 9; i++) ws.push({ a: Math.random() * 6.28, r: 0.12 + Math.random() * 0.6, len: 10 + Math.floor(Math.random() * 10), curl: 0.18 + Math.random() * 0.22, sp: (0.05 + Math.random() * 0.08) * (Math.random() < 0.75 ? 1 : -1), ph: Math.random() * 6.28, wide: 0.6 + Math.random() * 0.9 });
+  function frame(now) {
+    if (S.view !== 'profile' || !document.body.contains(c)) { S.wispOn = false; return; }
+    var dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt;
+    var w = c.offsetWidth; if (!w) { requestAnimationFrame(frame); return; }
+    var dpr = Math.min(2, window.devicePixelRatio || 1); if (w !== W) { W = w; c.width = c.height = Math.round(w * dpr); R = c.width / 2; }
+    S.wispBoost = Math.max(0, (S.wispBoost || 0) - dt * 0.45);
+    var boost = 1 + S.wispBoost * 9, hasMem = !!document.querySelector('#pensPic .pMem');
+    x.clearRect(0, 0, c.width, c.height); x.save(); x.beginPath(); x.arc(R, R, R, 0, 6.283); x.clip();
+    x.lineCap = 'round';
+    ws.forEach(function (s) {
+      s.a += s.sp * dt * boost; var pts = [];
+      for (var k = 0; k < s.len; k++) {
+        var f = k / s.len, ang = s.a - f * s.curl * 6 * s.wide, rad = R * (s.r + 0.08 * Math.sin(T * 0.6 + s.ph + f * 3) + f * 0.05);
+        pts.push([R + Math.cos(ang) * rad, R + Math.sin(ang) * rad]);
+      }
+      for (var k = 1; k < pts.length; k++) {
+        var f = k / pts.length, env = Math.sin(f * Math.PI);
+        var al = (hasMem ? 0.22 : 0.55) * env, lw = R * (0.004 + 0.012 * env);
+        var mx = (pts[k - 1][0] + pts[k][0]) / 2 + Math.sin(T + k) * R * 0.006, my = (pts[k - 1][1] + pts[k][1]) / 2 + Math.cos(T + k) * R * 0.006;
+        for (var g = 0; g < 2; g++) {
+          x.strokeStyle = g ? 'rgba(250,252,255,' + al + ')' : 'rgba(225,235,255,' + (al * 0.3) + ')'; x.lineWidth = g ? lw : lw * 4;
+          x.beginPath(); x.moveTo(pts[k - 1][0], pts[k - 1][1]); x.quadraticCurveTo(mx, my, pts[k][0], pts[k][1]); x.stroke();
+        }
+      }
+    });
+    x.restore(); requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
 /* Ink dropping into the Pensieve: a few silver drops fall, splash, and swirl out as glowing ink. */
 function pensInk() {
   var c = $('pensInk'); if (!c) return; var W = c.offsetWidth; if (!W) return;
