@@ -133,7 +133,7 @@ body.h-hufflepuff .cav{background:#2A2A2A;box-shadow:0 0 0 .3cqw #E0B12E,0 0 3cq
 .puffs b{position:absolute;left:0;top:0;width:1.6cqw;height:1.6cqw;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FFFFFF,#CFC8E0 70%);opacity:0;animation:puff 2.2s ease-out infinite}
 .puffs b:nth-child(2){animation-delay:.44s}.puffs b:nth-child(3){animation-delay:.88s}.puffs b:nth-child(4){animation-delay:1.32s}.puffs b:nth-child(5){animation-delay:1.76s}
 @keyframes puff{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:.9}100%{opacity:0;transform:translate(6cqw,-5cqw) scale(2.6)}}
-.track{width:34cqw;height:.5cqw;margin-top:-1.3cqw;border-radius:.3cqw;background:repeating-linear-gradient(90deg,#5A4A7A 0 1.2cqw,transparent 1.2cqw 2cqw) 0 100%/2cqw .35cqw no-repeat,linear-gradient(#8A7BB0,#8A7BB0) 0 0/100% .15cqw no-repeat;background-repeat:repeat-x,no-repeat;animation:trackMove .4s linear infinite}
+.track{width:34cqw;height:.5cqw;margin-top:-.85cqw;border-radius:.3cqw;background:repeating-linear-gradient(90deg,#5A4A7A 0 1.2cqw,transparent 1.2cqw 2cqw) 0 100%/2cqw .35cqw no-repeat,linear-gradient(#8A7BB0,#8A7BB0) 0 0/100% .15cqw no-repeat;background-repeat:repeat-x,no-repeat;animation:trackMove .4s linear infinite}
 @keyframes trackMove{to{background-position:2cqw 100%,0 0}}
 .ridet{margin:2.4cqw 0 0;font-size:1.7cqw;text-align:center;color:#F6DDA4;text-shadow:0 2px 8px rgba(0,0,0,.5)}
 .rides{margin:.6cqw 0 0;font:700 1.05cqw 'Nunito',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#A99CC6}
@@ -898,7 +898,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-24-1135';
+var APP_VER = '2026-12-24-1140';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
