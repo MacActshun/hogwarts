@@ -321,10 +321,15 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 .gal{margin:0;font-family:'Alegreya',serif;font-weight:900;font-size:2.5cqw;color:#FFF1C4;line-height:1}
 .cat{margin:0;font-size:.88cqw;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#E9B9B9}
 .pens{position:relative;border-radius:50%;padding:.7cqw;background:radial-gradient(circle,rgba(170,200,255,.35) 0%,rgba(90,110,200,.15) 60%,rgba(0,0,0,0) 72%)}
-#pensPic{width:100%;aspect-ratio:1/1;border-radius:50%;overflow:hidden;background:#2B2E5A;box-shadow:0 0 0 .3cqw #A9B7E0,0 0 2.2cqw rgba(160,190,255,.6);display:flex;align-items:center;justify-content:center;color:#C9D3F2;font-weight:700;font-size:1.1cqw;text-align:center}
-#pensPic img,#pensPic video{width:100%;height:100%;object-fit:cover;cursor:pointer}
-#pensPic.swirl{animation:swirl 1.2s ease-in-out}
-@keyframes swirl{0%{filter:blur(0) brightness(1);transform:rotate(0)}50%{filter:blur(6px) brightness(1.6);transform:rotate(200deg) scale(.9)}100%{filter:blur(0) brightness(1);transform:rotate(360deg)}}
+#pensPic{position:relative;width:100%;aspect-ratio:1/1;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 45%,#3B4F96 0%,#232A5C 55%,#141836 100%);box-shadow:0 0 0 .3cqw #A9B7E0,0 0 2.2cqw rgba(160,190,255,.6);display:flex;align-items:center;justify-content:center;color:#C9D3F2;font-weight:700;font-size:1.1cqw;text-align:center}
+#pensPic .pBg{position:absolute;inset:-12%;background-size:cover;background-position:center;filter:blur(1.4cqw) brightness(.5) saturate(1.3);opacity:.9}
+#pensPic .pMem{position:relative;z-index:1;display:block;max-width:80%;max-height:80%;width:auto;height:auto;border-radius:1cqw;box-shadow:0 0 0 .15cqw rgba(220,232,255,.7),0 0 1.8cqw rgba(170,205,255,.85);cursor:pointer;animation:memIn 1s ease-out}
+#pensPic span{position:relative;z-index:1}
+@keyframes memIn{0%{opacity:0;filter:blur(10px) brightness(2);transform:scale(.8)}100%{opacity:1;filter:none;transform:none}}
+#pensPic.stir>*{transition:opacity .4s,filter .4s;opacity:.15;filter:blur(6px)}
+#pensPic.glow{animation:pensGlow 1.8s ease-in-out}
+@keyframes pensGlow{0%,100%{box-shadow:0 0 0 .3cqw #A9B7E0,0 0 2.2cqw rgba(160,190,255,.6)}45%{box-shadow:0 0 0 .35cqw #E8EEFF,0 0 5cqw rgba(190,215,255,1),0 0 9cqw rgba(140,170,255,.7)}}
+#pensInk{position:absolute;left:.7cqw;top:.7cqw;width:calc(100% - 1.4cqw);aspect-ratio:1/1;border-radius:50%;pointer-events:none;z-index:3}
 .duelbox{width:56cqw;padding:2cqw 2.4cqw;border-radius:1.6cqw;background:radial-gradient(ellipse at 50% 0%,#3A2C66 0%,#1A1433 70%);border:.15cqw solid #D9A441;box-shadow:0 1.4cqw 3.6cqw rgba(0,0,0,.7);display:flex;flex-direction:column;align-items:center;gap:1cqw;text-align:center;font-family:'Nunito',sans-serif;color:#F3E6CF}
 .duelbox h2{margin:0;font-family:'Alegreya',serif;font-size:3.4cqw;color:#F6C766;min-height:4cqw}
 .glass{width:100%;height:1.1cqw;border-radius:.6cqw;background:rgba(255,255,255,.1);overflow:hidden}
@@ -689,7 +694,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
     <section class="pnl prfR">
       <h3 class="ph" style="color:#9FC4FF">The Pensieve</h3>
       <p style="margin:0;font-size:1.05cqw;color:#CFC3E0">Swirl the silver memories to see a moment from your life. Some of them move!</p>
-      <div class="pens"><div id="pensPic"><span>Memory photo</span></div></div>
+      <div class="pens"><div id="pensPic"><span>Memory photo</span></div><canvas id="pensInk"></canvas></div>
       <p id="pensCap" style="margin:0;min-height:1.4cqw;text-align:center;font-size:1.05cqw;font-weight:800;color:#E3E9FF"></p>
       <button class="btn" id="pensGo" style="background:#3A4A8F;color:#fff;border-color:#A9B7E0">Swirl for a memory</button>
       <a id="pensAlbum" target="_blank" rel="noopener" style="text-align:center;font-weight:800;font-size:1.05cqw;color:#F6DDA4"></a>
@@ -809,7 +814,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-24-0905';
+var APP_VER = '2026-12-24-0915';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1857,12 +1862,51 @@ function swirlMemory() {
   var m = S.st.memories || []; if (!m.length) { toast('Dad or Mom can add photos to your memory album'); return; }
   var pick = m[Math.floor(Math.random() * m.length)]; if (m.length > 1) while (pick === S.pensLast) pick = m[Math.floor(Math.random() * m.length)];
   S.pensLast = pick; S.pensShown = true;
-  var el = $('pensPic'); el.classList.remove('swirl'); void el.offsetWidth; el.classList.add('swirl');
-  function put(src) { setTimeout(function () { el.innerHTML = src ? '<img src="' + src + '" alt="">' : '<span>That memory is hiding.</span>'; $('pensCap').textContent = pick.caption || ''; }, 600); }
-  if (pick.video) { setTimeout(function () { el.innerHTML = '<video src="' + pick.video + '" poster="' + pick.photo + '" autoplay playsinline title="Tap to pause or play"></video>'; var v = el.querySelector('video'); v.onclick = function () { if (v.muted) { v.muted = false; v.play(); } else if (v.paused) v.play(); else v.pause(); }; v.onerror = function () { el.innerHTML = '<img src="' + pick.photo + '" alt="">'; }; var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; v.play().catch(function () {}); }); $('pensCap').textContent = pick.caption || '🎬 A moving memory! Tap it to pause.'; }, 600); return; }
+  var el = $('pensPic'); el.classList.remove('glow'); void el.offsetWidth; el.classList.add('glow', 'stir'); setTimeout(function () { el.classList.remove('glow'); }, 1900);
+  try { document.querySelectorAll('#pensPic video').forEach(function (v) { v.pause(); }); } catch (e) {}
+  $('pensCap').textContent = ''; pensInk();
+  var bg = function (u) { return '<div class="pBg" style="background-image:url(\'' + u + '\')"></div>'; };
+  function put(src) { setTimeout(function () { el.classList.remove('stir'); el.innerHTML = src ? bg(src) + '<img class="pMem" src="' + src + '" alt="">' : '<span>That memory is hiding.</span>'; $('pensCap').textContent = pick.caption || ''; }, 950); }
+  if (pick.video) { setTimeout(function () { el.classList.remove('stir'); el.innerHTML = bg(pick.photo) + '<video class="pMem" src="' + pick.video + '" poster="' + pick.photo + '" autoplay playsinline title="Tap to pause or play"></video>'; var v = el.querySelector('video'); v.onclick = function () { if (v.muted) { v.muted = false; v.play(); } else if (v.paused) v.play(); else v.pause(); }; v.onerror = function () { el.innerHTML = bg(pick.photo) + '<img class="pMem" src="' + pick.photo + '" alt="">'; }; var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; v.play().catch(function () {}); }); $('pensCap').textContent = pick.caption || '🎬 A moving memory! Tap it to pause.'; }, 950); return; }
   if (/^https?:/.test(pick.photo)) put(pick.photo);
   else if (S.imgs[pick.photo]) put(S.imgs[pick.photo]);
   else google.script.run.withSuccessHandler(function (r) { if (r && r[pick.photo]) S.imgs[pick.photo] = r[pick.photo]; put(r && r[pick.photo]); }).getImages([pick.photo]);
+}
+/* Ink dropping into the Pensieve: a few silver drops fall, splash, and swirl out as glowing ink. */
+function pensInk() {
+  var c = $('pensInk'); if (!c) return; var W = c.offsetWidth; if (!W) return;
+  var dpr = Math.min(2, window.devicePixelRatio || 1); c.width = c.height = Math.round(W * dpr);
+  var x = c.getContext('2d'), R = c.width / 2, t0 = performance.now(), parts = [], rings = [];
+  var drops = [0, 1, 2].map(function (i) { var a = Math.random() * 6.28, r = R * (0.08 + Math.random() * 0.28); return { tx: R + Math.cos(a) * r, ty: R + Math.sin(a) * r, at: 120 + i * 170, done: false }; });
+  if (S.pensAnim) cancelAnimationFrame(S.pensAnim);
+  function splash(d) {
+    rings.push({ x: d.tx, y: d.ty, b: performance.now() });
+    for (var i = 0; i < 70; i++) {
+      var hue = Math.random() < 0.3 ? 0 : 200 + Math.random() * 45;
+      parts.push({ cx: R, cy: R, ang: Math.atan2(d.ty - R, d.tx - R) + (Math.random() - 0.5) * 0.9, rad: Math.hypot(d.tx - R, d.ty - R), vr: (Math.random() * 1.6 + 0.3) * R / 60, va: (0.025 + Math.random() * 0.035) * (Math.random() < 0.85 ? 1 : -1), size: R * (0.03 + Math.random() * 0.07), grow: 1.012 + Math.random() * 0.012, life: 1, fade: 0.006 + Math.random() * 0.008, hue: hue });
+    }
+  }
+  function frame(now) {
+    var el = now - t0; x.clearRect(0, 0, c.width, c.height);
+    x.save(); x.beginPath(); x.arc(R, R, R, 0, 6.283); x.clip(); x.globalCompositeOperation = 'lighter';
+    drops.forEach(function (d) {
+      if (d.done) return; var p = (el - (d.at - 260)) / 260; if (p < 0) return;
+      if (p >= 1) { d.done = true; splash(d); return; }
+      var y = -R * 0.1 + (d.ty + R * 0.1) * p * p, g = x.createRadialGradient(d.tx, y, 0, d.tx, y, R * 0.05);
+      g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(180,210,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(d.tx, y, R * 0.05, 0, 6.283); x.fill();
+    });
+    rings = rings.filter(function (r) { var a = (now - r.b) / 900; if (a > 1) return false; x.strokeStyle = 'rgba(210,228,255,' + (0.7 * (1 - a)) + ')'; x.lineWidth = R * 0.012 * (1 - a) + 1; x.beginPath(); x.arc(r.x, r.y, R * 0.6 * a, 0, 6.283); x.stroke(); return true; });
+    parts = parts.filter(function (p) {
+      p.ang += p.va; p.rad += p.vr; p.vr *= 0.965; p.size *= p.grow; p.life -= p.fade; if (p.life <= 0) return false;
+      var px = p.cx + Math.cos(p.ang) * p.rad, py = p.cy + Math.sin(p.ang) * p.rad, g = x.createRadialGradient(px, py, 0, px, py, p.size);
+      var col = p.hue ? 'hsla(' + p.hue + ',90%,72%,' : 'hsla(220,30%,95%,';
+      g.addColorStop(0, col + (0.32 * p.life) + ')'); g.addColorStop(1, col + '0)'); x.fillStyle = g; x.beginPath(); x.arc(px, py, p.size, 0, 6.283); x.fill(); return true;
+    });
+    if (el < 1200) { var gl = Math.sin(Math.min(1, el / 1200) * Math.PI), g2 = x.createRadialGradient(R, R, R * 0.2, R, R, R); g2.addColorStop(0, 'rgba(150,185,255,0)'); g2.addColorStop(1, 'rgba(170,200,255,' + (0.35 * gl) + ')'); x.fillStyle = g2; x.fillRect(0, 0, c.width, c.height); }
+    x.restore();
+    if (el < 2600 && (parts.length || rings.length || drops.some(function (d) { return !d.done; }))) S.pensAnim = requestAnimationFrame(frame); else x.clearRect(0, 0, c.width, c.height);
+  }
+  S.pensAnim = requestAnimationFrame(frame);
 }
 function duelLevel() { var v = boyObj().view || 'Words'; return v === 'Pictures' ? 0 : v === 'Short words' ? 1 : 2; }
 function duelQuestion(lvl) {
