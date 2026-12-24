@@ -551,7 +551,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 
     <button class="hot" id="owlBtn" aria-label="Wake the sleepy owl for a castle tour" style="position:absolute;left:3.59%;top:73.33%;width:21.53%;height:20.19%;background:transparent;border:0;border-radius:2.4cqw"></button>
     <span class="bob" style="position:absolute;left:14.95%;top:76.09%;padding:.48cqw .96cqw;border-radius:999px;background:rgba(251,229,182,.95);color:#5A1414;font-size:1.2cqw;font-weight:800;box-shadow:0 .24cqw .6cqw rgba(0,0,0,.4);pointer-events:none">Zzz… tap me for a tour!</span>
-    <a id="parentLink" class="pill" href="#" style="position:absolute;right:1.2%;bottom:2%;padding:.45cqw .9cqw;font-size:.95cqw;text-decoration:none;opacity:.75">Headmaster</a>
+    <a id="parentLink" class="pill" href="?page=parent" target="_blank" rel="noopener" title="Opens the parent page in a new tab" style="position:absolute;right:1.2%;bottom:2%;padding:.45cqw .9cqw;font-size:.95cqw;text-decoration:none;opacity:.75">Headmaster</a>
   </section>
 
   <!-- OWLERY -->
@@ -802,7 +802,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-24-0835';
+var APP_VER = '2026-12-24-0840';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1176,7 +1176,7 @@ document.addEventListener('click', function (e) {
   if (t.id === 'kidCard') { if (LOCKED) { show('profile'); return; } var bs = S.st.boys, i = bs.map(function (b) { return b.name; }).indexOf(S.boy); S.boy = bs[(i + 1) % bs.length].name; render(); load(); return; }
   if (t.id === 'owlBtn') { $('tour').classList.add('on'); return; }
   if (t.id === 'reveal') { $('answer').style.display = 'block'; return; }
-  if (t.id === 'parentLink') { e.preventDefault(); openParent(); return; }
+  if (t.id === 'parentLink') return; /* opens ?page=parent in a new tab */
   if (t.id === 'toCastle') { e.preventDefault(); stopAlarm(); $('parent').classList.remove('on'); $('kidsWrap').style.display = 'flex'; load(); return; }
 });
 function findItem(id) { var f = null; S.st.slots.forEach(function (s) { s.items.forEach(function (it) { if (it.id === id) f = it; }); }); return f; }
