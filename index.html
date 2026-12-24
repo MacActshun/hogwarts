@@ -898,7 +898,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-24-1140';
+var APP_VER = '2026-12-24-1200';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1133,7 +1133,7 @@ function renderHall() {
     var c = cols[h.house] || ['#CFC3E0', '#555'];
     var pct = Math.max(3, Math.min(100, Math.round(h.total / max * 100)));
     return '<div style="display:flex;flex-direction:column;align-items:center;gap:.4cqw"><div class="tube"><div class="fill" style="height:' + pct + '%;background:linear-gradient(180deg,' + c[0] + ',' + c[1] + ')"></div><div class="shine"></div></div>'
-      + '<b style="font-family:Alegreya,serif;font-size:2.1cqw;color:#FBE5B6">' + h.total + '<span style="font-size:1cqw;color:#A99CC6"> / ' + TOP.toLocaleString() + '</span></b><b style="font-size:1.1cqw;color:' + c[0] + '">' + esc(h.house) + '</b><span style="font-size:.85cqw;color:#A99CC6">' + esc(h.who) + '</span></div>';
+      + '<b style="font-family:Alegreya,serif;font-size:2.1cqw;color:#FBE5B6">' + h.total + '<span style="font-size:1cqw;color:#A99CC6"> / ' + TOP.toLocaleString() + '</span></b><b style="font-size:1.1cqw;color:' + (HOUSE_TXT[h.house] || c[0]) + '">' + esc(h.house) + '</b><span style="font-size:.85cqw;color:#A99CC6">' + esc(h.who) + '</span></div>';
   }).join('');
   $('prizeText').textContent = st.prize ? 'This week: ' + st.prize + '.' : '';
   var best = st.houses.slice().sort(function (a, b) { return b.total - a.total; })[0];
@@ -1803,6 +1803,7 @@ var BADGE_WHY = '<p><b>1. Surprise him.</b> Give a badge after you catch him doi
   + '<p><b>4. Name who he is becoming.</b> Badges are names (Owl Keeper, Keeper of Keys), not tasks. Young children asked to "be a helper" helped more than kids asked "to help."<i>Bryan, Master &amp; Walton, 2014</i> One caution: a later study found that "helper" talk can sting after a child tries and fails, so pair it with "it is okay to try again."<i>Foster-Hanson, Cimpian, Leshin &amp; Rhodes, 2020</i></p>'
   + '<p><b>5. Keep them rare.</b> About one badge every few weeks per boy keeps each one special. The Wizard\'s Hat at 6 badges marks real growth over months.</p>';
 var SHAPE = { char: ['polygon(50% 0, 100% 14%, 100% 56%, 50% 100%, 0 56%, 0 14%)', "Who I'm becoming"], learn: ['circle(50% at 50% 50%)', 'What I can do'], trust: ['polygon(50% 0, 100% 50%, 50% 100%, 0 50%)', 'Trust'], mile: ['polygon(25% 2%, 75% 2%, 100% 50%, 75% 98%, 25% 98%, 0 50%)', 'Milestone'] };
+var HOUSE_TXT = { Gryffindor: '#F6C766', Ravenclaw: '#A9C2F5', Hufflepuff: '#F6D04D', Slytherin: '#86DDA2' };
 var HOUSE = { Gryffindor: ['#B3262A', '#D9A441', 'Brave and daring'], Ravenclaw: ['#1C3E86', '#B8C4D6', 'Wise and curious'], Hufflepuff: ['#E0B12E', '#2A2A2A', 'Loyal and kind'], Slytherin: ['#1D6B3A', '#C0C0C0', 'Clever and determined'] };
 var SORTQ = [['Which would you rather do?', ['Go on a brave adventure', 'Solve a tricky puzzle', 'Help a friend in need', 'Win a big race']], ['Pick a magical creature', ['A golden lion', 'A wise eagle', 'A loyal badger', 'A clever serpent']], ['What matters most to you?', ['Being brave', 'Being smart', 'Being kind', 'Being the best']]];
 S.badgeSel = 0; S.favSel = null; S.sortStep = 0;
@@ -1976,7 +1977,7 @@ function renderProfile() {
   $('profWand').textContent = b.wand ? 'Wand: ' + b.wand : 'No wand yet. Visit the Wand Shop!';
   $('profGal').textContent = (b.galleons || 0).toLocaleString();
   $('profGoal').textContent = b.goalFor ? 'Saving for: ' + b.goalFor + (b.goal ? ' · ' + b.galleons + ' of ' + b.goal : '') : 'Spend them or save them for something big.';
-  $('sortText').innerHTML = b.sorted ? 'The Hat has spoken: you belong in <b style="color:' + (b.house === 'Gryffindor' ? '#F6C766' : c[1]) + '">' + esc(b.house) + '</b>!' : 'You haven\'t been sorted yet. Put on the Hat and find your house!';
+  $('sortText').innerHTML = b.sorted ? 'The Hat has spoken: you belong in <b style="color:' + (HOUSE_TXT[b.house] || '#F6C766') + '">' + esc(b.house) + '</b>!' : 'You haven\'t been sorted yet. Put on the Hat and find your house!';
   $('sortAgain').textContent = b.sorted ? 'Visit the Sorting Hat again' : 'Begin the Sorting Ceremony';
   function tile(x, i) {
     var on = have.indexOf(x[0]) >= 0 || (x[1] === 'mile' && n >= 6), sh = SHAPE[x[1]][0];
@@ -2018,7 +2019,7 @@ function diveFill(pick) {
   if (pick.video) {
     m.innerHTML = '<video src="' + pick.video + '" poster="' + src + '" playsinline title="Tap to pause or play"></video>';
     var v = m.querySelector('video'); v.onclick = function () { if (v.muted) { v.muted = false; v.play(); } else if (v.paused) v.play(); else v.pause(); };
-    var sv = document.querySelector('#pensPic video'); if (sv && sv.currentTime > 0.3 && sv.currentTime < sv.duration - 0.3) { var st = sv.currentTime; v.addEventListener('loadedmetadata', function () { try { v.currentTime = st; } catch (e) {} }, { once: true }); }
+    var sv = document.querySelector('#pensPic video'); if (sv && sv.currentTime > 0.3 && sv.currentTime < sv.duration - 0.3) { var st = sv.currentTime; v.addEventListener('playing', function () { vidSeek(v, st - v.currentTime); }, { once: true }); }
   } else m.innerHTML = src ? '<img src="' + src + '" alt="">' : '';
   $('diveCap').textContent = pick.caption || (pick.video ? '🎬 Tap or press Space to pause · ← → skip 10 seconds' : '');
 }
@@ -2071,9 +2072,24 @@ document.addEventListener('keydown', function (e) {
   var v = S.diving ? document.querySelector('#dive .dvMem video') : (S.view === 'profile' ? document.querySelector('#pensPic video') : null);
   if (!v) return;
   if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); if (v.muted) v.muted = false; if (v.paused) v.play().catch(function () {}); else v.pause(); }
-  else if (e.key === 'ArrowRight') { e.preventDefault(); v.currentTime = Math.min((v.duration || 1e9) - 0.1, v.currentTime + 10); pensSeekNote('⏩ 10 seconds'); }
-  else if (e.key === 'ArrowLeft') { e.preventDefault(); v.currentTime = Math.max(0, v.currentTime - 10); pensSeekNote('⏪ 10 seconds'); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); vidSeek(v, 10); pensSeekNote('⏩ 10 seconds'); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); vidSeek(v, -10); pensSeekNote('⏪ 10 seconds'); }
 });
+/* Google's album videos can't jump to a spot (any jump snaps to the start), so we zoom there:
+   to rewind we restart and race forward, muted, at 8x until we reach the spot; to skip ahead we race forward. */
+function vidSeek(v, delta) {
+  var dur = v.duration || 0, from = v.__target != null ? v.__target : v.currentTime;
+  var target = Math.max(0, Math.min(dur ? dur - 0.3 : from + delta, from + delta));
+  var canJump = false; try { for (var i = 0; i < v.seekable.length; i++) if (target >= v.seekable.start(i) && target <= v.seekable.end(i)) canJump = true; } catch (e) {}
+  if (canJump) { v.currentTime = target; return; }
+  if (v.__racing) { v.__target = target; if (target < v.currentTime) v.currentTime = 0; return; }
+  var wasMuted = v.muted, wasPaused = v.paused; v.__racing = true; v.__target = target;
+  if (target < v.currentTime) v.currentTime = 0;
+  v.muted = true; v.playbackRate = 8; v.play().catch(function () {});
+  var iv = setInterval(function () { var left = v.__target - v.currentTime; if (left < 2) v.playbackRate = 2; if (left <= 0.05 || v.ended) done(); }, 20);
+  function done() { clearInterval(iv); v.playbackRate = 1; v.muted = wasMuted; v.__racing = false; v.__target = null; if (wasPaused) v.pause(); }
+  setTimeout(function () { if (v.__racing) done(); }, 15000);
+}
 function pensSeekNote(t) {
   var cap = S.diving ? $('diveCap') : $('pensCap'), old = cap.dataset.keep || cap.textContent; cap.dataset.keep = old; cap.textContent = t;
   clearTimeout(S.seekT); S.seekT = setTimeout(function () { cap.textContent = cap.dataset.keep || ''; delete cap.dataset.keep; }, 900);
@@ -2358,7 +2374,7 @@ function openSorting() {
       w.classList.remove('on');
       setTimeout(function () {
         if (!alive()) return;
-        w.className = 'cwhisper on shout'; w.style.color = ({ Gryffindor: '#F6C766', Ravenclaw: '#A9C2F5', Hufflepuff: '#F6D04D', Slytherin: '#86DDA2' })[b.house] || '#F6C766'; w.textContent = b.house.toUpperCase() + '!';
+        w.className = 'cwhisper on shout'; w.style.color = HOUSE_TXT[b.house] || '#F6C766'; w.textContent = b.house.toUpperCase() + '!';
         var r = $('stage').getBoundingClientRect(), s = $('cAv').getBoundingClientRect();
         for (var n = 0; n < 4; n++) setTimeout(function () { emit(s.left + s.width / 2 - r.left, s.top + s.height / 2 - r.top, 40, true, false, [c[0], c[1], '#FFF1C4']); }, n * 260);
         $('cCta').innerHTML = '<p style="margin:0 0 .6cqw;font-size:1.6cqw;width:100%;position:absolute;bottom:4.2cqw">' + esc(c[2]) + '. Welcome to ' + esc(b.house) + '!</p><button class="btn" id="sortDone">Join my house!</button>';
