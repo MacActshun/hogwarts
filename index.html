@@ -947,7 +947,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-24-2320';
+var APP_VER = '2026-12-24-2340';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1582,7 +1582,7 @@ function whoMatchesC(who, name) { who = String(who || 'Kids'); return who.split(
 function weekPlanBox(p) {
   var plans = p.weekPlans || [], boys = p.boys.map(function (b) { return b.name; }), days = [], d = new Date();
   for (var i = 0; i < 14; i++) { var x = new Date(d); x.setDate(d.getDate() + i); days.push([pDateKey(x), i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : x.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })]); }
-  return '<div class="addbox"><p class="addh">🗓 This week\'s plans</p><p class="note" style="margin:0 0 6px"><span class="where">📍 Great Hall › Daily Prophet › This Week</span> Events on the Family Google Calendar show up there too.</p>'
+  return '<div class="addbox"><p class="addh">🗓 This week\'s plans</p><p class="note" style="margin:0 0 6px"><span class="where">📍 Great Hall › Daily Prophet › This Week</span> Events on the Family Google Calendar show up there too, within 5 minutes. <button class="pb mini" id="calRefresh" title="Read the Google Calendar again right now">🔄 Refresh calendar</button></p>'
     + (plans.length ? plans.map(function (w) { return '<div class="pend"><span class="rs"><b>' + esc(w.day ? new Date(w.day + 'T12:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) : '') + '</b>' + (w.time ? ' · ' + esc(w.time) : '') + ' · ' + esc(w.what) + (w.who ? ' <span style="color:#CFC3E0">(' + esc(w.who) + ')</span>' : '') + '</span><button class="pb mini" data-wdel="' + w.row + '" data-wwhat="' + esc(w.what) + '" title="Take this off the Daily Prophet">Remove</button></div>'; }).join('') : '<p class="note" style="margin:0 0 6px">No plans yet.</p>')
     + '<label class="l">What\'s happening</label><input id="wWhat" class="pin" placeholder="Grandma comes for dinner">'
     + '<div class="grid2"><div><label class="l">Day</label><select id="wDay" class="pin">' + optList(days, days[0][0]) + '</select></div><div><label class="l">Time (optional)</label><input id="wTime" class="pin" placeholder="6:00 PM"></div></div>'
@@ -1863,6 +1863,7 @@ $('office').addEventListener('click', function (e) {
     prun('addWeekPlan', [$('wDay').value, $('wTime').value.trim(), $('wWhat').value.trim(), $('wWho').value], 'Added to the Daily Prophet');
   }
   else if (t.dataset.wdel) prun('delWeekPlan', [Number(t.dataset.wdel), t.dataset.wwhat], 'Removed from the Daily Prophet');
+  else if (t.id === 'calRefresh') { prun('refreshCalendar', [], 'Calendar refreshed. Reload a castle page to see it.'); }
   else if (t.id === 'stSave' || t.id === 'stClear') {
     var clr = t.id === 'stClear', sv = [['Prophet headline', clr ? '' : $('sHead').value.trim()], ['Prophet byline', clr ? '' : $('sBy').value.trim()], ['Prophet story', clr ? '' : $('sStory').value.trim()], ['Prophet story shows until', clr ? '' : $('sUntil').value]];
     t.classList.add('busy'); ptoast(clr ? 'Clearing the front page…' : 'Sending it to the printing press…', 'wait');
