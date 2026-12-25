@@ -957,7 +957,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-25-1220';
+var APP_VER = '2026-12-25-1245';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1487,14 +1487,15 @@ var OFFICE_TABS = [
   ['help', '❓', 'Help', 'Quick answers. Tap any question.', null]
 ];
 var OFFICE_CARDS = [
-  ['ok', 'Waiting for your OK', 'today'], ['moments', 'Badge moments', 'today'], ['argue', 'When brothers argue', 'today'], ['deed', 'Award a good deed', 'today'], ['screen', 'Screen time today', 'today'],
+  ['ok', 'Waiting for your OK', 'today'], ['energy', 'Energy drain', 'today'], ['moments', 'Badge moments', 'today'], ['argue', 'When brothers argue', 'today'], ['deed', 'Award a good deed', 'today'], ['screen', 'Screen time today', 'today'],
   ['owlpost', 'Owl Post letters', 'owlery'], ['duty', 'Add a job for the boys', 'owlery'], ['mine', 'Dad &amp; Mom', 'owlery'],
   ['prophet', 'The Daily Prophet', 'today'], ['cup', 'The House Cup', 'hall'], ['recent', 'Recent points', 'hall'],
   ['classes', 'Class websites', 'classes'], ['quests', 'Room of Requirement quests', 'ror'], ['games', 'Games &amp; unlockables', 'ror'],
   ['wand', 'The Wand Shop', 'profiles'], ['sort', 'The Sorting Hat', 'profiles'], ['photos', 'Photos &amp; Pensieve', 'profiles'], ['badges', 'Badges', 'profiles'], ['book', 'Badge Book', 'profiles'], ['hints', 'Hogwarts Hints', 'profiles'], ['codes', 'Secret codes', 'profiles']
 ];
-var OFFICE_ICON = { owlpost: '✉️', moments: '⚔️', book: '📖', hints: '💡', ok: '✅', deed: '⭐', argue: '🤝', screen: '📺', mine: '🧹', duty: '📝', cup: '🏆', recent: '↩️', prophet: '📰', quests: '🗝️', games: '🔓', classes: '📚', wand: '🪄', sort: '🎩', badges: '🏅', codes: '🔑', photos: '🖼' };
+var OFFICE_ICON = { energy: '⚡', owlpost: '✉️', moments: '⚔️', book: '📖', hints: '💡', ok: '✅', deed: '⭐', argue: '🤝', screen: '📺', mine: '🧹', duty: '📝', cup: '🏆', recent: '↩️', prophet: '📰', quests: '🗝️', games: '🔓', classes: '📚', wand: '🪄', sort: '🎩', badges: '🏅', codes: '🔑', photos: '🖼' };
 var OFFICE_HELP = {
+  energy: ['Gives Dad\'s or Mom\'s house points when the boys\' choices cost you time and energy.', 'The points and the reason show in the House Cup and Recent points, so it\'s clear you earned them.', 'Pick who, how many points and why. Optionally pick which boy, and give him a no-points energy-back job.'],
   owlpost: ['Shows every Owl Post letter the family sends, with what they wrote.', 'Letters pop up on the person\'s castle page and stay in Owlery › Letters for you.', 'Just read. Readers type real letters; Ethan and Jack tap pictures of what someone did.'],
   moments: ['Logs a real moment toward a badge quest (Neville\'s Remembrall for resilience, Dobby\'s Sock for kindness), and checks moments the brothers spotted.', 'Each moment becomes a line on his story scroll in Profile › Badge quests, and his sword or sock fills in. When he reaches a level, it waits here for the Feast.', 'Pick the boy, the badge and the move, type one line about what happened, and tap Log it. Use the "Say it like this" words out loud. At the Sunday Feast, read his scroll aloud and tap Award it.'],
   book: ['The list of badge quests and the rules for each one.', 'Each badge shows as a quest in Profile › Badge quests, with its claim, moves and progress.', 'Tap Edit to change one, or New badge to add one. Levels are three numbers: moments, different moves, days. Kindness badges should never earn points.'],
@@ -1642,7 +1643,7 @@ function weekPlanBox(p) {
 function officeTyping() {
   var a = document.activeElement; if (a && $('office').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return true;
   if (P.bkEdit) return true;
-  return (P.qEdit ? ['qTitle'] : []).concat(P.cEdit ? ['cName'] : [], ['cName', 'cLink', 'cNote', 'gName', 'gLink', 'phAlbum', 'mNote', 'hText', 'sStory']).concat(['dDuty', 'qTitle', 'qDesc', 'qLink', 'qKind', 'mTask', 'wWhat', 'wTime']).some(function (id) { var e = document.getElementById(id); return e && e.value.trim(); });
+  return (P.qEdit ? ['qTitle'] : []).concat(P.cEdit ? ['cName'] : [], ['cName', 'cLink', 'cNote', 'gName', 'gLink', 'phAlbum', 'mNote', 'hText', 'sStory', 'enWhyTxt', 'enJobTxt']).concat(['dDuty', 'qTitle', 'qDesc', 'qLink', 'qKind', 'mTask', 'wWhat', 'wTime']).some(function (id) { var e = document.getElementById(id); return e && e.value.trim(); });
 }
 function refreshOffice(force) {
   if (!S.pin || $('office').style.display === 'none' || !$('parent').classList.contains('on')) return;
@@ -1688,6 +1689,19 @@ function renderOffice(p) {
   h += '<div class="pp"><h2>Screen time today</h2><p class="note">Stop timer ends a running timer and its alarm. Revive lets a boy use one again today.</p>'
     + '<div style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><span style="flex:1;font-weight:800">Beep on this parent page when time is up</span><button class="pb' + (pMuted() ? '' : ' on') + '" id="muteGo" title="Only changes this phone or computer. The boys\' Chromebooks always beep.">' + (pMuted() ? '🔕 Muted' : '🔔 On') + '</button></div><p class="note" style="margin:0 0 8px">This only changes this device. The boys\' Chromebooks still beep.</p>'
     + (scrT.length ? scrT.map(function (s) { return '<div class="pend"><span class="rs"><b>' + esc(s.boy) + '</b> · ' + esc(s.name) + ' · ' + (s.off ? 'off at ' + esc(s.off) + (s.onTime === 'Yes' ? ' (on time)' : s.onTime === 'Parent stopped' ? ' (you stopped it)' : ' (late)') : 'timer running') + '</span>' + (s.off ? '' : '<button class="pb" data-stopb="' + esc(s.boy) + '" title="End this timer and stop his alarm. No points for it.">Stop timer</button> ') + '<button class="pb" data-revb="' + esc(s.boy) + '" data-revn="' + esc(s.name) + '" title="Let him use this screen again today">Revive</button></div>'; }).join('') : '<p style="margin:4px 0 0;color:#CFC3E0">No screen time used yet today.</p>') + screenLimitRows(p) + '</div>';
+  /* Energy drain (Love and Logic): when the boys' choices cost a parent time and energy, the parent's house earns the points. */
+  var kidsE = boys.filter(function (b) { return !/^(mom|dad)$/i.test(b); }), ph = p.parentHouses || {};
+  P.enWho = P.enWho || 'Dad'; P.enPts = P.enPts || 10; if (P.enJob == null) P.enJob = true;
+  var EN_WHY = ['Did their chore for them', 'Handled an argument', 'Reminded 3+ times', 'Cleaned up their mess', 'Bedtime battle', 'Pushed them through their jobs'];
+  h += '<div class="pp"><h2>Energy drain</h2><p class="note">"Oh, bummer. That took a lot of my energy." When the boys\' choices make extra work for you, <b>your</b> house earns the points, not Gryffindor. The reason shows in the House Cup, so everyone can see who earned them.</p>'
+    + '<label class="l">Who earned them</label><div class="chips">' + ['Dad', 'Mom'].map(function (w) { return '<button class="pb mini' + (P.enWho === w ? ' on' : '') + '" data-enwho="' + w + '">' + w + ' · ' + esc(ph[w] || (w === 'Mom' ? 'Ravenclaw' : 'Hufflepuff')) + '</button>'; }).join('') + '</div>'
+    + '<label class="l">Points</label><div class="chips">' + [5, 10, 15, 20, 25].map(function (n) { return '<button class="pb mini' + (P.enPts === n ? ' on' : '') + '" data-enpts="' + n + '">+' + n + '</button>'; }).join('') + '</div>'
+    + '<label class="l">Reason</label><div class="chips">' + EN_WHY.map(function (w) { return '<button class="pb mini' + (P.enWhy === w ? ' on' : '') + '" data-enwhy="' + esc(w) + '">' + esc(w) + '</button>'; }).join('') + '</div>'
+    + '<input id="enWhyTxt" class="pin" placeholder="Or type your own reason" value="' + esc(P.enWhyTxt || '') + '" style="margin-top:6px">'
+    + '<label class="l">Because of (optional)</label><div class="chips">' + kidsE.concat(['Everyone']).map(function (b) { return '<button class="pb mini' + (P.enBoy === b ? ' on' : '') + '" data-enboy="' + esc(b) + '">' + esc(b) + '</button>'; }).join('') + '</div>'
+    + (P.enBoy && P.enBoy !== 'Everyone' ? '<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" id="enJob"' + (P.enJob ? ' checked' : '') + '> Give ' + esc(P.enBoy) + ' an energy-back job (no points)</label>'
+      + (P.enJob ? '<input id="enJobTxt" class="pin" style="margin-top:6px" value="' + esc(P.enJobTxt || ('Give ' + P.enWho + ' energy back: do one of ' + P.enWho + '\'s jobs')) + '">' : '') : '')
+    + '<div style="height:8px"></div><button class="pb main" id="enGo">Add +' + P.enPts + ' to ' + esc(ph[P.enWho] || P.enWho) + '</button></div>';
   h += '<div class="pp"><h2>When brothers argue</h2><p class="note">Pick who argued and who was hurt, then choose one fix.</p>'
     + '<div class="argpick"><span>Argued</span><div class="chips">' + boys.map(function (b) { return '<button class="pb mini' + (b === P.argBoy ? ' on' : '') + '" data-arg="' + esc(b) + '">' + esc(b) + '</button>'; }).join('') + '</div>'
     + '<span>Was hurt</span><div class="chips">' + boys.map(function (b) { return '<button class="pb mini' + (b === P.hurtBoy ? ' on' : '') + (b === P.argBoy ? ' dim' : '') + '" data-hurt="' + esc(b) + '"' + (b === P.argBoy ? ' title="' + esc(b) + ' is picked as the one who argued. Tap to switch them around."' : '') + '>' + esc(b) + '</button>'; }).join('') + '</div></div>'
@@ -1853,7 +1867,7 @@ function renderOffice(p) {
   $('office').innerHTML = h;
   arrangeOffice(p);
 }
-$('office').addEventListener('change', function (e) { var t = e.target; if (t.id === 'mBadge') { P.mBadge = t.value; renderOffice(P.data); return; } if (t.dataset && t.dataset.glock) { var g0 = (P.data.gameList || []).filter(function (g) { return g.row === Number(t.dataset.glock); })[0]; if (!g0) return; P.lastBtn = null; prun('saveGame', [g0.row, g0.name, g0.name, g0.link, g0.who, t.value], t.value ? g0.name + ' now unlocks with ' + t.value : g0.name + ' is open to play'); return; } if (t.id === 'rsBoy') { P.rsBoy = t.value; return; } if (t.dataset && t.dataset.limb) { P.lastBtn = null; prun('setScreenLimit', [t.dataset.limb, t.dataset.lims, Number(t.value)], t.dataset.limb + '\'s ' + t.dataset.lims + ' is now ' + t.value + ' minutes'); return; } if (t.dataset && t.dataset.house) prun('setHouse', [t.dataset.house, t.value], t.dataset.house + ' will be sorted into ' + t.value); });
+$('office').addEventListener('change', function (e) { var t = e.target; if (t.id === 'enWhyTxt') { P.enWhyTxt = t.value; return; } if (t.id === 'enJobTxt') { P.enJobTxt = t.value; return; } if (t.id === 'enJob') { P.enJob = t.checked; renderOffice(P.data); return; } if (t.id === 'mBadge') { P.mBadge = t.value; renderOffice(P.data); return; } if (t.dataset && t.dataset.glock) { var g0 = (P.data.gameList || []).filter(function (g) { return g.row === Number(t.dataset.glock); })[0]; if (!g0) return; P.lastBtn = null; prun('saveGame', [g0.row, g0.name, g0.name, g0.link, g0.who, t.value], t.value ? g0.name + ' now unlocks with ' + t.value : g0.name + ' is open to play'); return; } if (t.id === 'rsBoy') { P.rsBoy = t.value; return; } if (t.dataset && t.dataset.limb) { P.lastBtn = null; prun('setScreenLimit', [t.dataset.limb, t.dataset.lims, Number(t.value)], t.dataset.limb + '\'s ' + t.dataset.lims + ' is now ' + t.value + ' minutes'); return; } if (t.dataset && t.dataset.house) prun('setHouse', [t.dataset.house, t.value], t.dataset.house + ' will be sorted into ' + t.value); });
 $('office').addEventListener('click', function (e) {
   var t = e.target.closest('button'); if (!t) return; P.lastBtn = t;
   if (t.dataset.ptab) { setOfficeTab(t.dataset.ptab); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
@@ -1920,6 +1934,20 @@ $('office').addEventListener('click', function (e) {
     prun('addWeekPlan', [$('wDay').value, $('wTime').value.trim(), $('wWhat').value.trim(), $('wWho').value], 'Added to the Daily Prophet');
   }
   else if (t.dataset.wdel) prun('delWeekPlan', [Number(t.dataset.wdel), t.dataset.wwhat], 'Removed from the Daily Prophet');
+  else if (t.dataset.enwho) { P.enWho = t.dataset.enwho; P.enJobTxt = ''; renderOffice(P.data); }
+  else if (t.dataset.enpts) { P.enPts = Number(t.dataset.enpts); renderOffice(P.data); }
+  else if (t.dataset.enwhy) { P.enWhy = P.enWhy === t.dataset.enwhy ? '' : t.dataset.enwhy; P.enWhyTxt = ''; renderOffice(P.data); }
+  else if (t.dataset.enboy) { P.enBoy = P.enBoy === t.dataset.enboy ? '' : t.dataset.enboy; renderOffice(P.data); }
+  else if (t.id === 'enGo') {
+    var why = ($('enWhyTxt').value.trim() || P.enWhy || '').trim(); if (!why) { ptoast('Pick or type a reason first'); return; }
+    var house = (P.data.parentHouses || {})[P.enWho] || (P.enWho === 'Mom' ? 'Ravenclaw' : 'Hufflepuff'), boy = P.enBoy || '', job = boy && boy !== 'Everyone' && P.enJob && $('enJobTxt') ? $('enJobTxt').value.trim() : '';
+    var reason = '⚡ Energy drain: ' + why + (boy ? ' (' + boy + ')' : ''), pts = P.enPts, who = P.enWho;
+    t.classList.add('busy'); ptoast('Adding points for ' + house + '…', 'wait');
+    google.script.run.withSuccessHandler(function (pp) {
+      var finish = function (p2) { P.data = p2; t.classList.remove('busy'); P.enWhy = ''; P.enWhyTxt = ''; P.enBoy = ''; P.enJobTxt = ''; renderOffice(p2); ptoast('+' + pts + ' for ' + house + (job ? '. Energy-back job added for ' + boy + '.' : '')); };
+      if (job) google.script.run.withSuccessHandler(finish).addExtraDuty(S.pin, pDateKey(new Date()), boy, 'After school', job, 0, who); else finish(pp);
+    }).addPoints(S.pin, house, pts, reason, who);
+  }
   else if (t.id === 'owlMoreBtn') { P.owlMore = !P.owlMore; renderOffice(P.data); }
   else if (t.id === 'calRefresh') { prun('refreshCalendar', [], 'Calendar refreshed. Reload a castle page to see it.'); }
   else if (t.id === 'stSave' || t.id === 'stClear') {
