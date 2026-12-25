@@ -947,7 +947,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-24-2340';
+var APP_VER = '2026-12-25-1200';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1379,7 +1379,7 @@ document.addEventListener('click', function (e) {
   if (t.dataset.why) { S.shoutWhy = t.dataset.why; renderOwlery(); return; }
   if (t.id === 'shoutSend') {
     if (!S.shoutTo || !S.shoutWhy) { toast('Pick a brother and what he did first'); return; }
-    burstAt(t); toast('Your owl flew to ' + S.shoutTo + '!' + (S.st.auto ? ' +5 for ' + myHouse(S.shoutTo) : ' Dad or Mom will OK the +5.'));
+    burstAt(t); var firstOwl = !((S.st.owl && S.st.owl.sentToday) || []).length; toast('Your owl flew to ' + S.shoutTo + '!' + (!firstOwl ? ' (Today\'s owl points are already earned. This one is just for kindness.)' : S.st.auto ? ' +5 for ' + myHouse(S.shoutTo) : ' Dad or Mom will OK the +5.'));
     run('sendShoutout', [S.boy, S.shoutTo, S.shoutWhy, $('shoutMsg').value.trim()], function (st) { S.st = st; S.shoutTo = S.shoutWhy = null; $('shoutMsg').value = ''; render(); });
     return;
   }
