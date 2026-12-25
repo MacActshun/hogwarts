@@ -226,6 +226,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 .phead{margin:.6cqw 0 0;text-align:center;font-family:'Old Standard TT',serif;font-weight:700;font-size:2cqw;line-height:1.05;text-transform:uppercase;letter-spacing:.02em}
 .pdeck{margin:.25cqw 0 .5cqw;text-align:center;font-style:italic;font-size:1cqw;border-bottom:1px solid #231B12;padding-bottom:.45cqw}
 .pcols{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:0}
+.pstory{border-bottom:1px solid #231B12;padding:.2cqw 0 .6cqw;margin-bottom:.5cqw}.pstory .pby{text-align:center;font-size:.9cqw;font-style:italic;margin:0 0 .4cqw;letter-spacing:.04em}.pstory .ptext{column-count:2;column-gap:1.4cqw;column-rule:1px solid rgba(35,27,18,.35)}.pstory .ptext p{margin:0 0 .45cqw;font-size:1cqw;line-height:1.35;text-align:justify;break-inside:avoid-column}.pstory .ptext p:first-child::first-letter{float:left;font-size:2.6cqw;line-height:.85;padding:.15cqw .25cqw 0 0;font-weight:700}.pstory.short .ptext{column-count:1}.pstory .pmore{display:block;margin:.3cqw auto 0;font:700 .95cqw 'Old Standard TT',serif;background:none;border:1px solid #231B12;border-radius:.3cqw;padding:.2cqw .8cqw;cursor:pointer;color:#231B12}.pstory.clip .ptext{max-height:16cqw;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent)}
 .pcols section{padding:0 .8cqw;border-left:1px solid #8A7B62}
 .pcols section:first-child{padding-left:0;border-left:0}
 .pcols section:last-child{padding-right:0}
@@ -724,6 +725,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
       </div>
       <h3 class="phead" id="pHead"></h3>
       <p class="pdeck" id="pDeck"></p>
+      <div class="pstory" id="pStory" style="display:none"></div>
       <div class="pcols">
         <section><h4>This Week at Our House</h4><div id="pWeek"></div></section>
         <section><h4>What Our Family Showed</h4><div id="deeds"></div><h4 style="margin-top:.8cqw">The Kindness Wall</h4><div id="pWall"></div></section>
@@ -945,7 +947,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-24-1310';
+var APP_VER = '2026-12-24-2320';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1173,6 +1175,19 @@ function renderOwlery() {
   $('shoutMsg').style.display = (boyObj().view === 'Pictures') ? 'none' : '';
   $('shoutWhy').innerHTML = ['Helped me', 'Cheered me on', 'Shared with me', 'Was kind', 'Played with me', 'Said sorry', 'Was brave', 'Included me'].map(function (w) { return '<button class="chip' + (S.shoutWhy === w ? ' on' : '') + '" data-why="' + w + '">' + w + '</button>'; }).join('');
 }
+/* The front-page story Dad or Mom wrote. Short stories sit in one column; long ones get two columns and a "Read the whole story" button. */
+function storyHtml(t) { return esc(t).replace(/\*([^*\n]+)\*/g, '<i>$1</i>'); }
+function renderStory(pr) {
+  var el = $('pStory'); if (!el) return;
+  if (!pr || !pr.show) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  if (pr.head) $('pHead').textContent = pr.head;
+  var paras = String(pr.story || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(String);
+  var len = paras.join(' ').length, open = S.storyOpen === pr.head + len;
+  el.className = 'pstory' + (len < 320 ? ' short' : '') + (len > 900 && !open ? ' clip' : '');
+  el.innerHTML = (pr.by ? '<p class="pby">' + storyHtml(pr.by) + '</p>' : '') + (paras.length ? '<div class="ptext">' + paras.map(function (x) { return '<p>' + storyHtml(x) + '</p>'; }).join('') + '</div>' : '')
+    + (len > 900 ? '<button class="pmore" data-story="' + esc(pr.head + len) + '">' + (open ? 'Fold the paper back up' : 'Read the whole story') + '</button>' : '');
+  el.style.display = '';
+}
 function renderHall() {
   var st = S.st, cols = { Gryffindor: ['#E8433A', '#8E1B1B'], Ravenclaw: ['#4F86E8', '#1C3E86'], Hufflepuff: ['#F6D04D', '#B8860B'], Slytherin: ['#3FB56A', '#14532D'] };
   var TOP = st.hourTop || 1500;
@@ -1192,6 +1207,7 @@ function renderHall() {
   var gry = 0, sly = 0, mh = myHouse(); st.houses.forEach(function (x) { if (x.house === mh) gry = x.total; if (x.house === 'Slytherin') sly = x.total; });
   var daysLeft = Math.max(0, 5 - st.dayIndex);
   $('pHead').textContent = !best ? 'Welcome to Hogwarts' : best.house === 'Slytherin' ? 'Slytherin Sneaks Ahead!' : best.house + ' Leads the House Cup!';
+  renderStory(st.prophet);
   $('pDeck').textContent = (gry >= sly ? mh + ' is ' + (gry - sly) + ' points ahead of Slytherin' : mh + ' trails Slytherin by ' + (sly - gry) + ' points') + (daysLeft ? ' with ' + daysLeft + (daysLeft === 1 ? ' day' : ' days') + ' until the Cup is awarded.' : '. The Cup is awarded this Saturday!');
   var wk = st.week || [], wd = st.weekDays || [];
   $('pWeek').innerHTML = wd.map(function (k, i) {
@@ -1576,7 +1592,7 @@ function weekPlanBox(p) {
 function officeTyping() {
   var a = document.activeElement; if (a && $('office').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return true;
   if (P.bkEdit) return true;
-  return (P.qEdit ? ['qTitle'] : []).concat(P.cEdit ? ['cName'] : [], ['cName', 'cLink', 'cNote', 'gName', 'gLink', 'phAlbum', 'mNote', 'hText']).concat(['dDuty', 'qTitle', 'qDesc', 'qLink', 'qKind', 'mTask', 'wWhat', 'wTime']).some(function (id) { var e = document.getElementById(id); return e && e.value.trim(); });
+  return (P.qEdit ? ['qTitle'] : []).concat(P.cEdit ? ['cName'] : [], ['cName', 'cLink', 'cNote', 'gName', 'gLink', 'phAlbum', 'mNote', 'hText', 'sStory']).concat(['dDuty', 'qTitle', 'qDesc', 'qLink', 'qKind', 'mTask', 'wWhat', 'wTime']).some(function (id) { var e = document.getElementById(id); return e && e.value.trim(); });
 }
 function refreshOffice(force) {
   if (!S.pin || $('office').style.display === 'none' || !$('parent').classList.contains('on')) return;
@@ -1768,7 +1784,14 @@ function renderOffice(p) {
   h += '<div class="pp"><h2>Add a job for the boys</h2><p class="note">A one-time job for today or tomorrow. It shows on his Owlery list.</p><label class="l">Duty</label><input id="dDuty" class="pin" placeholder="Eat all of your lunch"><div class="grid2"><div><label class="l">Who</label><select id="dWho" class="pin">' + boys.concat(['Everyone']).map(function (b) { return '<option' + (P.dutyBoy === b ? ' selected' : '') + '>' + esc(b) + '</option>'; }).join('') + '</select></div><div><label class="l">When</label><select id="dDay" class="pin"><option value="today">Today</option><option value="tomorrow">Tomorrow</option></select></div></div>'
     + '<div class="grid2"><div><label class="l">Time</label><select id="dTime" class="pin"><option>Before school</option><option selected>After school</option><option>After dinner</option><option>Saturday morning</option></select></div><div><label class="l">Points</label><input id="dPts" class="pin" type="number" value="10"></div></div><div style="height:10px"></div><button class="pb main" id="dAdd">Send it by owl</button>'
     + '<p class="note" style="margin-top:10px">Everyday chores, Keeper jobs and point values live in the <a href="' + p.sheetUrl + '" target="_blank" style="color:#F6DDA4">Family Data sheet</a>, Everyday Duties tab.</p></div>';
-  h += '<div class="pp"><h2>The Daily Prophet &amp; owl letter</h2><p class="note">Changes show on the boys\' pages as soon as you save. The 📍 under each box says where they see it.</p>' + weekPlanBox(p) + '<div class="addbox"><p class="addh">🧩 Riddle, owl letter and prize</p><label class="l">Riddle <span class="where">📍 Great Hall › Daily Prophet › Riddle of the Day</span></label><input id="sRiddle" class="pin" value="' + esc(p.riddle) + '"><label class="l">Answer <span class="where">📍 same spot, hidden until he taps Reveal the answer</span></label><input id="sAnswer" class="pin" value="' + esc(p.answer) + '"><label class="l">Secret owl letter (blank for none) <span class="where">📍 Owlery › the gold "An owl has arrived" card</span></label><textarea id="sLetter" class="pin" style="min-height:80px;padding:10px">' + esc(p.letter) + '</textarea><label class="l">This week\'s prize <span class="where">📍 Great Hall › under the House Cup, and in the Daily Prophet</span></label><input id="sPrize" class="pin" value="' + esc(p.prize) + '"><div style="height:10px"></div><button class="pb main" id="sSave">Save</button></div></div>';
+  h += '<div class="pp"><h2>The Daily Prophet &amp; owl letter</h2><p class="note">Changes show on the boys\' pages as soon as you save. The 📍 under each box says where they see it.</p>' + weekPlanBox(p) + '<div class="addbox"><p class="addh">📰 Front-page story</p><p class="note" style="margin:0 0 6px">Your own headline and article. Leave the headline blank to use the House Cup headline. Short stories show in one column; long ones get two columns and a "Read the whole story" button. Put *stars* around words for <i>italics</i>.</p>'
+    + '<label class="l">Headline <span class="where">📍 Great Hall › Daily Prophet › big headline</span></label><input id="sHead" class="pin" value="' + esc((p.prophet || {}).head || '') + '">'
+    + '<label class="l">Byline</label><input id="sBy" class="pin" placeholder="by Rita Skeeter" value="' + esc((p.prophet || {}).by || '') + '">'
+    + '<label class="l">Story (a blank line starts a new paragraph)</label><textarea id="sStory" class="pin" style="min-height:140px;padding:10px">' + esc((p.prophet || {}).story || '') + '</textarea>'
+    + '<label class="l">Show until (blank = until you clear it)</label><input id="sUntil" type="date" class="pin" value="' + esc((p.prophet || {}).until || '') + '">'
+    + ((p.prophet || {}).head || (p.prophet || {}).story ? '<p class="note" style="margin:4px 0 0">' + ((p.prophet || {}).show ? '🟢 On the front page now.' : '⚪ Not showing (its last day has passed).') + '</p>' : '')
+    + '<div style="height:8px"></div><button class="pb main" id="stSave">Save story</button> <button class="pb" id="stClear">Clear story</button></div>'
+    + '<div class="addbox"><p class="addh">🧩 Riddle, owl letter and prize</p><label class="l">Riddle <span class="where">📍 Great Hall › Daily Prophet › Riddle of the Day</span></label><input id="sRiddle" class="pin" value="' + esc(p.riddle) + '"><label class="l">Answer <span class="where">📍 same spot, hidden until he taps Reveal the answer</span></label><input id="sAnswer" class="pin" value="' + esc(p.answer) + '"><label class="l">Secret owl letter (blank for none) <span class="where">📍 Owlery › the gold "An owl has arrived" card</span></label><textarea id="sLetter" class="pin" style="min-height:80px;padding:10px">' + esc(p.letter) + '</textarea><label class="l">This week\'s prize <span class="where">📍 Great Hall › under the House Cup, and in the Daily Prophet</span></label><input id="sPrize" class="pin" value="' + esc(p.prize) + '"><div style="height:10px"></div><button class="pb main" id="sSave">Save</button></div></div>';
   h += '<div class="pp"><h2>Recent points</h2>' + p.recent.map(function (r) { return '<div class="log"><span><b>' + (r.pts > 0 ? '+' : '') + r.pts + ' ' + esc(r.house) + '</b> · ' + esc(r.reason) + (r.boy ? ' · ' + esc(r.boy) : '') + '</span><button class="pb" style="min-height:34px;font-size:13px" data-undo="' + r.row + '" data-reason="' + esc(r.reason) + '">Undo</button></div>'; }).join('') + '</div>';
   h += '<p class="note" style="margin-top:16px;color:#A99CC6">Wands, houses, reading views and everything else: <a href="' + p.sheetUrl + '" target="_blank" style="color:#F6DDA4">open the Family Data sheet</a>.</p>';
   $('office').innerHTML = h;
@@ -1840,6 +1863,11 @@ $('office').addEventListener('click', function (e) {
     prun('addWeekPlan', [$('wDay').value, $('wTime').value.trim(), $('wWhat').value.trim(), $('wWho').value], 'Added to the Daily Prophet');
   }
   else if (t.dataset.wdel) prun('delWeekPlan', [Number(t.dataset.wdel), t.dataset.wwhat], 'Removed from the Daily Prophet');
+  else if (t.id === 'stSave' || t.id === 'stClear') {
+    var clr = t.id === 'stClear', sv = [['Prophet headline', clr ? '' : $('sHead').value.trim()], ['Prophet byline', clr ? '' : $('sBy').value.trim()], ['Prophet story', clr ? '' : $('sStory').value.trim()], ['Prophet story shows until', clr ? '' : $('sUntil').value]];
+    t.classList.add('busy'); ptoast(clr ? 'Clearing the front page…' : 'Sending it to the printing press…', 'wait');
+    (function nx(i) { if (i >= sv.length) { t.classList.remove('busy'); ptoast(clr ? 'Front page cleared' : 'Story is on the front page'); renderOffice(P.data); return; } google.script.run.withSuccessHandler(function (pp) { P.data = pp; nx(i + 1); }).saveSetting(S.pin, sv[i][0], sv[i][1]); })(0);
+  }
   else if (t.id === 'sSave') {
     var vals = [['Daily Prophet riddle', $('sRiddle').value], ['Riddle answer', $('sAnswer').value], ['Owl letter', $('sLetter').value], ["This week's prize", $('sPrize').value]];
     t.classList.add('busy'); ptoast('Saving… the owl is on its way', 'wait');
@@ -2592,6 +2620,7 @@ document.addEventListener('click', function (e) {
   var t = e.target.closest('button, a'); if (!t || !S.st) return;
   if (t.id === 'wandPill') { S.favSel = null; renderWandShop(); $('wsInfo').textContent = ''; $('wandShop').classList.add('on'); return; }
   if (t.id === 'sortPrompt' || t.id === 'sortAgain') { openSorting(); return; }
+  if (t.dataset && t.dataset.story != null) { S.storyOpen = S.storyOpen === t.dataset.story ? null : t.dataset.story; renderStory(S.st.prophet); return; }
   if (t.id === 'cereGo') { CERE.go && CERE.go(); return; }
   if (t.id === 'pensGo') { swirlMemory(); return; }
   var vb = t.closest && t.closest('.vial'); if (vb) { pourVial(vb.dataset.vial); return; }
