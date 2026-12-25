@@ -957,7 +957,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-25-1230';
+var APP_VER = '2026-12-25-1220';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1499,7 +1499,7 @@ var OFFICE_HELP = {
   moments: ['Logs a real moment toward a badge quest (Neville\'s Remembrall for resilience, Dobby\'s Sock for kindness), and checks moments the brothers spotted.', 'Each moment becomes a line on his story scroll in Profile › Badge quests, and his sword or sock fills in. When he reaches a level, it waits here for the Feast.', 'Pick the boy, the badge and the move, type one line about what happened, and tap Log it. Use the "Say it like this" words out loud. At the Sunday Feast, read his scroll aloud and tap Award it.'],
   book: ['The list of badge quests and the rules for each one.', 'Each badge shows as a quest in Profile › Badge quests, with its claim, moves and progress.', 'Tap Edit to change one, or New badge to add one. Levels are three numbers: moments, different moves, days. Kindness badges should never earn points.'],
   hints: ['Short tips that teach cleaning, kindness and courage.', 'One fades in every 12 seconds under "Dream · Learn · Explore · Grow" on the castle, and on the loading screen.', 'Type a hint with a reason, pick the kind and who sees it, then Add. 👁 hides or shows one.'],
-  ok: ['When a boy taps "I did it" on a chore, it lands here and waits.', 'Until you OK it, his chore shows a little hourglass. After you tap ✓ OK, the points are added to Gryffindor.', 'Peek to make sure it\'s really done, then tap ✓ OK. "Not yet" sends it back so he can try again. Tired of approving? Turn on Auto-approve and points count right away.'],
+  ok: ['When a boy taps "I did it" on a chore, it lands here and waits.', 'Until you OK it, his chore shows a little hourglass. After you tap ✓ OK, the points are added to Gryffindor.', 'Peek to make sure it\'s really done, then tap ✓ OK. "Not yet" sends it back so he can try again. "Done, no points" checks it off with no points, for when he only did it after being pushed. Tired of approving? Turn on Auto-approve and points count right away.'],
   deed: ['Gives a boy +10 for Gryffindor for something good you caught him doing.', 'It shows up in "What our family showed" in the Daily Prophet, with his name.', 'Tap the boy, then tap what he did. That\'s it. Wrong one? Undo it in Great Hall › Recent points.'],
   argue: ['Tools for when brothers fight. Pick who argued and who was hurt first.', 'Make it right: the job moves to his list and the hurt brother gets the points. Repair mission: a "say sorry and do something kind" job appears on his list. Calm-down corner: his whole screen turns into a breathing exercise and feelings check until he finishes.', 'Start gentle (Calm-down corner), then use Make it right or a Repair mission. Taking points away is the last resort.'],
   screen: ['Shows TV and Switch timers the boys started today.', 'When his timer ends, his Chromebook rings until he taps "I turned it off". On time = bonus points.', 'Stop timer ends a running timer and its alarm (no points). Revive lets him use that screen again today. Set each boy\'s minutes in "How long each boy gets" at the bottom.'],
@@ -1668,7 +1668,7 @@ function renderOffice(p) {
   h += '<div class="pp"><h2>Waiting for your OK' + (pend.length ? ' · ' + pend.length : '') + '</h2>'
     + '<p class="note">When a boy checks something off, it waits here. Check that it\'s really done, then tap ✓. Points count only after you OK them.</p>'
     + (pend.length ? pend.map(function (r) { return '<div class="pend"><span class="rs"><b>' + esc(r.boy || '') + '</b> · ' + esc(r.reason) + ' <span style="color:#F6C766;font-weight:900">+' + r.pts + '</span>' + (r.date !== p.today ? ' <span style="color:#CFC3E0">(' + esc(r.date) + ')</span>' : '') + '</span>'
-        + '<button class="pb ok" data-ok="' + r.row + '" data-ref="' + esc(r.ref) + '" title="It\'s done. Add the points to Gryffindor now.">✓ OK</button><button class="pb" data-no="' + r.row + '" data-ref="' + esc(r.ref) + '" title="Not done yet. Send it back to his list with no points.">Not yet</button></div>'; }).join('')
+        + '<button class="pb ok" data-ok="' + r.row + '" data-ref="' + esc(r.ref) + '" title="It\'s done. Add the points to Gryffindor now.">✓ OK</button><button class="pb" data-no="' + r.row + '" data-ref="' + esc(r.ref) + '" title="Not done yet. Send it back to his list with no points.">Not yet</button><button class="pb" data-nopts="' + r.row + '" data-ref="' + esc(r.ref) + '" title="It\'s done, but he needed pushing. Checks it off with no points.">Done, no points</button></div>'; }).join('')
         + '<div style="height:8px"></div><button class="pb main" id="okAll" title="OK every chore on this list at once">OK all ' + pend.length + '</button>'
       : '<p style="margin:4px 0;font-weight:800;color:#9FD8B8">All caught up!</p>')
     + '<div class="sw"><span><b>Reset today\'s check-offs</b><br><span style="font-size:13px;color:#CFC3E0">Unchecks everything he checked today (chores, quests, lessons) and takes those points back off. Good deeds and points you gave stay.</span><select id="rsBoy" class="pin" style="margin-top:8px;min-height:40px">' + optList([['', 'Pick a boy…']].concat(p.boys.map(function (b) { return [b.name, b.name]; }), [['All', 'All the boys']]), P.rsBoy || '') + '</select></span><button class="pb" id="rsGo" title="Tap, then tap again to confirm">↺ Reset</button></div>'
@@ -1874,6 +1874,7 @@ $('office').addEventListener('click', function (e) {
   if (t.dataset.pdwho) { P.pdWho = t.dataset.pdwho; renderOffice(P.data); return; }
   if (t.dataset.pd) { prun('parentDuty', [P.pdWho, t.dataset.pd, t.dataset.pdl, Number(t.dataset.pdp)], t.classList.contains('on') ? 'Unchecked' : '+' + t.dataset.pdp + ' for ' + ((P.data.parentHouses || {})[P.pdWho] || P.pdWho)); return; }
   if (t.dataset.ok) { prun('approveRow', [Number(t.dataset.ok), t.dataset.ref], 'Approved!'); return; }
+  if (t.dataset.nopts) { prun('doneNoPoints', [Number(t.dataset.nopts), t.dataset.ref], 'Checked off, no points.'); return; }
   if (t.dataset.no) { prun('rejectRow', [Number(t.dataset.no), t.dataset.ref], 'Sent back. The box is unchecked for him.'); return; }
   if (t.id === 'okAll') { prun('approveAll', [], 'All approved!'); return; }
   if (t.id === 'autoSw') { prun('saveSetting', ['Auto-approve check-offs', P.data.autoApprove ? 'No' : 'Yes'], P.data.autoApprove ? 'Auto-approve is off. Check-offs wait for your OK.' : 'Auto-approve is on.'); return; }
