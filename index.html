@@ -245,6 +245,17 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 .pbtn{margin:.3cqw 0;padding:.25cqw .7cqw;font:700 .85cqw 'Old Standard TT',serif;background:transparent;border:1px solid #231B12;color:#231B12;cursor:pointer}
 .pbtn:hover{background:#231B12;color:#F4ECD6}
 .owlmsg{width:100%;box-sizing:border-box;min-height:3.4cqw;border-radius:.7cqw;border:1px solid #6A5FA8;background:rgba(255,255,255,.06);color:#F3E6CF;font:700 1cqw 'Nunito',sans-serif;padding:.5cqw .7cqw;resize:none}
+.owlbig{display:flex;align-items:center;gap:1cqw;width:100%;padding:.9cqw 1.2cqw;border-radius:1cqw;border:2px solid #F6C766;background:linear-gradient(180deg,#8E1F1F,#5A1010);color:#FFF4DC;font-family:'Alegreya',serif;font-size:1.5cqw;cursor:pointer;text-align:left}.owlbig span{font-size:2.4cqw}.owlbig.alt{background:rgba(255,255,255,.07);border-color:#4E4482}.owlbig:hover{filter:brightness(1.15)}
+.owlsend{width:72cqw;max-height:86%;overflow:auto;padding:1.6cqw 2cqw;border-radius:1.2cqw;background:radial-gradient(ellipse at 45% 30%,#FBF1D6 0%,#F0DDB0 75%,#DDBE85 100%);color:#2A170C;font-family:'Alegreya',serif;box-shadow:0 1.4cqw 3.6cqw rgba(0,0,0,.7);position:relative}
+.owlsend h3{margin:0 0 .3cqw;font-size:2.2cqw;color:#5A1414}.owlsend .osub{margin:0 0 1cqw;font-size:1.25cqw;color:#6B4A2A}
+.ofaces{display:flex;gap:1.2cqw;flex-wrap:wrap;justify-content:center}.oface{display:flex;flex-direction:column;align-items:center;gap:.4cqw;padding:.8cqw;border-radius:1cqw;border:3px solid transparent;background:rgba(255,255,255,.45);cursor:pointer;font:800 1.4cqw 'Alegreya',serif;color:#3A1E0E;min-width:9cqw}
+.oface .av{width:7.5cqw;height:7.5cqw;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#7A1616;color:#FFE;font-size:3cqw;border:3px solid #B98A55}.oface .av img{width:100%;height:100%;object-fit:cover}
+.oface.on{border-color:#C8102E;background:#FFF6DE;box-shadow:0 0 1.4cqw rgba(200,16,46,.35)}.oface[disabled]{opacity:.4;cursor:default}.oface .done{font-size:1cqw;color:#2E7D32}
+.odeeds{display:grid;grid-template-columns:repeat(4,1fr);gap:.9cqw}.odeed{display:flex;flex-direction:column;align-items:center;gap:.3cqw;padding:.9cqw .5cqw;border-radius:1cqw;border:3px solid #C9A76E;background:rgba(255,255,255,.55);cursor:pointer;font:700 1.15cqw 'Alegreya',serif;color:#3A1E0E;line-height:1.15;text-align:center}.odeed .em{font-size:4.2cqw;line-height:1}.odeed.on{border-color:#C8102E;background:#FFF6DE;transform:scale(1.04)}
+.owlsend.pics .odeed{font-size:1cqw}.owlsend.pics .odeed .em{font-size:5.2cqw}
+.owlsend textarea{width:100%;min-height:9cqw;box-sizing:border-box;border-radius:.8cqw;border:2px solid #B98A55;padding:.8cqw;font:1.4cqw 'Alegreya',serif;background:#FFFBEF;color:#2A170C}
+.orow{display:flex;justify-content:space-between;align-items:center;gap:1cqw;margin-top:1.2cqw}.ostep{font-size:1.1cqw;color:#7A4A14;font-weight:700}
+.olist{display:flex;flex-direction:column;gap:.6cqw}.oitem{display:flex;align-items:center;gap:1cqw;padding:.7cqw 1cqw;border-radius:.8cqw;border:2px solid #C9A76E;background:rgba(255,255,255,.5);cursor:pointer;font:1.25cqw 'Alegreya',serif;color:#2A170C;text-align:left}.oitem .em{font-size:2.4cqw}.oitem.new{border-color:#C8102E;background:#FFF6DE}
 .letter{width:46cqw;padding:2.2cqw 2.6cqw;border-radius:.6cqw;background:radial-gradient(ellipse at 45% 35%,#FBF1D6 0%,#F0DDB0 70%,#DDBE85 100%);box-shadow:0 1.4cqw 3.6cqw rgba(0,0,0,.7);color:#2A170C;font-family:'Alegreya',serif;text-align:left;position:relative}
 .envelope{width:30cqw;height:19cqw;position:relative;cursor:pointer;background:#EBD5A2;border-radius:.5cqw;box-shadow:0 1.4cqw 3.6cqw rgba(0,0,0,.7);border:0;padding:0;animation:owlin .9s cubic-bezier(.2,1.3,.4,1)}
 .envelope:before{content:'';position:absolute;left:0;right:0;top:0;height:60%;background:#DFC48A;clip-path:polygon(0 0,100% 0,50% 100%)}
@@ -696,12 +707,10 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
       <p id="letterPts" style="margin:.5cqw 0 0;font-size:.95cqw;font-weight:900;color:#7A1616"></p>
     </div>
     <div class="panel" style="left:65.6%;right:2.4%;bottom:4%;top:50%;padding:1.2cqw 1.4cqw;display:flex;flex-direction:column;gap:.7cqw">
-      <h3 style="margin:0;font-family:'Alegreya',serif;font-size:1.6cqw;color:#F6C766">Send Owl Post to a brother</h3>
-      <p style="margin:-.3cqw 0 0;font-size:.9cqw;color:#CFC3E0">Tell him what you noticed. One owl per brother each day.</p>
-      <div id="shoutTo" style="display:flex;gap:.5cqw;flex-wrap:wrap"></div>
-      <div id="shoutWhy" style="display:flex;gap:.5cqw;flex-wrap:wrap"></div>
-      <textarea id="shoutMsg" class="owlmsg" maxlength="200" placeholder="Write him a note (optional)…"></textarea>
-      <button class="btn" id="shoutSend" style="margin-top:auto">Send by owl ✉</button>
+      <h3 style="margin:0;font-family:'Alegreya',serif;font-size:1.6cqw;color:#F6C766">Owl Post</h3>
+      <p id="owlSub" style="margin:-.3cqw 0 0;font-size:.95cqw;color:#CFC3E0"></p>
+      <button class="owlbig" id="owlWrite"><span>🦉✉️</span><b>Send an owl</b></button>
+      <button class="owlbig alt" id="owlBox"><span>📜</span><b id="owlBoxT">Letters for you</b></button>
     </div>
   </section>
 
@@ -821,6 +830,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 
   <!-- OWL POST LETTER -->
   <div class="modal" id="owlLetter"><div id="owlBody"></div></div>
+  <div class="modal" id="owlSend"><div class="owlsend" id="owlSendBody"></div></div>
 
   <!-- CALM-DOWN CORNER -->
   <div class="calm" id="calm"><div class="calmbox" id="calmBox"></div></div>
@@ -947,7 +957,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-25-1200';
+var APP_VER = '2026-12-25-1230';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1002,7 +1012,7 @@ var RULES = [['homework','homework','Homework'],['book time','homework','Book ti
 var S = { cur: {}, boy: START_BOY, st: null, imgs: {}, view: 'home', shoutTo: null, shoutWhy: null, pin: '' };
 var $ = function (id) { return document.getElementById(id); };
 function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-var OWLMSG = { setFavorites: 'An owl is carrying your wands to the wandmaker…', tryWand: 'The wandmaker is watching closely…', sendShoutout: 'Your owl is flying to your brother…', toggleDone: 'An owl is delivering this to the Headmaster…', toggleSelf: 'An owl is delivering this to the Headmaster…', doQuest: 'Sending word to the Headmaster…', finishSorting: 'The Hat is writing your name in the house book…', startScreen: 'Turning the hourglass…', endScreen: 'Checking with the owls…', duelWin: 'Recording your victory…', openOwl: 'Folding your letter away…', finishCalm: 'Sending your note to Dad and Mom…' };
+var OWLMSG = { setFavorites: 'An owl is carrying your wands to the wandmaker…', tryWand: 'The wandmaker is watching closely…', sendShoutout: 'Your owl is flying…', toggleDone: 'An owl is delivering this to the Headmaster…', toggleSelf: 'An owl is delivering this to the Headmaster…', doQuest: 'Sending word to the Headmaster…', finishSorting: 'The Hat is writing your name in the house book…', startScreen: 'Turning the hourglass…', endScreen: 'Checking with the owls…', duelWin: 'Recording your victory…', openOwl: 'Folding your letter away…', finishCalm: 'Sending your note to Dad and Mom…' };
 var OWLN = 0;
 function owlSaving(fn, on) {
   if (!OWLMSG[fn]) return;
@@ -1168,12 +1178,51 @@ function renderOwlery() {
   $('letterCard').style.display = st.letter ? 'block' : 'none';
   $('letterText').textContent = st.letter;
   $('letterPts').textContent = st.letterPts ? 'Reward: ' + st.letterPts + ' points for ' + myHouse() + (S.st.auto ? '' : ' (Dad or Mom will award it)') : '';
-  var bros = st.boys.filter(function (k) { return k.name !== S.boy; });
-  $('shoutTo').innerHTML = bros.map(function (k) { return '<button class="chip' + (S.shoutTo === k.name ? ' on' : '') + '" data-to="' + esc(k.name) + '">' + esc(k.name) + '</button>'; }).join('');
-  var sentToday = (st.owl && st.owl.sentToday) || [];
-  $('shoutTo').innerHTML = bros.map(function (k) { var done = sentToday.indexOf(k.name) >= 0; return '<button class="chip' + (S.shoutTo === k.name ? ' on' : '') + '"' + (done ? ' disabled style="opacity:.45" title="Owl already sent today"' : '') + ' data-to="' + esc(k.name) + '">' + esc(k.name) + (done ? ' ✓' : '') + '</button>'; }).join('');
-  $('shoutMsg').style.display = (boyObj().view === 'Pictures') ? 'none' : '';
-  $('shoutWhy').innerHTML = ['Helped me', 'Cheered me on', 'Shared with me', 'Was kind', 'Played with me', 'Said sorry', 'Was brave', 'Included me'].map(function (w) { return '<button class="chip' + (S.shoutWhy === w ? ' on' : '') + '" data-why="' + w + '">' + w + '</button>'; }).join('');
+  var others = st.boys.filter(function (k) { return k.name !== S.boy; }), sent = ((st.owl && st.owl.sentToday) || []).length, unread = ((st.owl && st.owl.got) || []).filter(function (g) { return !g.read; }).length;
+  $('owlSub').textContent = owlMode() === 'type' ? 'Write a real letter to someone in your family. +5 for each person, one owl each per day.' : 'Tap a face, then tap what they did. +5 for each person!';
+  $('owlBoxT').textContent = 'Letters for you' + (unread ? ' (' + unread + ' new)' : '');
+  $('owlWrite').disabled = sent >= others.length; if (sent >= others.length) $('owlWrite').querySelector('b').textContent = 'Everyone got an owl today!'; else $('owlWrite').querySelector('b').textContent = 'Send an owl';
+}
+/* Owl Post. Readers write a real letter. Younger kids tap big pictures of what someone did. */
+var OWL_DEEDS = [['🧹', 'Helped me clean up'], ['🧸', 'Shared a toy with me'], ['🎲', 'Played a game with me'], ['😂', 'Made me laugh'], ['🤗', 'Gave me a hug'], ['🩹', 'Helped me when I got hurt'], ['🙏', 'Said sorry to me'], ['🚪', 'Let me go first'], ['📣', 'Cheered for me'], ['📖', 'Read to me'], ['🍪', 'Shared a snack with me'], ['🧱', 'Built something with me']];
+function owlMode() { var v = boyObj().view; return v === 'Pictures' ? 'pics' : v === 'Short words' ? 'short' : 'type'; }
+function deedEmoji(w) { for (var i = 0; i < OWL_DEEDS.length; i++) if (OWL_DEEDS[i][1] === w) return OWL_DEEDS[i][0]; return w === 'Wrote a letter' ? '✉️' : '🦉'; }
+function openOwlSend() { S.shoutTo = S.shoutWhy = null; S.owlDraft = ''; $('owlSend').classList.add('on'); renderOwlSend(); }
+function renderOwlSend() {
+  var st = S.st, mode = owlMode(), sentToday = (st.owl && st.owl.sentToday) || [], others = st.boys.filter(function (k) { return k.name !== S.boy; });
+  var box = $('owlSendBody'); box.className = 'owlsend' + (mode === 'pics' ? ' pics' : '');
+  var h = '<button class="btn" data-close="owlSend" style="position:absolute;top:1cqw;right:1cqw;font-size:1.2cqw;padding:.3cqw .9cqw">✕</button>';
+  if (!S.shoutTo) {
+    h += '<h3>' + (mode === 'pics' ? '🦉 Who gets an owl?' : 'Who is your owl for?') + '</h3><p class="osub">' + (mode === 'type' ? 'Pick one person. You can send each person one owl a day.' : 'Tap a face.') + '</p><div class="ofaces">'
+      + others.map(function (k) { var done = sentToday.indexOf(k.name) >= 0; return '<button class="oface" data-oto="' + esc(k.name) + '"' + (done ? ' disabled' : '') + '><span class="av">' + avatar(k) + '</span>' + esc(k.name) + (done ? '<span class="done">✓ sent today</span>' : '') + '</button>'; }).join('') + '</div>';
+  } else if (mode === 'type') {
+    h += '<h3>Dear ' + esc(S.shoutTo) + ',</h3><p class="osub">Tell ' + esc(S.shoutTo) + ' something specific: what they did, and how it helped you. <i>"Thanks for helping me find my shoes this morning. I wasn\'t late for school!"</i></p>'
+      + '<textarea id="owlText" maxlength="400" placeholder="Write your letter here…">' + esc(S.owlDraft || '') + '</textarea>'
+      + '<div class="orow"><button class="btn" data-oback="1">← Back</button><span class="ostep" id="owlCount"></span><button class="btn" id="owlGo">Send by owl ✉</button></div>';
+  } else {
+    h += '<h3>' + (mode === 'pics' ? 'What did ' + esc(S.shoutTo) + ' do? 🤔' : 'What did ' + esc(S.shoutTo) + ' do for you?') + '</h3><p class="osub">Tap a picture.</p><div class="odeeds">'
+      + OWL_DEEDS.map(function (d) { return '<button class="odeed' + (S.shoutWhy === d[1] ? ' on' : '') + '" data-owhy="' + esc(d[1]) + '"><span class="em">' + d[0] + '</span>' + esc(d[1]) + '</button>'; }).join('') + '</div>'
+      + (mode === 'short' ? '<textarea id="owlText" maxlength="200" style="min-height:5cqw;margin-top:1cqw" placeholder="Add a note if you want (you can skip this)">' + esc(S.owlDraft || '') + '</textarea>' : '')
+      + '<div class="orow"><button class="btn" data-oback="1">← Back</button><span></span><button class="btn" id="owlGo"' + (S.shoutWhy ? '' : ' disabled style="opacity:.5"') + '>Send by owl ✉</button></div>';
+  }
+  box.innerHTML = h;
+  var ta = $('owlText'); if (ta && mode === 'type') { var upd = function () { S.owlDraft = ta.value; var n = ta.value.trim().length; $('owlCount').textContent = n < 10 ? 'Keep writing…' : '✓ Ready to send'; }; ta.oninput = upd; upd(); ta.focus(); }
+  else if (ta) ta.oninput = function () { S.owlDraft = ta.value; };
+}
+function sendOwl() {
+  var mode = owlMode(), to = S.shoutTo, why = mode === 'type' ? 'Wrote a letter' : S.shoutWhy, msg = (S.owlDraft || '').trim();
+  if (!to || !why) return;
+  if (mode === 'type' && msg.length < 10) { toast('Write a little more first'); return; }
+  $('owlSend').classList.remove('on'); burstAt($('owlWrite'));
+  toast('Your owl flew to ' + to + '! ' + (S.st.auto ? '+5 for ' + myHouse() : '+5 for ' + myHouse() + ' once Dad or Mom OK it.'));
+  run('sendShoutout', [S.boy, to, why, msg], function (st) { S.st = st; S.shoutTo = S.shoutWhy = null; S.owlDraft = ''; render(); });
+}
+function openOwlBox() {
+  var got = (S.st.owl && S.st.owl.got) || [];
+  $('owlBody').innerHTML = '<div class="owlsend"><button class="btn" data-close="owlLetter" style="position:absolute;top:1cqw;right:1cqw;font-size:1.2cqw;padding:.3cqw .9cqw">✕</button><h3>📜 Letters for ' + esc(S.boy) + '</h3><p class="osub">Tap a letter to read it again.</p>'
+    + (got.length ? '<div class="olist">' + got.map(function (g) { return '<button class="oitem' + (g.read ? '' : ' new') + '" data-oread="' + g.row + '"><span class="em">' + deedEmoji(g.what) + '</span><span><b>From ' + esc(g.from) + '</b> · ' + esc(prettyDate(g.date)) + (g.read ? '' : ' · <b style="color:#C8102E">new!</b>') + '</span></button>'; }).join('') + '</div>' : '<p class="osub">No letters yet. Send someone an owl, and maybe one will come back!</p>')
+    + '</div>';
+  S.owlOpen = 'box'; $('owlLetter').classList.add('on');
 }
 /* The front-page story Dad or Mom wrote. Short stories sit in one column; long ones get two columns and a "Read the whole story" button. */
 function storyHtml(t) { return esc(t).replace(/\*([^*\n]+)\*/g, '<i>$1</i>'); }
@@ -1363,7 +1412,7 @@ document.addEventListener('click', function (e) {
   if (t.dataset.go) { e.preventDefault(); show(t.dataset.go); return; }
   if (t.dataset.soon) { toast('The castle elves are still building ' + t.dataset.soon + '. Coming soon!'); return; }
   if (t.dataset.boy) { S.boy = t.dataset.boy; S.shoutTo = null; load(); return; }
-  if (t.dataset.close) { if (t.dataset.close === 'duel' && DUEL) { DUEL.done = true; clearInterval(DUEL.t); } $(t.dataset.close).classList.remove('on'); return; }
+  if (t.dataset.close) { if (t.dataset.close === 'duel' && DUEL) { DUEL.done = true; clearInterval(DUEL.t); } if (t.dataset.close === 'owlLetter') { S.owlOpen = null; S.owlFrom = null; } $(t.dataset.close).classList.remove('on'); return; }
   if (t.dataset.done || t.dataset.self) {
     var id = t.dataset.done || t.dataset.self, it = findItem(id); if (!it) return;
     var wasDone = t.dataset.done ? it.done : it.self;
@@ -1375,14 +1424,14 @@ document.addEventListener('click', function (e) {
     qrun(t.dataset.done ? 'toggleDone' : 'toggleSelf', [S.boy, id, it.label, it.pts]);
     return;
   }
-  if (t.dataset.to) { S.shoutTo = t.dataset.to; renderOwlery(); return; }
-  if (t.dataset.why) { S.shoutWhy = t.dataset.why; renderOwlery(); return; }
-  if (t.id === 'shoutSend') {
-    if (!S.shoutTo || !S.shoutWhy) { toast('Pick a brother and what he did first'); return; }
-    burstAt(t); var firstOwl = !((S.st.owl && S.st.owl.sentToday) || []).length; toast('Your owl flew to ' + S.shoutTo + '!' + (!firstOwl ? ' (Today\'s owl points are already earned. This one is just for kindness.)' : S.st.auto ? ' +5 for ' + myHouse(S.shoutTo) : ' Dad or Mom will OK the +5.'));
-    run('sendShoutout', [S.boy, S.shoutTo, S.shoutWhy, $('shoutMsg').value.trim()], function (st) { S.st = st; S.shoutTo = S.shoutWhy = null; $('shoutMsg').value = ''; render(); });
-    return;
-  }
+  if (t.id === 'owlWrite' || t.closest('#owlWrite')) { openOwlSend(); return; }
+  if (t.id === 'owlBox' || t.closest('#owlBox')) { openOwlBox(); return; }
+  var oto = t.closest('[data-oto]'); if (oto && !oto.disabled) { S.shoutTo = oto.dataset.oto; renderOwlSend(); return; }
+  var owhy = t.closest('[data-owhy]'); if (owhy) { S.shoutWhy = owhy.dataset.owhy; renderOwlSend(); return; }
+  if (t.dataset.oback) { S.shoutTo = S.shoutWhy = null; renderOwlSend(); return; }
+  if (t.id === 'owlGo') { sendOwl(); return; }
+  var ord = t.closest('[data-oread]'); if (ord) { var row = Number(ord.dataset.oread), g = ((S.st.owl && S.st.owl.got) || []).filter(function (x) { return x.row === row; })[0]; if (g) { S.owlOpen = row; S.owlFrom = 'box'; showLetter(g); if (!g.read) { g.read = true; run('openOwl', [S.boy, row], function (st) { S.st = st; renderOwlery(); }); } } return; }
+
   if (t.id === 'kidCard') { if (LOCKED) { show('profile'); return; } var bs = S.st.boys, i = bs.map(function (b) { return b.name; }).indexOf(S.boy); S.boy = bs[(i + 1) % bs.length].name; render(); load(); return; }
   if (t.id === 'owlBtn') { $('tour').classList.add('on'); return; }
   if (t.id === 'reveal') { $('answer').style.display = 'block'; return; }
@@ -1439,13 +1488,14 @@ var OFFICE_TABS = [
 ];
 var OFFICE_CARDS = [
   ['ok', 'Waiting for your OK', 'today'], ['moments', 'Badge moments', 'today'], ['argue', 'When brothers argue', 'today'], ['deed', 'Award a good deed', 'today'], ['screen', 'Screen time today', 'today'],
-  ['duty', 'Add a job for the boys', 'owlery'], ['mine', 'Dad &amp; Mom', 'owlery'],
+  ['owlpost', 'Owl Post letters', 'owlery'], ['duty', 'Add a job for the boys', 'owlery'], ['mine', 'Dad &amp; Mom', 'owlery'],
   ['prophet', 'The Daily Prophet', 'today'], ['cup', 'The House Cup', 'hall'], ['recent', 'Recent points', 'hall'],
   ['classes', 'Class websites', 'classes'], ['quests', 'Room of Requirement quests', 'ror'], ['games', 'Games &amp; unlockables', 'ror'],
   ['wand', 'The Wand Shop', 'profiles'], ['sort', 'The Sorting Hat', 'profiles'], ['photos', 'Photos &amp; Pensieve', 'profiles'], ['badges', 'Badges', 'profiles'], ['book', 'Badge Book', 'profiles'], ['hints', 'Hogwarts Hints', 'profiles'], ['codes', 'Secret codes', 'profiles']
 ];
-var OFFICE_ICON = { moments: '⚔️', book: '📖', hints: '💡', ok: '✅', deed: '⭐', argue: '🤝', screen: '📺', mine: '🧹', duty: '📝', cup: '🏆', recent: '↩️', prophet: '📰', quests: '🗝️', games: '🔓', classes: '📚', wand: '🪄', sort: '🎩', badges: '🏅', codes: '🔑', photos: '🖼' };
+var OFFICE_ICON = { owlpost: '✉️', moments: '⚔️', book: '📖', hints: '💡', ok: '✅', deed: '⭐', argue: '🤝', screen: '📺', mine: '🧹', duty: '📝', cup: '🏆', recent: '↩️', prophet: '📰', quests: '🗝️', games: '🔓', classes: '📚', wand: '🪄', sort: '🎩', badges: '🏅', codes: '🔑', photos: '🖼' };
 var OFFICE_HELP = {
+  owlpost: ['Shows every Owl Post letter the family sends, with what they wrote.', 'Letters pop up on the person\'s castle page and stay in Owlery › Letters for you.', 'Just read. Readers type real letters; Ethan and Jack tap pictures of what someone did.'],
   moments: ['Logs a real moment toward a badge quest (Neville\'s Remembrall for resilience, Dobby\'s Sock for kindness), and checks moments the brothers spotted.', 'Each moment becomes a line on his story scroll in Profile › Badge quests, and his sword or sock fills in. When he reaches a level, it waits here for the Feast.', 'Pick the boy, the badge and the move, type one line about what happened, and tap Log it. Use the "Say it like this" words out loud. At the Sunday Feast, read his scroll aloud and tap Award it.'],
   book: ['The list of badge quests and the rules for each one.', 'Each badge shows as a quest in Profile › Badge quests, with its claim, moves and progress.', 'Tap Edit to change one, or New badge to add one. Levels are three numbers: moments, different moves, days. Kindness badges should never earn points.'],
   hints: ['Short tips that teach cleaning, kindness and courage.', 'One fades in every 12 seconds under "Dream · Learn · Explore · Grow" on the castle, and on the loading screen.', 'Type a hint with a reason, pick the kind and who sees it, then Add. 👁 hides or shows one.'],
@@ -1657,7 +1707,8 @@ function renderOffice(p) {
   h += '<div class="pp"><h2>The Wand Shop <span style="font-size:13px;color:#9FD8B8;font-family:Nunito">· secret</span></h2><p class="note">Each boy taps up to three favorite wands. Pick the one that will choose him. Every other wand fizzles until he picks up yours.</p>'
     + p.boys.map(function (b) {
       var status = b.wand ? 'Chosen by the <b>' + esc(b.wand) + '</b> wand' : b.favs.length ? (b.destined ? 'Ready to try. The <b>' + esc(b.destined) + '</b> wand will choose ' + himOf(b.name) + '.' : '<b style="color:#F6C766">Waiting for you to pick</b>') : 'Hasn\'t picked favorites yet';
-      var chips = b.wand ? '' : b.favs.map(function (f) { var on = f === b.destined; return '<button class="pb' + (on ? ' on' : '') + '" data-dwand="' + esc(f) + '" data-dboy="' + esc(b.name) + '" style="min-height:38px" title="' + (on ? 'This wand will choose him' : 'Tap to make this the wand that chooses him') + '">' + (on ? '✓ ' : '') + esc(f) + '</button>'; }).join('');
+      var wimg = function (n, h) { var k = wandKey(n); return k ? '<img src="img/wands/' + k + '.svg" alt="" style="height:' + h + 'px;width:auto;vertical-align:middle">' : ''; };
+      var chips = b.wand ? '<div style="display:flex;align-items:center;gap:10px;padding:4px 0">' + wimg(b.wand, 90) + '<span style="font-size:13px;color:#CFC3E0">' + esc(b.wand) + '</span></div>' : b.favs.map(function (f) { var on = f === b.destined; return '<button class="pb' + (on ? ' on' : '') + '" data-dwand="' + esc(f) + '" data-dboy="' + esc(b.name) + '" style="min-height:38px;display:inline-flex;align-items:center;gap:4px" title="' + (on ? 'This wand will choose ' + himOf(b.name) : 'Tap to make this the wand that chooses ' + himOf(b.name)) + '">' + wimg(f, 44) + (on ? '✓ ' : '') + esc(f) + '</button>'; }).join('');
       return '<div class="prow" style="flex-direction:column;align-items:stretch"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(b.name) + '</b><span style="font-size:13px;color:#CFC3E0;text-align:right">' + status + '</span></div>'
         + (chips ? '<div style="display:flex;flex-wrap:wrap;gap:6px">' + chips + '</div>' : '')
         + '<button class="pb" data-wreset="' + esc(b.name) + '" style="min-height:34px;font-size:13px;align-self:flex-start">Let ' + himOf(b.name) + ' pick again</button></div>';
@@ -1781,6 +1832,11 @@ function renderOffice(p) {
     + (qe ? '<div class="grid2"><button class="pb" id="qCancel">Cancel</button><button class="pb main" id="qSave">Save changes</button></div>' : '<button class="pb main" id="qAdd">Add quest</button>') + '</div></div>';
   h += '<div class="pp"><h2>Award a good deed · +10</h2><div style="display:flex;gap:6px;margin-bottom:8px">' + boys.map(function (b) { return '<button class="pb' + (P.deedBoy === b ? ' on' : '') + '" data-deedboy="' + esc(b) + '" style="flex:1">' + esc(b) + '</button>'; }).join('') + '</div><div class="grid2">'
     + ['Helped a brother', 'Helped Mom', 'Took initiative', 'No complaining', 'Brave bite', 'Was kind', 'Owl letter mission'].map(function (d) { return '<button class="pb" data-deed="' + d + '">' + d + '</button>'; }).join('') + '</div></div>';
+  var owls = p.owlAll || [];
+  h += '<div class="pp"><h2>Owl Post letters</h2><p class="note">Every letter your family sends, newest first. The writer gets +5 for each person, one owl per person per day.</p>'
+    + (owls.length ? owls.slice(0, P.owlMore ? 40 : 8).map(function (o) { return '<div class="prow" style="flex-direction:column;align-items:stretch;gap:2px"><div style="display:flex;justify-content:space-between;gap:8px"><span><b>' + esc(o.from) + '</b> → <b>' + esc(o.to) + '</b></span><span style="font-size:12px;color:#CFC3E0">' + esc(o.date) + (o.read ? ' · read' : ' · not opened yet') + '</span></div><div style="font-size:14px">' + (o.what === 'Wrote a letter' ? '' : (deedEmoji(o.what) + ' ' + esc(o.what) + (o.msg ? ' · ' : ''))) + (o.msg ? '<i>“' + esc(o.msg) + '”</i>' : '') + '</div></div>'; }).join('')
+      + (owls.length > 8 ? '<button class="pb mini" id="owlMoreBtn" style="margin-top:6px">' + (P.owlMore ? 'Show fewer' : 'Show all ' + owls.length) + '</button>' : '') : '<p class="note">No letters yet.</p>')
+    + '</div>';
   h += '<div class="pp"><h2>Add a job for the boys</h2><p class="note">A one-time job for today or tomorrow. It shows on his Owlery list.</p><label class="l">Duty</label><input id="dDuty" class="pin" placeholder="Eat all of your lunch"><div class="grid2"><div><label class="l">Who</label><select id="dWho" class="pin">' + boys.concat(['Everyone']).map(function (b) { return '<option' + (P.dutyBoy === b ? ' selected' : '') + '>' + esc(b) + '</option>'; }).join('') + '</select></div><div><label class="l">When</label><select id="dDay" class="pin"><option value="today">Today</option><option value="tomorrow">Tomorrow</option></select></div></div>'
     + '<div class="grid2"><div><label class="l">Time</label><select id="dTime" class="pin"><option>Before school</option><option selected>After school</option><option>After dinner</option><option>Saturday morning</option></select></div><div><label class="l">Points</label><input id="dPts" class="pin" type="number" value="10"></div></div><div style="height:10px"></div><button class="pb main" id="dAdd">Send it by owl</button>'
     + '<p class="note" style="margin-top:10px">Everyday chores, Keeper jobs and point values live in the <a href="' + p.sheetUrl + '" target="_blank" style="color:#F6DDA4">Family Data sheet</a>, Everyday Duties tab.</p></div>';
@@ -1863,6 +1919,7 @@ $('office').addEventListener('click', function (e) {
     prun('addWeekPlan', [$('wDay').value, $('wTime').value.trim(), $('wWhat').value.trim(), $('wWho').value], 'Added to the Daily Prophet');
   }
   else if (t.dataset.wdel) prun('delWeekPlan', [Number(t.dataset.wdel), t.dataset.wwhat], 'Removed from the Daily Prophet');
+  else if (t.id === 'owlMoreBtn') { P.owlMore = !P.owlMore; renderOffice(P.data); }
   else if (t.id === 'calRefresh') { prun('refreshCalendar', [], 'Calendar refreshed. Reload a castle page to see it.'); }
   else if (t.id === 'stSave' || t.id === 'stClear') {
     var clr = t.id === 'stClear', sv = [['Prophet headline', clr ? '' : $('sHead').value.trim()], ['Prophet byline', clr ? '' : $('sBy').value.trim()], ['Prophet story', clr ? '' : $('sStory').value.trim()], ['Prophet story shows until', clr ? '' : $('sUntil').value]];
@@ -2033,11 +2090,16 @@ function checkOwl() {
 }
 function openOwlLetter() {
   var L = (S.st.owl.inbox || []).filter(function (x) { return x.row === S.owlOpen; })[0]; if (!L) return;
+  S.owlFrom = null; showLetter(L);
+}
+function signOff(from, to) { if (isShe(from) || from === 'Dad') return 'Love,'; if (to === 'Mom' || to === 'Dad') return 'Love, your son'; return 'Your brother,'; }
+function showLetter(L) {
+  var typed = L.what === 'Wrote a letter', pics = owlMode() === 'pics';
   $('owlBody').innerHTML = '<div class="letter"><p style="margin:0;font-size:1.3cqw;color:#7A4A14">' + esc(prettyDate(L.date)) + '</p><p style="margin:.6cqw 0 0;font-size:2.2cqw;font-weight:800;color:#5A1414">Dear ' + esc(S.boy) + ',</p>'
-    + '<p style="margin:.8cqw 0 0;font-size:1.9cqw;line-height:1.4">I noticed you <b>' + esc(L.what.charAt(0).toLowerCase() + L.what.slice(1)) + '</b>.</p>'
-    + (L.msg ? '<p style="margin:.6cqw 0 0;font-size:1.7cqw;line-height:1.45;font-style:italic">“' + esc(L.msg) + '”</p>' : '')
-    + '<p style="margin:1.2cqw 0 0;font-size:1.8cqw;font-weight:800;text-align:right">Your brother,<br>' + esc(L.from) + '</p>'
-    + '<div style="display:flex;justify-content:center;margin-top:1cqw"><button class="btn" id="owlThanks" style="font-size:1.4cqw">Thank you, ' + esc(L.from) + '!</button></div></div>';
+    + (typed ? '' : '<p style="margin:.8cqw 0 0;font-size:1.9cqw;line-height:1.4;display:flex;align-items:center;gap:1cqw"><span style="font-size:' + (pics ? '6' : '3.6') + 'cqw">' + deedEmoji(L.what) + '</span><span>Thank you! You <b>' + esc(L.what.replace(/ me\b/g, ' me').charAt(0).toLowerCase() + L.what.slice(1)) + '</b>.</span></p>')
+    + (L.msg ? '<p style="margin:.6cqw 0 0;font-size:' + (typed ? '1.9' : '1.7') + 'cqw;line-height:1.45;' + (typed ? 'white-space:pre-wrap' : 'font-style:italic') + '">' + (typed ? esc(L.msg) : '“' + esc(L.msg) + '”') + '</p>' : '')
+    + '<p style="margin:1.2cqw 0 0;font-size:1.8cqw;font-weight:800;text-align:right">' + signOff(L.from, S.boy) + '<br>' + esc(L.from) + '</p>'
+    + '<div style="display:flex;justify-content:center;gap:1cqw;margin-top:1cqw">' + (S.owlFrom === 'box' ? '<button class="btn" id="owlBackBox" style="font-size:1.4cqw">← All letters</button>' : '<button class="btn" id="owlThanks" style="font-size:1.4cqw">Thank you, ' + esc(L.from) + '!</button>') + '</div></div>';
   burstAt($('owlBody'));
 }
 function thankOwl() {
@@ -2638,6 +2700,7 @@ document.addEventListener('click', function (e) {
     return; }
   if (t.id === 'owlEnv' || t.closest('#owlEnv')) { openOwlLetter(); return; }
   if (t.id === 'owlThanks') { burstAt(t); thankOwl(); return; }
+  if (t.id === 'owlBackBox') { openOwlBox(); return; }
   if (t.dataset.feel) { CALM.feel = t.dataset.feel; CALM.step = 3; calmStep(); return; }
   if (t.dataset.plan) { CALM.plan = t.dataset.plan; document.querySelectorAll('[data-plan]').forEach(function (x) { x.classList.toggle('on', x === t); }); return; }
   if (t.id === 'calmDone') { if (!CALM.plan) { toast('Pick one thing you will do'); return; } $('calm').classList.remove('on'); boyObj().calm = false; toast('Thank you. That took courage.'); run('finishCalm', [S.boy, CALM.feel, CALM.plan], function (st) { S.st = st; render(); }); return; }
