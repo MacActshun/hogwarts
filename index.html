@@ -739,7 +739,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
       <div><h2 class="title">The Great Hall</h2><p class="sub">The House Cup and The Daily Prophet</p></div>
     </div>
     <div class="panel" style="left:2.4%;top:15%;width:42%;bottom:4%;padding:1.4cqw 1.8cqw;display:flex;flex-direction:column">
-      <div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="margin:0;font-family:'Alegreya',serif;font-size:1.9cqw;color:#F6C766">The House Cup</h3><span style="font-size:.9cqw;color:#A99CC6;font-weight:800">Cup awarded Saturday morning</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="margin:0;font-family:'Alegreya',serif;font-size:1.9cqw;color:#F6C766">The House Cup</h3><span style="font-size:.9cqw;color:#A99CC6;font-weight:800">Cup awarded Saturday morning <button class="sayb hallref" id="hallRefresh" data-say="Checking the points" title="Get the newest points" style="font-size:1.1cqw">🔄</button></span></div>
       <div id="tubes" style="display:flex;justify-content:space-around;align-items:flex-end;margin-top:1.4cqw;flex:1"></div>
       <div class="parch" style="margin-top:1.2cqw;padding:.9cqw 1.2cqw;border-radius:1cqw;font-size:1cqw;line-height:1.45"><b style="color:#5A1414">Beat Slytherin together!</b> <span id="prizeText"></span><br>Winning house picks the movie: <b>Gryffindor</b>, the boys choose · <b>Ravenclaw</b>, Mom chooses · <b>Hufflepuff</b>, Dad chooses.<br><b id="leadText" style="color:#7A1616"></b></div>
     </div>
@@ -974,7 +974,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-25-1800';
+var APP_VER = '2026-12-25-1805';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1113,6 +1113,7 @@ function show(view) {
   if (view === 'profile') setTimeout(function () { pensRim(); startWisps(); }, 50);
   try { document.querySelectorAll('#pensPic video').forEach(function (v) { v.pause(); }); } catch (e) {}
   if (S.view !== view && rv()) speak(ROOM_SAY[view]);
+  if (S.view !== view && (view === 'hall' || view === 'owlery')) quietRefresh(false);
   S.view = view;
   ['home', 'owlery', 'hall', 'classes', 'ror', 'profile'].forEach(function (v) { $(v).classList.toggle('on', v === view); });
   render();
@@ -1132,10 +1133,20 @@ function speak(t, force) {
 if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = function () { VOICE = null; };
 document.addEventListener('click', function (e) {
   if (!S.st || !rv() || $('parent').classList.contains('on')) return;
-  var sb = e.target.closest && e.target.closest('.sayb'); if (sb) { e.preventDefault(); e.stopPropagation(); speak(sb.dataset.say); return; }
+  var sb = e.target.closest && e.target.closest('.sayb:not(.hallref)'); if (sb) { e.preventDefault(); e.stopPropagation(); speak(sb.dataset.say); return; }
   var el = e.target.closest && e.target.closest('[data-say],button,a,.tile'); if (!el || el.dataset.go || el.id === 'kidCard') return;
   var t = el.dataset.say || el.getAttribute('aria-label') || el.textContent || ''; if (t.trim()) speak(t.trim().slice(0, 160));
 }, true);
+/* Quiet refresh: the boys' pages pick up points and approvals from Dad and Mom without a reload. */
+function kidBusy() { var ae = document.activeElement; return (window.WQ && (WQ.busy || WQ.list.length)) || (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) || document.querySelector('.modal.on, #codeGate.on, .calm.on, #sorting.on') || $('parent').classList.contains('on') || (window.DUEL && DUEL && !DUEL.done); }
+function quietRefresh(force, done) {
+  if (!S.st || !S.boy || (!force && (kidBusy() || document.visibilityState === 'hidden'))) { if (done) done(); return; }
+  if (!force && Date.now() - (S.lastPull || 0) < 15000) { if (done) done(); return; }
+  S.lastPull = Date.now();
+  run('getState', [S.boy, S.st.dateKey], function (st) { S.st = st; render(); if (done) done(); });
+}
+setInterval(function () { quietRefresh(false); }, 60000);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') quietRefresh(false); });
 function sayBtn(t) { return '<button class="sayb" data-say="' + esc(t) + '" aria-label="Read it to me">🔊</button>'; }
 var ROOM_SAY = { home: 'The castle', owlery: 'The Owlery. Your jobs!', hall: 'The Great Hall. Who is winning?', classes: 'Hogwarts Classes', ror: 'The Room of Requirement. Games and quests!', profile: 'Your wizard profile' };
 function render() {
@@ -2787,6 +2798,7 @@ document.addEventListener('click', function (e) {
   if (t.id === 'owlEnv' || t.closest('#owlEnv')) { openOwlLetter(); return; }
   if (t.id === 'owlThanks') { burstAt(t); thankOwl(); return; }
   if (t.id === 'owlBackBox') { openOwlBox(); return; }
+  if (t.id === 'hallRefresh') { t.style.transition = 'transform .8s'; t.style.transform = 'rotate(360deg)'; quietRefresh(true, function () { t.style.transform = ''; toast('The House Cup is up to date'); }); return; }
   if (t.dataset.feel) { CALM.feel = t.dataset.feel; CALM.step = 3; calmStep(); return; }
   if (t.dataset.plan) { CALM.plan = t.dataset.plan; document.querySelectorAll('[data-plan]').forEach(function (x) { x.classList.toggle('on', x === t); }); return; }
   if (t.id === 'calmDone') { if (!CALM.plan) { toast('Pick one thing you will do'); return; } $('calm').classList.remove('on'); boyObj().calm = false; toast('Thank you. That took courage.'); run('finishCalm', [S.boy, CALM.feel, CALM.plan], function (st) { S.st = st; render(); }); return; }
