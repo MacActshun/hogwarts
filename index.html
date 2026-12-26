@@ -659,6 +659,24 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 #eggSnitch svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 .4cqw rgba(255,215,90,.8))}
 @keyframes snitchFly{0%{left:-4%;top:9%;opacity:1}4%{top:4%}8%{top:11%}12%{top:5%}16%{left:104%;top:8%;opacity:1}16.1%,100%{left:104%;opacity:0}}
 #eggLantern{position:absolute;left:93.2%;top:75.5%;width:5.8%;height:12.5%;border:0;background:transparent;cursor:pointer;border-radius:1cqw;z-index:2}
+/* House Cup celebration */
+#cupCel{position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,rgba(10,8,25,.55),rgba(5,4,14,.92));font-family:inherit}
+#cupCel.on{display:flex}
+#cupCel canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cupCel .banners{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-around;pointer-events:none}
+#cupCel .bnr{width:8vw;max-width:110px;min-width:54px;height:30vh;max-height:300px;clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);display:flex;align-items:flex-start;justify-content:center;padding-top:3vh;font-size:clamp(26px,4vw,52px);transform-origin:top center;animation:bnrDrop .9s cubic-bezier(.2,1.4,.4,1) both,bnrSway 3.2s ease-in-out 1s infinite;box-shadow:inset 0 0 0 4px var(--trim)}
+@keyframes bnrDrop{from{transform:translateY(-110%)}to{transform:translateY(0)}}
+@keyframes bnrSway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+#cupCel .cupcard{position:relative;z-index:2;text-align:center;padding:26px 30px 22px;border-radius:22px;max-width:min(560px,90vw);background:rgba(12,10,28,.82);border:3px solid var(--trim);box-shadow:0 0 40px var(--glow);animation:cupPop .7s .4s cubic-bezier(.2,1.5,.4,1) both;color:#F3E6CF}
+@keyframes cupPop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+#cupCel .trophy{font-size:clamp(56px,9vw,96px);line-height:1;filter:drop-shadow(0 0 16px var(--glow));animation:cupBob 1.6s ease-in-out infinite}
+@keyframes cupBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+#cupCel h2{margin:6px 0 2px;font-size:clamp(26px,4.4vw,46px);font-weight:900;color:var(--trim);text-shadow:0 2px 0 rgba(0,0,0,.5)}
+#cupCel .cupline{margin:0 0 12px;font-size:clamp(16px,2vw,21px);font-weight:700}
+#cupCel .cuprow{display:flex;justify-content:space-between;gap:16px;padding:6px 12px;margin:4px 0;border-radius:10px;background:rgba(255,255,255,.06);font-size:clamp(15px,1.8vw,19px);font-weight:800}
+#cupCel .cuprow.cwin{background:var(--glow);color:#fff}
+#cupCel button{margin-top:14px;min-height:52px;padding:0 30px;border-radius:999px;border:3px solid var(--trim);background:var(--main);color:#fff;font-family:inherit;font-weight:900;font-size:21px;cursor:pointer}
+body.rv-pics #cupCel .cuprow span.hn{display:none}
 </style>
 </head>
 <body>
@@ -986,7 +1004,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-26-0945';
+var APP_VER = '2026-12-26-1115';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1149,6 +1167,52 @@ document.addEventListener('click', function (e) {
   var el = e.target.closest && e.target.closest('[data-say],button,a,.tile'); if (!el || el.dataset.go || el.id === 'kidCard') return;
   var t = el.dataset.say || el.getAttribute('aria-label') || el.textContent || ''; if (t.trim()) speak(t.trim().slice(0, 160));
 }, true);
+/* ---------- House Cup celebration: the first visit after the Saturday 9 PM reset ---------- */
+var CUP_COL = { Gryffindor: { main: '#AE0001', trim: '#EEBA30', glow: 'rgba(238,186,48,.55)', c: ['#AE0001', '#EEBA30', '#FFD966', '#7F0909', '#FFF1C4'] },
+  Slytherin: { main: '#1A472A', trim: '#C8CCD0', glow: 'rgba(120,200,140,.5)', c: ['#1A472A', '#2A623D', '#AAAAAA', '#E6E8EA', '#5D5D5D', '#3FAF6A'] },
+  Ravenclaw: { main: '#222F5B', trim: '#CD9B4A', glow: 'rgba(80,120,220,.55)', c: ['#222F5B', '#3A5BA0', '#946B2D', '#CD9B4A', '#9DB7F0'] },
+  Hufflepuff: { main: '#372E29', trim: '#FFDB00', glow: 'rgba(255,219,0,.5)', c: ['#FFDB00', '#ECB939', '#372E29', '#111111', '#FFF3A0'] } };
+var CUP_LINE = { Gryffindor: 'Brave work, wizards! The cup is ours!', Slytherin: 'Those sneaky snakes did it… Next week, Gryffindor takes it back!', Ravenclaw: 'Wit beyond measure! Next week, Gryffindor!', Hufflepuff: 'Hard work pays off! Next week, Gryffindor!' };
+function maybeCup() {
+  var c = S.st && S.st.cup; if (!c || !c.week || !c.winner || !S.boy || $('cupCel') && $('cupCel').classList.contains('on')) return;
+  if (S.st.today && (new Date(S.st.today) - new Date(c.week)) / 864e5 > 6) return;
+  var k = 'cupSeen_' + S.boy; try { if (localStorage.getItem(k) === c.week) return; } catch (e) {}
+  if (document.querySelector('.modal.on, #codeGate.on, .calm.on, #sorting.on, #arcade.on') || $('parent').classList.contains('on')) { setTimeout(maybeCup, 4000); return; }
+  showCup(c, k);
+}
+function showCup(c, seenKey) {
+  var wins = c.winner.split(' & '), H = wins[0], col = CUP_COL[H] || CUP_COL.Gryffindor, tie = wins.length > 1;
+  var el = $('cupCel'); if (!el) { el = document.createElement('div'); el.id = 'cupCel'; el.setAttribute('role', 'dialog'); document.body.appendChild(el); }
+  el.style.setProperty('--main', col.main); el.style.setProperty('--trim', col.trim); el.style.setProperty('--glow', col.glow);
+  var bn = ''; for (var i = 0; i < 6; i++) { var w = wins[i % wins.length], cc = CUP_COL[w] || col; bn += '<div class="bnr" style="background:' + cc.main + ';--trim:' + cc.trim + ';animation-delay:' + (i * .12) + 's,' + (1 + i * .3) + 's">' + (HOUSE_ANIMAL[w] || '🏆') + '</div>'; }
+  var title = tie ? 'It\'s a tie! ' + wins.join(' & ') + '!' : H + ' wins the House Cup!';
+  var line = tie ? 'Both houses share the cup this week!' : (CUP_LINE[H] || '');
+  var rows = (c.scores || []).slice().sort(function (a, b) { return b.total - a.total; }).map(function (r) { return '<div class="cuprow' + (wins.indexOf(r.house) >= 0 ? ' cwin' : '') + '"><span>' + (HOUSE_ANIMAL[r.house] || '') + ' <span class="hn">' + esc(r.house) + '</span></span><span>' + r.total + '</span></div>'; }).join('');
+  el.innerHTML = '<canvas></canvas><div class="banners">' + bn + '</div><div class="cupcard"><div class="trophy">🏆</div><h2>' + esc(title) + '</h2><p class="cupline">' + esc(line) + '</p>' + rows + '<button id="cupOk">Hooray! 🎉</button></div>';
+  el.classList.add('on');
+  try { speak(title + ' ' + line); } catch (e) {}
+  var cv = el.querySelector('canvas'), x = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), Wd, Ht, parts = [], t0 = Date.now(), raf;
+  function size() { Wd = innerWidth; Ht = innerHeight; cv.width = Wd * dpr; cv.height = Ht * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  size(); addEventListener('resize', size);
+  function pick() { return col.c[Math.floor(Math.random() * col.c.length)]; }
+  function confetti(n) { for (var i = 0; i < n; i++) parts.push({ k: 'c', x: Math.random() * Wd, y: -20 - Math.random() * Ht * .5, vx: (Math.random() - .5) * 2, vy: 1.5 + Math.random() * 2.5, r: Math.random() * 6, vr: (Math.random() - .5) * .3, w: 6 + Math.random() * 6, h: 9 + Math.random() * 8, c: pick(), life: 1e9 }); }
+  function firework() { var fx = Wd * (.15 + Math.random() * .7), fy = Ht * (.12 + Math.random() * .35), n = 60, c1 = pick(), c2 = pick();
+    for (var i = 0; i < n; i++) { var a = i / n * Math.PI * 2, sp = 2.5 + Math.random() * 3.5; parts.push({ k: 'f', x: fx, y: fy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: i % 2 ? c1 : c2, life: 60 + Math.random() * 30, age: 0 }); } }
+  confetti(160);
+  var nextFw = 0;
+  (function loop() {
+    var el2 = Date.now() - t0; x.clearRect(0, 0, Wd, Ht);
+    if (el2 < 14000 && Date.now() > nextFw) { firework(); if (Math.random() < .5) firework(); nextFw = Date.now() + 550 + Math.random() * 500; }
+    if (el2 < 9000 && Math.random() < .5) confetti(3);
+    parts = parts.filter(function (p) {
+      if (p.k === 'c') { p.x += p.vx + Math.sin((p.y + p.r * 30) / 40); p.y += p.vy; p.r += p.vr; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 2))); x.restore(); return p.y < Ht + 30; }
+      p.age++; p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy = p.vy * .97 + .06; var a = 1 - p.age / p.life; if (a <= 0) return false;
+      x.globalAlpha = a; x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y, 2.4, 0, 7); x.fill(); x.globalAlpha = 1; return true;
+    });
+    raf = requestAnimationFrame(loop);
+  })();
+  $('cupOk').onclick = function () { try { localStorage.setItem(seenKey, c.week); } catch (e) {} cancelAnimationFrame(raf); removeEventListener('resize', size); el.classList.remove('on'); el.innerHTML = ''; };
+}
 /* Hogwarts Arcade: loaded only when someone finds an easter egg, so it adds nothing to normal page loads. */
 function openArcade(kind) {
   if (window.HogArcade) { HogArcade.open(kind); return; }
@@ -1187,6 +1251,7 @@ function sayBtn(t) { return '<button class="sayb" data-say="' + esc(t) + '" aria
 var ROOM_SAY = { home: 'The castle', owlery: 'The Owlery. Your jobs!', hall: 'The Great Hall. Who is winning?', classes: 'Hogwarts Classes', ror: 'The Room of Requirement. Games and quests!', profile: 'Your wizard profile' };
 function render() {
   if (S.st) setTimeout(startHints, 0);
+  if (S.st) setTimeout(maybeCup, 900);
   if (!S.st) return;
   var b = boyObj();
   document.body.classList.toggle('rv-pics', rv() === 'pics'); document.body.classList.toggle('rv-short', rv() === 'short');
