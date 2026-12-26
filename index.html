@@ -652,6 +652,11 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 .cgnote{font-size:13px!important;font-weight:600!important;color:#6A5A44;margin:8px 0 0!important}
 
 #newVer{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:400;padding:10px 18px;border-radius:999px;border:2px solid #D9A441;background:#2A2350;color:#FBE5B6;font:900 14px 'Nunito',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none;transition:opacity .6s ease}
+/* Hogwarts Arcade easter eggs: a Snitch that sometimes zips across the sky, and the lantern */
+#eggSnitch{position:absolute;top:6%;left:-4%;width:2.2cqw;height:1.4cqw;padding:0;border:0;background:transparent;cursor:pointer;z-index:3;animation:snitchFly 46s linear infinite;animation-delay:8s;opacity:0}
+#eggSnitch svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 .4cqw rgba(255,215,90,.8))}
+@keyframes snitchFly{0%{left:-4%;top:9%;opacity:1}4%{top:4%}8%{top:11%}12%{top:5%}16%{left:104%;top:8%;opacity:1}16.1%,100%{left:104%;opacity:0}}
+#eggLantern{position:absolute;left:93.2%;top:75.5%;width:5.8%;height:12.5%;border:0;background:transparent;cursor:pointer;border-radius:1cqw;z-index:2}
 </style>
 </head>
 <body>
@@ -701,6 +706,8 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 
     <button class="hot" id="owlBtn" aria-label="Wake the sleepy owl for a castle tour" style="position:absolute;left:3.59%;top:73.33%;width:21.53%;height:20.19%;background:transparent;border:0;border-radius:2.4cqw"></button>
     <span class="bob" style="position:absolute;left:14.95%;top:76.09%;padding:.48cqw .96cqw;border-radius:999px;background:rgba(251,229,182,.95);color:#5A1414;font-size:1.2cqw;font-weight:800;box-shadow:0 .24cqw .6cqw rgba(0,0,0,.4);pointer-events:none">Zzz… tap me for a tour!</span>
+    <button id="eggSnitch" data-egg="chase" aria-label="A golden Snitch! Catch it!"><svg viewBox="0 0 44 28"><path d="M2 10c6-8 12-8 15 2M42 10c-6-8-12-8-15 2" stroke="#EEF2F6" stroke-width="3" fill="#DDE4EC" stroke-linecap="round"/><circle cx="22" cy="15" r="8" fill="#E8B830" stroke="#A8761A" stroke-width="1.5"/><circle cx="19.5" cy="12.5" r="2.2" fill="#FFF3B0"/></svg></button>
+    <button id="eggLantern" data-egg="dash" aria-label="The lantern flickers… into the Forbidden Forest!"></button>
     <a id="parentLink" class="pill" href="?page=parent" target="_blank" rel="noopener" title="Opens the parent page in a new tab" style="position:absolute;right:1.2%;bottom:2%;padding:.45cqw .9cqw;font-size:.95cqw;text-decoration:none;opacity:.75">Headmaster</a>
   </section>
 
@@ -977,13 +984,13 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-25-1835';
+var APP_VER = '2026-12-25-2300';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
     /* update on its own, but only when nobody is in the middle of something */
     var ae = document.activeElement, typing = ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae.value;
-    var busy = typing || (window.WQ && (WQ.busy || WQ.list.length)) || (window.P && P.busy > 0) || document.querySelector('.modal.on, #codeGate.on, .calm.on, #sorting.on');
+    var busy = typing || (window.WQ && (WQ.busy || WQ.list.length)) || (window.P && P.busy > 0) || document.querySelector('.modal.on, #codeGate.on, .calm.on, #sorting.on, #arcade.on');
     if (busy) return;
     try { sessionStorage.setItem('wizUpdated', '1'); } catch (e) {}
     location.reload();
@@ -1140,8 +1147,14 @@ document.addEventListener('click', function (e) {
   var el = e.target.closest && e.target.closest('[data-say],button,a,.tile'); if (!el || el.dataset.go || el.id === 'kidCard') return;
   var t = el.dataset.say || el.getAttribute('aria-label') || el.textContent || ''; if (t.trim()) speak(t.trim().slice(0, 160));
 }, true);
+/* Hogwarts Arcade: loaded only when someone finds an easter egg, so it adds nothing to normal page loads. */
+function openArcade(kind) {
+  if (window.HogArcade) { HogArcade.open(kind); return; }
+  var sc = document.createElement('script'); sc.src = 'arcade.js?v=' + APP_VER; sc.onload = function () { if (window.HogArcade) HogArcade.open(kind); }; document.head.appendChild(sc);
+}
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-egg]'); if (b) { e.preventDefault(); openArcade(b.dataset.egg); } });
 /* Quiet refresh: the boys' pages pick up points and approvals from Dad and Mom without a reload. */
-function kidBusy() { var ae = document.activeElement; return (window.WQ && (WQ.busy || WQ.list.length)) || (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) || document.querySelector('.modal.on, #codeGate.on, .calm.on, #sorting.on') || $('parent').classList.contains('on') || (window.DUEL && DUEL && !DUEL.done); }
+function kidBusy() { var ae = document.activeElement; return (window.WQ && (WQ.busy || WQ.list.length)) || (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) || document.querySelector('.modal.on, #codeGate.on, .calm.on, #sorting.on, #arcade.on') || $('parent').classList.contains('on') || (window.DUEL && DUEL && !DUEL.done); }
 function quietRefresh(force, done) {
   if (!S.st || !S.boy || (!force && (kidBusy() || document.visibilityState === 'hidden'))) { if (done) done(); return; }
   if (!force && Date.now() - (S.lastPull || 0) < 15000) { if (done) done(); return; }
