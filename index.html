@@ -110,7 +110,9 @@ body.h-hufflepuff .cav{background:#2A2A2A;box-shadow:0 0 0 .3cqw #E0B12E,0 0 3cq
 .rv-pics #duelGo{font-size:2.4cqw;padding:1.4cqw}.rv-pics .ggrid .scr,.rv-pics .ggrid a{font-size:1.5cqw}
 .rv-pics #owlWrite,.rv-pics #owlBox{font-size:2cqw}.rv-pics #owlWrite span,.rv-pics #owlBox span{font-size:3.4cqw}
 .rv-pics .dans button{font-size:3cqw;display:flex;flex-direction:column;align-items:center;gap:.2cqw}.rv-pics .dans button small{font-size:1.6cqw;letter-spacing:.1em;color:#F6C766}
-.tanimal{font-size:2.2cqw;line-height:1}.rv-pics .tanimal{font-size:4.4cqw;margin-bottom:5.5cqw}.rv-pics .tube{transform:scale(1.35);transform-origin:bottom}
+.tanimal{font-size:2.2cqw;line-height:1}.rv-pics .tanimal{font-size:4cqw;margin-bottom:.4cqw}.rv-pics .tube{height:27cqw;width:7cqw;border-radius:3.5cqw}.tubebox{cursor:pointer;border-radius:1cqw;padding:.4cqw .6cqw;transition:background .2s}.tubebox:hover{background:rgba(255,255,255,.06)}
+.ledger{width:66cqw;max-height:84%;overflow:auto}.ledtabs{display:flex;gap:.6cqw;flex-wrap:wrap;margin:0 0 1cqw}.ledtabs button{border:2px solid #C9A76E;background:rgba(255,255,255,.5);border-radius:999px;padding:.35cqw .9cqw;font:800 1.15cqw 'Alegreya',serif;cursor:pointer;color:#3A1E0E}.ledtabs button.on{background:#7A1616;color:#FFF4DC;border-color:#7A1616}
+.lrow{display:grid;grid-template-columns:3.2cqw minmax(0,1fr) auto;gap:.9cqw;align-items:center;padding:.6cqw .9cqw;border-radius:.8cqw;background:rgba(255,255,255,.45);margin-bottom:.45cqw;font:1.2cqw 'Alegreya',serif;color:#2A170C}.lrow .li{font-size:2cqw;text-align:center}.lrow .li img{width:2.2cqw;height:2.2cqw;filter:brightness(.25) sepia(1) saturate(2)}.lrow small{display:block;color:#7A4A14;font-size:.95cqw}.lrow .lp{font-weight:900;font-size:1.5cqw;color:#2E7D32}.lrow .lp.neg{color:#B71C1C}.lrow.me{border:2px solid #C8102E}.rv-pics .lrow{font-size:1.5cqw}.rv-pics .lrow .li{font-size:3cqw}.rv-pics .lrow .li img{width:3.2cqw;height:3.2cqw}
 .rv-pics .blk span{font-size:2.8cqw}.scroll .qpic{filter:brightness(.25) sepia(1) saturate(2)}
 .qpic{height:2.6cqw;width:2.6cqw;vertical-align:middle;margin-right:.5cqw}.rv-pics .qpic{height:4.2cqw;width:4.2cqw}
 .rowpic{width:2.3cqw;height:2.3cqw;vertical-align:middle;margin-right:.6cqw;flex:none}
@@ -847,6 +849,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 
   <!-- OWL POST LETTER -->
   <div class="modal" id="owlLetter"><div id="owlBody"></div></div>
+  <div class="modal" id="ledgerM"><div class="owlsend ledger" id="ledgerBody"></div></div>
   <div class="modal" id="owlSend"><div class="owlsend" id="owlSendBody"></div></div>
 
   <!-- CALM-DOWN CORNER -->
@@ -974,7 +977,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-25-1805';
+var APP_VER = '2026-12-25-1835';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1147,6 +1150,24 @@ function quietRefresh(force, done) {
 }
 setInterval(function () { quietRefresh(false); }, 60000);
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') quietRefresh(false); });
+/* Where did the points come from? Tap a House Cup tube. */
+var HOUSE_ANIMAL = { Gryffindor: '🦁', Ravenclaw: '🦅', Hufflepuff: '🦡', Slytherin: '🐍' };
+function ledgerPeek(house) { var L = ((S.st && S.st.ledger) || []).filter(function (x) { return x.house === house; }).slice(0, 3); return L.length ? 'Latest: ' + L.map(function (x) { return (x.pts > 0 ? '+' : '') + x.pts + ' ' + x.why; }).join(' · ') + ' (tap for all)' : 'Tap to see where the points came from'; }
+function ledgerIcon(x) {
+  var w = x.why;
+  if (x.house === 'Slytherin') return '🐍'; if (/^⚡/.test(w)) return '⚡'; if (/Owl Post|Shout-out/.test(w)) return '✉️'; if (/Duel/.test(w)) return '⚔️'; if (/^Quest|Lesson/.test(w)) return '📜'; if (/^No reminder/.test(w)) return '⭐'; if (/Good deed/.test(w)) return '💛'; if (/secret mission|Owl letter/i.test(w)) return '🦉';
+  if (x.boy && /^(Mom|Dad)$/.test(x.boy) || !x.boy) return '🏆';
+  return '<img src="' + pick(w.replace(/ \(.*\)$/, ''))[0] + '" alt="">';
+}
+function openLedger(house) { S.ledHouse = house; $('ledgerM').classList.add('on'); renderLedger(); }
+function renderLedger() {
+  var all = (S.st && S.st.ledger) || [], h = S.ledHouse, L = all.filter(function (x) { return h === 'All' || x.house === h; }), tot = L.reduce(function (a, x) { return a + x.pts; }, 0), pics = rv() === 'pics';
+  var houses = ['Gryffindor', 'Ravenclaw', 'Hufflepuff', 'Slytherin'];
+  $('ledgerBody').innerHTML = '<button class="btn" data-close="ledgerM" style="position:absolute;top:1cqw;right:1cqw;font-size:1.2cqw;padding:.3cqw .9cqw">✕</button>'
+    + '<h3>' + (HOUSE_ANIMAL[h] || '🏆') + ' ' + (h === 'All' ? 'Every point this week' : esc(h) + ': ' + (((S.st.houses || []).filter(function (x) { return x.house === h; })[0] || { total: tot }).total) + ' points') + '</h3><p class="osub">' + (pics ? 'Tap one to hear it.' : 'Where this week\'s points came from. Newest first.') + '</p>'
+    + '<div class="ledtabs">' + houses.concat(['All']).map(function (x) { return '<button class="' + (x === h ? 'on' : '') + '" data-ledtab="' + x + '">' + (HOUSE_ANIMAL[x] || '🏆') + ' ' + x + '</button>'; }).join('') + '</div>'
+    + (L.length ? L.map(function (x) { var who = x.house === 'Slytherin' ? '' : x.boy; return '<div class="lrow' + (x.boy === S.boy ? ' me' : '') + '" data-say="' + esc((x.pts > 0 ? 'Plus ' : 'Minus ') + Math.abs(x.pts) + '. ' + x.why + (who ? ', ' + who : '')) + '"><span class="li">' + ledgerIcon(x) + '</span><span>' + esc(x.why) + '<small>' + esc(prettyDate(x.d)) + (who ? ' · ' + esc(who) : '') + (h === 'All' ? ' · ' + esc(x.house) : '') + '</small></span><span class="lp' + (x.pts < 0 ? ' neg' : '') + '">' + (x.pts > 0 ? '+' : '') + x.pts + '</span></div>'; }).join('') : '<p class="osub">No points yet this week.</p>');
+}
 function sayBtn(t) { return '<button class="sayb" data-say="' + esc(t) + '" aria-label="Read it to me">🔊</button>'; }
 var ROOM_SAY = { home: 'The castle', owlery: 'The Owlery. Your jobs!', hall: 'The Great Hall. Who is winning?', classes: 'Hogwarts Classes', ror: 'The Room of Requirement. Games and quests!', profile: 'Your wizard profile' };
 function render() {
@@ -1302,8 +1323,8 @@ function renderHall() {
     var c = cols[h.house] || ['#CFC3E0', '#555'];
     var pct = Math.max(3, Math.min(100, Math.round(Math.sqrt(Math.max(0, h.total) / max) * 100))); /* fills fast at first, then slows near the top */
     var ANIMAL = { Gryffindor: '🦁', Ravenclaw: '🦅', Hufflepuff: '🦡', Slytherin: '🐍' };
-    return '<div style="display:flex;flex-direction:column;align-items:center;gap:.4cqw" data-say="' + esc(h.house) + ', ' + h.total + ' points"><span class="tanimal">' + (ANIMAL[h.house] || '') + '</span><div class="tube"><div class="fill" style="height:' + pct + '%;background:linear-gradient(180deg,' + c[0] + ',' + c[1] + ')"></div><div class="shine"></div></div>'
-      + '<b style="font-family:Alegreya,serif;font-size:2.1cqw;color:#FBE5B6">' + h.total + '<span style="font-size:1cqw;color:#A99CC6"> / ' + TOP.toLocaleString() + '</span></b><b style="font-size:1.1cqw;color:' + (HOUSE_TXT[h.house] || c[0]) + '">' + esc(h.house) + '</b><span style="font-size:.85cqw;color:#A99CC6">' + esc(h.who) + '</span></div>';
+    return '<button style="display:flex;flex-direction:column;align-items:center;gap:.4cqw;background:none;border:0;color:inherit;font:inherit" data-say="' + esc(h.house) + ', ' + h.total + ' points" data-ledger="' + esc(h.house) + '" class="tubebox" title="' + esc(ledgerPeek(h.house)) + '"><span class="tanimal">' + (ANIMAL[h.house] || '') + '</span><div class="tube"><div class="fill" style="height:' + pct + '%;background:linear-gradient(180deg,' + c[0] + ',' + c[1] + ')"></div><div class="shine"></div></div>'
+      + '<b style="font-family:Alegreya,serif;font-size:2.1cqw;color:#FBE5B6">' + h.total + '<span style="font-size:1cqw;color:#A99CC6"> / ' + TOP.toLocaleString() + '</span></b><b style="font-size:1.1cqw;color:' + (HOUSE_TXT[h.house] || c[0]) + '">' + esc(h.house) + '</b><span style="font-size:.85cqw;color:#A99CC6">' + esc(h.who) + '</span></button>';
   }).join('');
   $('prizeText').textContent = st.prize ? 'This week: ' + st.prize + '.' : '';
   var best = st.houses.slice().sort(function (a, b) { return b.total - a.total; })[0];
@@ -1517,6 +1538,19 @@ function unlock(pin) {
     else { $('pinErr').textContent = 'The owls could not reach the castle. Press Open to try again.'; $('pinIn').value = S.pin || pin; } }).parentState(pin);
 }
 var P = { deedBoy: null, dutyBoy: null, dutyDay: 'today', dutyTime: 'After school' };
+/* Instant saves: the screen changes right away, Google saves in the background (one at a time, in order).
+   If a save fails, the page reloads the real numbers and says so. */
+function pbg(fn, args, msg, instant) {
+  try { if (instant) instant(); } catch (e) {}
+  if (msg) ptoast(msg + ' ✓');
+  P.busy = (P.busy || 0) + 1; P.pend = (P.pend || 0) + 1;
+  P.chain = (P.chain || Promise.resolve()).then(function () { return new Promise(function (res) {
+    google.script.run.withSuccessHandler(function (pp) { P.busy--; P.pend--; P.lastSync = Date.now(); P.data = pp; if (!P.pend && !officeTyping()) { var y = window.scrollY; renderOffice(pp); window.scrollTo(0, y); } res(); })
+      .withFailureHandler(function (e) { P.busy--; P.pend--; ptoast('That didn\'t save: ' + (e.message || 'try again') + '. Showing the real numbers.', true); refreshOffice(true); res(); })[fn].apply(null, [S.pin].concat(args));
+  }); });
+}
+function bumpHouse(h, n) { (P.data.houses || []).forEach(function (x) { if (x.house === h) x.total += n; }); var y = window.scrollY; renderOffice(P.data); window.scrollTo(0, y); }
+function hideRow(t) { var r = t.closest('.pend, .prow'); if (r) { r.style.transition = 'opacity .25s'; r.style.opacity = '0'; setTimeout(function () { r.style.display = 'none'; }, 250); } }
 function prun(fn, args, msg) {
   var btn = P.lastBtn, sec = btn && btn.closest('.pp'), secIdx = sec ? Array.prototype.indexOf.call(document.querySelectorAll('#office .pp'), sec) : -1, label = btn ? btn.textContent : '';
   if (btn) btn.classList.add('busy');
@@ -1946,12 +1980,12 @@ $('office').addEventListener('click', function (e) {
   if (t.dataset.minus) { prun('takePoints', [P.argBoy, Number(t.dataset.minus), 'arguing'], '−' + t.dataset.minus + ' from Gryffindor'); return; }
   if (t.dataset.pdwho) { P.pdWho = t.dataset.pdwho; renderOffice(P.data); return; }
   if (t.dataset.pd) { prun('parentDuty', [P.pdWho, t.dataset.pd, t.dataset.pdl, Number(t.dataset.pdp)], t.classList.contains('on') ? 'Unchecked' : '+' + t.dataset.pdp + ' for ' + ((P.data.parentHouses || {})[P.pdWho] || P.pdWho)); return; }
-  if (t.dataset.ok) { prun('approveRow', [Number(t.dataset.ok), t.dataset.ref], 'Approved!'); return; }
-  if (t.dataset.nopts) { prun('doneNoPoints', [Number(t.dataset.nopts), t.dataset.ref], 'Checked off, no points.'); return; }
-  if (t.dataset.no) { prun('rejectRow', [Number(t.dataset.no), t.dataset.ref], 'Sent back. The box is unchecked for him.'); return; }
+  if (t.dataset.ok) { pbg('approveRow', [Number(t.dataset.ok), t.dataset.ref], 'Approved', function () { hideRow(t); }); return; }
+  if (t.dataset.nopts) { pbg('doneNoPoints', [Number(t.dataset.nopts), t.dataset.ref], 'Checked off, no points', function () { hideRow(t); }); return; }
+  if (t.dataset.no) { pbg('rejectRow', [Number(t.dataset.no), t.dataset.ref], 'Sent back. The box is unchecked for him.', function () { hideRow(t); }); return; }
   if (t.id === 'okAll') { prun('approveAll', [], 'All approved!'); return; }
   if (t.id === 'autoSw') { prun('saveSetting', ['Auto-approve check-offs', P.data.autoApprove ? 'No' : 'Yes'], P.data.autoApprove ? 'Auto-approve is off. Check-offs wait for your OK.' : 'Auto-approve is on.'); return; }
-  if (t.dataset.h) prun('addPoints', [t.dataset.h, Number(t.dataset.p), 'Points from a parent', ''], (Number(t.dataset.p) > 0 ? '+' : '') + t.dataset.p + ' for ' + t.dataset.h);
+  if (t.dataset.h) { var hh = t.dataset.h, np = Number(t.dataset.p); pbg('addPoints', [hh, np, 'Points from a parent', ''], (np > 0 ? '+' : '') + np + ' for ' + hh, function () { bumpHouse(hh, np); }); }
   else if (t.dataset.deedboy) { P.deedBoy = t.dataset.deedboy; renderOffice(P.data); }
   else if (t.dataset.deed) { var pts = t.dataset.deed === 'Owl letter mission' ? (P.data.letterPts || 25) : 10; prun('goodDeed', [P.deedBoy, t.dataset.deed, pts], '+' + pts + ' to Gryffindor for ' + P.deedBoy); }
   else if (t.id === 'dAdd') {
@@ -2001,11 +2035,9 @@ $('office').addEventListener('click', function (e) {
     var why = ($('enWhyTxt').value.trim() || P.enWhy || '').trim(); if (!why) { ptoast('Pick or type a reason first'); return; }
     var house = (P.data.parentHouses || {})[P.enWho] || (P.enWho === 'Mom' ? 'Ravenclaw' : 'Hufflepuff'), boy = P.enBoy || '', job = boy && boy !== 'Everyone' && P.enJob && $('enJobTxt') ? $('enJobTxt').value.trim() : '';
     var reason = '⚡ Energy drain: ' + why + (boy ? ' (' + boy + ')' : ''), pts = P.enPts, who = P.enWho;
-    t.classList.add('busy'); ptoast('Adding points for ' + house + '…', 'wait');
-    google.script.run.withSuccessHandler(function (pp) {
-      var finish = function (p2) { P.data = p2; t.classList.remove('busy'); P.enWhy = ''; P.enWhyTxt = ''; P.enBoy = ''; P.enJobTxt = ''; renderOffice(p2); ptoast('+' + pts + ' for ' + house + (job ? '. Energy-back job added for ' + boy + '.' : '')); };
-      if (job) google.script.run.withSuccessHandler(finish).addExtraDuty(S.pin, pDateKey(new Date()), boy, 'After school', job, 0, who); else finish(pp);
-    }).addPoints(S.pin, house, pts, reason, who);
+    P.enWhy = ''; P.enWhyTxt = ''; P.enBoy = ''; P.enJobTxt = '';
+    pbg('addPoints', [house, pts, reason, who], '+' + pts + ' for ' + house + (job ? '. Energy-back job added for ' + boy : ''), function () { bumpHouse(house, pts); });
+    if (job) pbg('addExtraDuty', [pDateKey(new Date()), boy, 'After school', job, 0, who], '');
   }
   else if (t.id === 'owlMoreBtn') { P.owlMore = !P.owlMore; renderOffice(P.data); }
   else if (t.dataset.slyd) {
@@ -2798,6 +2830,8 @@ document.addEventListener('click', function (e) {
   if (t.id === 'owlEnv' || t.closest('#owlEnv')) { openOwlLetter(); return; }
   if (t.id === 'owlThanks') { burstAt(t); thankOwl(); return; }
   if (t.id === 'owlBackBox') { openOwlBox(); return; }
+  var lg = t.closest('[data-ledger]'); if (lg) { openLedger(lg.dataset.ledger); return; }
+  if (t.dataset.ledtab) { S.ledHouse = t.dataset.ledtab; renderLedger(); return; }
   if (t.id === 'hallRefresh') { t.style.transition = 'transform .8s'; t.style.transform = 'rotate(360deg)'; quietRefresh(true, function () { t.style.transform = ''; toast('The House Cup is up to date'); }); return; }
   if (t.dataset.feel) { CALM.feel = t.dataset.feel; CALM.step = 3; calmStep(); return; }
   if (t.dataset.plan) { CALM.plan = t.dataset.plan; document.querySelectorAll('[data-plan]').forEach(function (x) { x.classList.toggle('on', x === t); }); return; }
