@@ -93,6 +93,10 @@ body.h-hufflepuff .cav{background:#2A2A2A;box-shadow:0 0 0 .3cqw #E0B12E,0 0 3cq
 .box.on{background:#D9A441;border-color:#F6C766}
 .box.star.on{background:#B3262A}
 .box.star .sb{font-size:.66cqw;font-weight:900;color:#F6C766;line-height:1}
+.jtabs .pb{white-space:nowrap}.jok.on{background:#C77A1E;border-color:#F6A24A}
+.jbw{margin-left:4px;padding:0 6px;border-radius:999px;background:#C77A1E;color:#fff;font-size:11px}.jbl{margin-left:4px;color:#CFC3E0;font-size:11px}.jbd{margin-left:4px;color:#7CE0A0}
+.jwait{background:rgba(246,162,74,.14)!important;border-left:4px solid #F6A24A;padding-left:8px;border-radius:8px}
+.jact{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .jkid{margin:10px 0 14px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
 .jkid h3{margin:0 0 4px;font-size:18px;color:#F3E6CF;display:flex;justify-content:space-between;align-items:baseline}.jkid h3 span{font-size:13px;color:#A99CC6;font-weight:700}
 .jslot{margin:8px 0 2px;font-weight:900;color:#F6C766;font-size:13px}
@@ -1019,7 +1023,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-27-1430';
+var APP_VER = '2026-12-27-1445';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1666,24 +1670,44 @@ function pbg(fn, args, msg, instant) {
 }
 /* Today's jobs card body: redrawn on its own so loading a list never disturbs anything you're typing elsewhere. */
 function jobsBody() {
-  P.jobs = P.jobs || {}; P.jobsLoading = P.jobsLoading || {}; var jkids = P.jobsKids || [];
-  if (!P.jobsBoy || jkids.indexOf(P.jobsBoy) < 0) P.jobsBoy = jkids[0];
-  var b = P.jobsBoy, js = sortSlots(P.jobs[b]);
-  if (!js && !P.jobsLoading[b]) { P.jobsLoading[b] = 1;
-    google.script.run.withSuccessHandler(function (st) { P.jobs[b] = st; P.jobsLoading[b] = 0; jobsRedraw(); }).withFailureHandler(function () { P.jobsLoading[b] = 0; }).getState(b, ''); }
-  var tabs = '<div class="chips" style="margin-bottom:8px">' + jkids.map(function (k) { return '<button class="pb mini' + (k === b ? ' on' : '') + '" data-jobsboy="' + esc(k) + '">' + esc(k) + '</button>'; }).join('') + '<button class="pb mini" data-jobsref="1" title="Reload">🔄</button></div>';
+  P.jobs = P.jobs || {}; P.jobsLoading = P.jobsLoading || {}; var jkids = P.jobsKids || [], pend = (P.data && P.data.pending) || [];
+  jkids.forEach(function (k) { if (!P.jobs[k] && !P.jobsLoading[k]) { P.jobsLoading[k] = 1;
+    google.script.run.withSuccessHandler(function (st) { P.jobs[k] = st; P.jobsLoading[k] = 0; jobsRedraw(); }).withFailureHandler(function () { P.jobsLoading[k] = 0; }).getState(k, ''); } });
+  if (!P.jobsBoy) P.jobsBoy = pend.length ? '__ok' : jkids[0];
+  var b = P.jobsBoy;
+  function badge(k) {
+    var w = pend.filter(function (r) { return r.boy === k; }).length, js = P.jobs[k], left = 0;
+    if (js) js.slots.forEach(function (sl) { sl.items.forEach(function (it) { if (!it.done) left++; }); });
+    return (w ? ' <span class="jbw">⏳' + w + '</span>' : '') + (js ? (left ? ' <span class="jbl">' + left + ' left</span>' : ' <span class="jbd">✓</span>') : '');
+  }
+  var tabs = '<div class="chips jtabs">' + '<button class="pb mini jok' + (b === '__ok' ? ' on' : '') + '" data-jobsboy="__ok">⏳ Needs my OK' + (pend.length ? ' (' + pend.length + ')' : '') + '</button>'
+    + jkids.map(function (k) { return '<button class="pb mini' + (k === b ? ' on' : '') + '" data-jobsboy="' + esc(k) + '">' + esc(k) + badge(k) + '</button>'; }).join('')
+    + '<button class="pb mini" data-jobsref="1" title="Reload">🔄</button></div>';
+  if (b === '__ok') {
+    if (!pend.length) return tabs + '<p style="margin:8px 0;font-weight:800;color:#9FD8B8">All caught up! Nothing is waiting on you.</p>';
+    return tabs + pend.map(function (r) {
+      var cid = /^done\|/.test(r.ref || '') ? String(r.ref).slice(5) : '';
+      return '<div class="pend jwait"><span class="rs"><b>' + esc(r.boy || '') + '</b> · ' + esc(r.reason) + ' <input class="okpts" type="number" inputmode="numeric" min="0" max="500" value="' + r.pts + '" data-okpts="' + r.row + '" aria-label="Points for this one. Change it before you OK."> pts' + (r.date !== P.data.today ? ' <span style="color:#CFC3E0">(' + esc(r.date) + ')</span>' : '') + '</span>'
+        + '<button class="pb ok" data-ok="' + r.row + '" data-ref="' + esc(r.ref) + '" title="It\'s done. Add the points now.">✓ OK</button>'
+        + (cid ? '<button class="pb" data-jobself="' + esc(r.boy) + '|' + esc(cid) + '" title="OK it and add +5 for no reminder">⭐ +5</button>' : '')
+        + '<button class="pb" data-no="' + r.row + '" data-ref="' + esc(r.ref) + '" title="Not done yet. Send it back to his list with no points.">Not yet</button><button class="pb" data-nopts="' + r.row + '" data-ref="' + esc(r.ref) + '" title="It\'s done, but he needed pushing. Checks it off with no points.">Done, no points</button></div>';
+    }).join('') + '<div style="height:8px"></div><button class="pb main" id="okAll" title="OK every job on this list at once">OK all ' + pend.length + '</button>';
+  }
+  var js = sortSlots(P.jobs[b]);
   if (!js) return tabs + '<p class="note">Loading ' + esc(b) + '\'s jobs…</p>';
   var items = []; js.slots.forEach(function (sl) { sl.items.forEach(function (it) { items.push(it); }); });
   if (!items.length) return tabs + '<p class="note">No jobs today.</p>';
   var left = items.filter(function (it) { return !it.done || it.wait; }).length;
   return tabs + js.slots.map(function (sl) {
     return '<div class="jslot">' + esc(sl.time) + '</div>' + sl.items.map(function (it) {
-      var key = esc(b) + '|' + esc(it.id);
-      var main = it.done && !it.wait ? '<span class="jdone">✓ Done</span>'
-        : it.done ? '<button class="pb mini ok" data-jobok="' + key + '">⏳ OK it</button>'
-        : '<button class="pb mini" data-jobdo="' + key + '">✓ Done</button>';
-      var self = it.self ? '<span class="jdone">⭐ +5</span>' : '<button class="pb mini" data-jobself="' + key + '" title="Did it without a reminder: +5 more">⭐ No reminder +5</button>';
-      return '<div class="fix"><div><b>' + esc(it.label) + '</b><span>+' + it.pts + '</span></div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">' + main + self + '</div></div>';
+      var key = esc(b) + '|' + esc(it.id), open = !it.done || it.wait;
+      var main = !it.done ? '<button class="pb mini" data-jobdo="' + key + '">✓ Done</button>'
+        : it.wait ? '<button class="pb mini ok" data-jobok="' + key + '">✓ OK</button>'
+        : '<span class="jdone">✓ Done</span>';
+      var self = it.self ? '<span class="jdone">⭐ +5</span>' : '<button class="pb mini" data-jobself="' + key + '" title="Did it without a reminder: +5 more">⭐ +5</button>';
+      var back = it.wait ? '<button class="pb mini" data-no="0" data-ref="done|' + esc(it.id) + '" title="Not done yet. Send it back.">Not yet</button>' : '';
+      var pts = open ? '<input class="okpts" type="number" inputmode="numeric" min="0" max="500" value="' + it.pts + '" data-jpts="' + key + '" aria-label="Points for this job">' : '<span style="color:#F6C766;font-weight:900">+' + it.pts + '</span>';
+      return '<div class="fix' + (it.wait ? ' jwait' : '') + '"><div><b>' + esc(it.label) + '</b>' + (it.wait ? '<span style="color:#F6A24A;font-weight:800">⏳ He checked it off. Waiting on you.</span>' : '') + '</div><div class="jact">' + pts + main + self + back + '</div></div>';
     }).join('');
   }).join('') + (left ? '<div style="height:8px"></div><button class="pb" data-jobsall="' + esc(b) + '">✓ Mark all of ' + esc(b) + '\'s jobs done</button>' : '<p class="note" style="margin-top:8px">All done today ✓</p>');
 }
@@ -1698,21 +1722,23 @@ function jobCheck(boy, ids, withSelf) {
   google.script.run.withSuccessHandler(function (st) { P.jobs[boy] = st; jobApply(boy, ids, withSelf); })
     .withFailureHandler(function () { ptoast('Couldn\'t reach the castle. Try again.', true); }).getState(boy, '');
 }
+function jobPts(boy, id, it) { var el = document.querySelector('[data-jpts="' + CSS.escape(boy + '|' + id) + '"]'), v = el ? Math.max(0, Math.round(Number(el.value) || 0)) : null; return v == null || isNaN(v) ? Number(it.pts) || 0 : v; }
 function jobApply(boy, ids, withSelf) {
   var total = 0;
   ids.forEach(function (id) {
     var it = jobFind(boy, id); if (!it) return;
     if (withSelf) {
       if (it.self) return;
-      if (!it.done) total += Number(it.pts) || 0; total += 5;
-      jobChain('toggleSelf', [boy, id, it.label, it.pts]);       /* logs the job (if needed) and the +5 */
-      pbg('approveRow', [0, 'done|' + id], null); pbg('approveRow', [0, 'self|' + id], null);
+      var sp = jobPts(boy, id, it); if (!it.done || it.wait) total += sp; total += 5;
+      jobChain('toggleSelf', [boy, id, it.label, sp]);       /* logs the job (if needed) and the +5 */
+      pbg('approveRow', [0, 'done|' + id, sp], null); pbg('approveRow', [0, 'self|' + id], null);
       it.done = true; it.wait = false; it.self = true;
     } else {
       if (it.done && !it.wait) return;
-      total += Number(it.pts) || 0;
-      if (!it.done) jobChain('toggleDone', [boy, id, it.label, it.pts]);
-      pbg('approveRow', [0, 'done|' + id], null);
+      var dp = jobPts(boy, id, it); total += dp;
+      if (!it.done) jobChain('toggleDone', [boy, id, it.label, dp]);
+      pbg('approveRow', [0, 'done|' + id, dp], null);
+      if (it.self) { pbg('approveRow', [0, 'self|' + id], null); total += 5; }
       it.done = true; it.wait = false;
     }
   });
@@ -1770,22 +1796,22 @@ var OFFICE_TABS = [
   ['help', '❓', 'Help', 'Quick answers. Tap any question.', null]
 ];
 var OFFICE_CARDS = [
-  ['ok', 'Waiting for your OK', 'today'], ['jobs', 'Today\'s jobs', 'today'], ['energy', 'Energy drain', 'today'], ['moments', 'Badge moments', 'today'], ['argue', 'When brothers argue', 'today'], ['deed', 'Award a good deed', 'today'], ['screen', 'Screen time today', 'today'],
+  ['ok', 'Today\'s jobs', 'today'], ['energy', 'Energy drain', 'today'], ['moments', 'Badge moments', 'today'], ['argue', 'When brothers argue', 'today'], ['deed', 'Award a good deed', 'today'], ['screen', 'Screen time today', 'today'],
   ['owlpost', 'Owl Post letters', 'owlery'], ['duty', 'Add a job for the boys', 'owlery'], ['mine', 'Dad &amp; Mom', 'owlery'],
   ['prophet', 'The Daily Prophet', 'today'], ['cup', 'The House Cup', 'hall'], ['hcustom', 'Custom house points', 'hall'], ['recent', 'Recent points', 'hall'],
   ['classes', 'Class websites', 'classes'], ['quests', 'Room of Requirement quests', 'ror'], ['games', 'Games &amp; unlockables', 'ror'],
   ['wand', 'The Wand Shop', 'profiles'], ['sort', 'The Sorting Hat', 'profiles'], ['photos', 'Photos &amp; Pensieve', 'profiles'], ['badges', 'Badges', 'profiles'], ['book', 'Badge Book', 'profiles'], ['hints', 'Hogwarts Hints', 'profiles'], ['codes', 'Secret codes', 'profiles']
 ];
-var OFFICE_ICON = { energy: '⚡', owlpost: '✉️', moments: '⚔️', book: '📖', hints: '💡', ok: '✅', deed: '⭐', argue: '🤝', screen: '📺', mine: '🧹', duty: '📝', cup: '🏆', jobs: '🧹', hcustom: '✏️', recent: '↩️', prophet: '📰', quests: '🗝️', games: '🔓', classes: '📚', wand: '🪄', sort: '🎩', badges: '🏅', codes: '🔑', photos: '🖼' };
+var OFFICE_ICON = { energy: '⚡', owlpost: '✉️', moments: '⚔️', book: '📖', hints: '💡', ok: '🧹', deed: '⭐', argue: '🤝', screen: '📺', mine: '🧹', duty: '📝', cup: '🏆', jobs: '🧹', hcustom: '✏️', recent: '↩️', prophet: '📰', quests: '🗝️', games: '🔓', classes: '📚', wand: '🪄', sort: '🎩', badges: '🏅', codes: '🔑', photos: '🖼' };
 var OFFICE_HELP = {
   hcustom: ['Gives or takes any number of points from any house, for any reason.', 'The points and your reason show in the House Cup and Recent points.', 'Pick the house, Give or Take, tap or type the points, type why, then tap the button.'],
-  jobs: ['Shows each kid\'s jobs for today, the same list he sees on his Chromebook.', '✓ Done checks it off and approves it. ⭐ No reminder does the same and adds the +5 bonus. Points go to Gryffindor right away.', 'Pick the kid, then tap. ⏳ OK it means he already checked it off and it\'s waiting for you. Mark all done finishes his whole list.'],
+  jobsOld: ['Shows each kid\'s jobs for today, the same list he sees on his Chromebook.', '✓ Done checks it off and approves it. ⭐ No reminder does the same and adds the +5 bonus. Points go to Gryffindor right away.', 'Pick the kid, then tap. ⏳ OK it means he already checked it off and it\'s waiting for you. Mark all done finishes his whole list.'],
   energy: ['Gives Dad\'s or Mom\'s house points when the boys\' choices cost you time and energy.', 'The points and the reason show in the House Cup and Recent points, so it\'s clear you earned them.', 'Pick who, how many points and why. Optionally pick which boy, and give him a no-points energy-back job.'],
   owlpost: ['Shows every Owl Post letter the family sends, with what they wrote.', 'Letters pop up on the person\'s castle page and stay in Owlery › Letters for you.', 'Just read. Readers type real letters; Ethan and Jack tap pictures of what someone did.'],
   moments: ['Logs a real moment toward a badge quest (Neville\'s Remembrall for resilience, Dobby\'s Sock for kindness), and checks moments the brothers spotted.', 'Each moment becomes a line on his story scroll in Profile › Badge quests, and his sword or sock fills in. When he reaches a level, it waits here for the Feast.', 'Pick the boy, the badge and the move, type one line about what happened, and tap Log it. Use the "Say it like this" words out loud. At the Sunday Feast, read his scroll aloud and tap Award it.'],
   book: ['The list of badge quests and the rules for each one.', 'Each badge shows as a quest in Profile › Badge quests, with its claim, moves and progress.', 'Tap Edit to change one, or New badge to add one. Levels are three numbers: moments, different moves, days. Kindness badges should never earn points.'],
   hints: ['Short tips that teach cleaning, kindness and courage.', 'One fades in every 12 seconds under "Dream · Learn · Explore · Grow" on the castle, and on the loading screen.', 'Type a hint with a reason, pick the kind and who sees it, then Add. 👁 hides or shows one.'],
-  ok: ['When a boy taps "I did it" on a chore, it lands here and waits.', 'Until you OK it, his chore shows a little hourglass. After you tap ✓ OK, the points are added to Gryffindor.', 'Peek to make sure it\'s really done, then tap ✓ OK. "Not yet" sends it back so he can try again. "Done, no points" checks it off with no points, for when he only did it after being pushed. Tired of approving? Turn on Auto-approve and points count right away.'],
+  ok: ['One place for every job today. ⏳ Needs my OK lists everything the kids checked off that\'s waiting on you. Each kid\'s tab shows his whole day.', 'Waiting jobs glow orange. ✓ OK or ✓ Done adds the points right away. ⭐ +5 adds the no-reminder bonus. Change the number first to give more or less.', 'Start with ⏳ Needs my OK and tap ✓ OK (or OK all). Kid can\'t get on his Chromebook? Open his tab and tap ✓ Done for him. Not yet sends a job back; Done, no points checks it off without points.'],
   deed: ['Gives or takes Gryffindor points for one boy, for something you caught him doing.', 'Good deeds show up in "What our family showed" in the Daily Prophet, with his name.', 'Tap the boy, Give or Take, tap or type the points, then tap or type the reason. Wrong one? Undo it in Great Hall › Recent points.'],
   argue: ['Tools for when brothers fight. Pick who argued and who was hurt first.', 'Make it right: the job moves to his list and the hurt brother gets the points. Repair mission: a "say sorry and do something kind" job appears on his list. Calm-down corner: his whole screen turns into a breathing exercise and feelings check until he finishes.', 'Start gentle (Calm-down corner), then use Make it right or a Repair mission. Taking points away is the last resort.'],
   screen: ['Shows TV and Switch timers the boys started today.', 'When his timer ends, his Chromebook rings until he taps "I turned it off". On time = bonus points.', 'Stop timer ends a running timer and its alarm (no points). Revive lets him use that screen again today. Set each boy\'s minutes in "How long each boy gets" at the bottom.'],
@@ -1951,12 +1977,10 @@ function renderOffice(p) {
   var h = '';
   h += '<p id="pmsg" style="min-height:20px;margin:8px 0 0;color:#9FD8B8;font-weight:800"></p>';
   var pend = p.pending || [];
-  h += '<div class="pp"><h2>Waiting for your OK' + (pend.length ? ' · ' + pend.length : '') + '</h2>'
-    + '<p class="note">When a boy checks something off, it waits here. Check that it\'s really done, then tap ✓. Want to give more or less? Change the number first. Points count only after you OK them.</p>'
-    + (pend.length ? pend.map(function (r) { return '<div class="pend"><span class="rs"><b>' + esc(r.boy || '') + '</b> · ' + esc(r.reason) + ' <input class="okpts" type="number" inputmode="numeric" min="0" max="500" value="' + r.pts + '" data-okpts="' + r.row + '" aria-label="Points for this one. Change it before you OK."> pts' + (r.date !== p.today ? ' <span style="color:#CFC3E0">(' + esc(r.date) + ')</span>' : '') + '</span>'
-        + '<button class="pb ok" data-ok="' + r.row + '" data-ref="' + esc(r.ref) + '" title="It\'s done. Add the points to Gryffindor now.">✓ OK</button><button class="pb" data-no="' + r.row + '" data-ref="' + esc(r.ref) + '" title="Not done yet. Send it back to his list with no points.">Not yet</button><button class="pb" data-nopts="' + r.row + '" data-ref="' + esc(r.ref) + '" title="It\'s done, but he needed pushing. Checks it off with no points.">Done, no points</button></div>'; }).join('')
-        + '<div style="height:8px"></div><button class="pb main" id="okAll" title="OK every chore on this list at once">OK all ' + pend.length + '</button>'
-      : '<p style="margin:4px 0;font-weight:800;color:#9FD8B8">All caught up!</p>')
+  P.jobsKids = boys;
+  h += '<div class="pp"><h2>Today\'s jobs' + (pend.length ? ' · ⏳ ' + pend.length : '') + '</h2>'
+    + '<p class="note">⏳ Needs my OK is your inbox. Each kid\'s tab shows his whole day: check jobs off for him, add ⭐ +5, or change the points.</p>'
+    + '<div id="jobsBody">' + jobsBody() + '</div>'
     + '<div class="sw"><span><b>Reset today\'s check-offs</b><br><span style="font-size:13px;color:#CFC3E0">Unchecks everything he checked today (chores, quests, lessons) and takes those points back off. Good deeds and points you gave stay.</span><select id="rsBoy" class="pin" style="margin-top:8px;min-height:40px">' + optList([['', 'Pick a boy…']].concat(p.boys.map(function (b) { return [b.name, b.name]; }), [['All', 'All the boys']]), P.rsBoy || '') + '</select></span><button class="pb" id="rsGo" title="Tap, then tap again to confirm">↺ Reset</button></div>'
     + '<div class="sw"><span><b>Auto-approve</b><br><span style="font-size:13px;color:#CFC3E0">On: check-offs count right away, no OK needed.</span></span><button class="pb' + (p.autoApprove ? ' on' : '') + '" id="autoSw" title="On: chores count the moment a boy checks them, no OK needed. Off: they wait here for you.">' + (p.autoApprove ? 'On' : 'Off') + '</button></div></div>';
   P.pdWho = P.pdWho || 'Dad';
@@ -2136,8 +2160,6 @@ function renderOffice(p) {
     + '<div class="addbox" id="qForm"><p class="addh">' + (qe ? '✏️ Editing "' + esc(qe.title) + '"' : '➕ New quest') + '</p>'
     + '<label class="l">Quest name</label><input id="qTitle" class="pin" placeholder="Build a fort for your brothers" value="' + esc(qe ? qe.title : '') + '"><label class="l">Kind (small label, optional)</label><input id="qKind" class="pin" placeholder="Wizard\'s Workshop, Kindness quest, Leadership quest…" value="' + esc(qe ? qe.kind : '') + '"><label class="l">What to do</label><input id="qDesc" class="pin" placeholder="Use blankets and chairs. Invite Jack in." value="' + esc(qe ? qe.desc : '') + '"><label class="l">Link (Google Doc, Sheet or site, optional)</label><input id="qLink" class="pin" placeholder="https://docs.google.com/..." value="' + esc(qe ? qe.link : '') + '"><div class="grid2"><div><label class="l">Who</label><select id="qWho" class="pin">' + optList(['Everyone'].concat(boys, qe && qe.who && ['Everyone'].concat(boys).indexOf(qe.who) < 0 ? [qe.who] : []), qe ? (qe.who || 'Everyone') : 'Everyone') + '</select></div><div><label class="l">Points</label><input id="qPts" class="pin" type="number" value="' + (qe ? qe.pts : 15) + '"></div></div><div style="height:10px"></div>'
     + (qe ? '<div class="grid2"><button class="pb" id="qCancel">Cancel</button><button class="pb main" id="qSave">Save changes</button></div>' : '<button class="pb main" id="qAdd">Add quest</button>') + '</div></div>';
-  P.jobsKids = boys;
-  h += '<div class="pp"><h2>Today\'s jobs</h2><p class="note">Pick a kid to see his whole day. Tap ✓ Done, or ⭐ No reminder for the job plus +5. They count right away, no OK needed.</p><div id="jobsBody">' + jobsBody() + '</div></div>';
   var GIVE_WHY = ['Helped a brother', 'Helped Mom', 'Took initiative', 'No complaining', 'Brave bite', 'Was kind', 'Owl letter mission'];
   var TAKE_WHY = ['Arguing', 'Unkind words', 'Didn\'t listen', 'Left a mess', 'Not honest'];
   P.dMode = P.dMode || 'give';
@@ -2190,6 +2212,7 @@ $('office').addEventListener('click', function (e) {
   if (t.dataset.minus) { prun('takePoints', [P.argBoy, Number(t.dataset.minus), 'arguing'], '−' + t.dataset.minus + ' from Gryffindor'); return; }
   if (t.dataset.pdwho) { P.pdWho = t.dataset.pdwho; renderOffice(P.data); return; }
   if (t.dataset.pd) { prun('parentDuty', [P.pdWho, t.dataset.pd, t.dataset.pdl, Number(t.dataset.pdp)], t.classList.contains('on') ? 'Unchecked' : '+' + t.dataset.pdp + ' for ' + ((P.data.parentHouses || {})[P.pdWho] || P.pdWho)); return; }
+  if (t.dataset.ok || t.dataset.no || t.dataset.nopts) { P.jobs = {}; P.jobsLoading = {}; }
   if (t.dataset.ok) { var oi = t.closest('.pend') && t.closest('.pend').querySelector('.okpts'), ov = oi ? Math.max(0, Math.round(Number(oi.value) || 0)) : null; pbg('approveRow', [Number(t.dataset.ok), t.dataset.ref, ov], 'Approved' + (ov != null ? ' · +' + ov : ''), function () { hideRow(t); bumpHouse('Gryffindor', ov || 0); }); return; }
   if (t.dataset.nopts) { pbg('doneNoPoints', [Number(t.dataset.nopts), t.dataset.ref], 'Checked off, no points', function () { hideRow(t); }); return; }
   if (t.dataset.no) { pbg('rejectRow', [Number(t.dataset.no), t.dataset.ref], 'Sent back. The box is unchecked for him.', function () { hideRow(t); }); return; }
