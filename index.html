@@ -1019,7 +1019,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-27-1425';
+var APP_VER = '2026-12-27-1430';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1693,6 +1693,12 @@ function jobFind(boy, id) { var st = P.jobs[boy], f = null; if (st) st.slots.for
 function jobChain(fn, args) { P.busy = (P.busy || 0) + 1; P.chain = (P.chain || Promise.resolve()).then(function () { return new Promise(function (res) {
   google.script.run.withSuccessHandler(function () { P.busy--; res(); }).withFailureHandler(function () { P.busy--; res(); })[fn].apply(null, args); }); }); }
 function jobCheck(boy, ids, withSelf) {
+  /* Always look at his latest list first: if he checked it off on his Chromebook a moment ago, we approve his check-off instead of toggling it away. */
+  ptoast('Checking ' + boy + '\'s list…', 'wait');
+  google.script.run.withSuccessHandler(function (st) { P.jobs[boy] = st; jobApply(boy, ids, withSelf); })
+    .withFailureHandler(function () { ptoast('Couldn\'t reach the castle. Try again.', true); }).getState(boy, '');
+}
+function jobApply(boy, ids, withSelf) {
   var total = 0;
   ids.forEach(function (id) {
     var it = jobFind(boy, id); if (!it) return;
@@ -1928,7 +1934,7 @@ function refreshOffice(force) {
   if (!S.pin || $('office').style.display === 'none' || !$('parent').classList.contains('on')) return;
   if (!force && (P.busy > 0 || officeTyping() || document.visibilityState === 'hidden')) return;
   var el = $('psync'); if (el && force) el.textContent = 'Checking with the owls…';
-  google.script.run.withSuccessHandler(function (p) { if (P.busy > 0 || (!force && officeTyping())) return; P.lastSync = Date.now(); var y = window.scrollY; renderOffice(p); window.scrollTo(0, y); })
+  google.script.run.withSuccessHandler(function (p) { if (P.busy > 0 || (!force && officeTyping())) return; P.lastSync = Date.now(); P.jobs = {}; P.jobsLoading = {}; var y = window.scrollY; renderOffice(p); window.scrollTo(0, y); })
     .withFailureHandler(function () {}).parentState(S.pin);
 }
 function startAutoRefresh() {
