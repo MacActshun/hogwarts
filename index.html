@@ -93,6 +93,10 @@ body.h-hufflepuff .cav{background:#2A2A2A;box-shadow:0 0 0 .3cqw #E0B12E,0 0 3cq
 .box.on{background:#D9A441;border-color:#F6C766}
 .box.star.on{background:#B3262A}
 .box.star .sb{font-size:.66cqw;font-weight:900;color:#F6C766;line-height:1}
+.jkid{margin:10px 0 14px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.jkid h3{margin:0 0 4px;font-size:18px;color:#F3E6CF;display:flex;justify-content:space-between;align-items:baseline}.jkid h3 span{font-size:13px;color:#A99CC6;font-weight:700}
+.jslot{margin:8px 0 2px;font-weight:900;color:#F6C766;font-size:13px}
+.jdone{color:#7CE0A0;font-weight:900;font-size:13px;white-space:nowrap}
 .selfnote{margin:.2cqw .8cqw .5cqw;padding:.45cqw .8cqw;border-radius:.6cqw;background:rgba(246,199,102,.12);border:.1cqw solid rgba(246,199,102,.4);color:#F3E6CF;font-size:.85cqw;font-weight:700}
 .selfnote b{color:#F6C766}
 .colhead{display:grid;grid-template-columns:minmax(0,1fr) 3.2cqw 4.4cqw 4.4cqw;gap:.5cqw;padding:0 .8cqw;font-size:.78cqw;color:#A99CC6;font-weight:800;text-align:center}
@@ -1015,7 +1019,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-27-1410';
+var APP_VER = '2026-12-27-1420';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1659,33 +1663,54 @@ function pbg(fn, args, msg, instant) {
 }
 /* Today's jobs card body: redrawn on its own so loading a list never disturbs anything you're typing elsewhere. */
 function jobsBody() {
-  P.jobs = P.jobs || {}; var jkids = P.jobsKids || []; if (!P.jobsBoy || jkids.indexOf(P.jobsBoy) < 0) P.jobsBoy = jkids[0];
-  var js = P.jobs[P.jobsBoy];
-  if (!js && P.jobsLoading !== P.jobsBoy) { var want = P.jobsBoy; P.jobsLoading = want; google.script.run.withSuccessHandler(function (st) { P.jobs[want] = st; if (P.jobsLoading === want) P.jobsLoading = null; jobsRedraw(); }).withFailureHandler(function () { P.jobsLoading = null; }).getState(want, ''); }
-  return '<div class="chips" style="margin-bottom:8px">' + jkids.map(function (b) { return '<button class="pb mini' + (P.jobsBoy === b ? ' on' : '') + '" data-jobsboy="' + esc(b) + '">' + esc(b) + '</button>'; }).join('') + '<button class="pb mini" data-jobsref="1" title="Reload this list">🔄</button></div>'
-    + (!js ? '<p class="note">Loading ' + esc(P.jobsBoy) + '\'s jobs…</p>' : (!js.slots.length ? '<p class="note">No jobs today.</p>' : js.slots.map(function (sl) {
-      return '<div style="margin:8px 0 4px;font-weight:900;color:#F6C766">' + esc(sl.time) + '</div>' + sl.items.map(function (it) {
-        var stt = it.done && !it.wait ? '<span style="color:#7CE0A0;font-weight:900">✓ Done</span>'
-          : it.done ? '<button class="pb mini ok" data-jobok="' + esc(it.id) + '">⏳ OK it</button>'
-          : '<button class="pb mini" data-jobdo="' + esc(it.id) + '">✓ Done</button>';
-        return '<div class="fix"><div><b>' + esc(it.label) + '</b><span>+' + it.pts + '</span></div>' + stt + '</div>';
+  P.jobs = P.jobs || {}; P.jobsLoading = P.jobsLoading || {}; var jkids = P.jobsKids || [];
+  jkids.forEach(function (b) { if (!P.jobs[b] && !P.jobsLoading[b]) { P.jobsLoading[b] = 1;
+    google.script.run.withSuccessHandler(function (st) { P.jobs[b] = st; P.jobsLoading[b] = 0; jobsRedraw(); }).withFailureHandler(function () { P.jobsLoading[b] = 0; }).getState(b, ''); } });
+  var star = '⭐';
+  return '<div class="chips" style="margin-bottom:6px"><button class="pb mini" data-jobsref="1">🔄 Reload</button></div>' + jkids.map(function (b) {
+    var js = P.jobs[b];
+    if (!js) return '<div class="jkid"><h3>' + esc(b) + '</h3><p class="note">Loading…</p></div>';
+    var items = []; js.slots.forEach(function (sl) { sl.items.forEach(function (it) { items.push(it); }); });
+    if (!items.length) return '<div class="jkid"><h3>' + esc(b) + '</h3><p class="note">No jobs today.</p></div>';
+    var left = items.filter(function (it) { return !it.done || it.wait; }).length;
+    return '<div class="jkid"><h3>' + esc(b) + ' <span>' + (left ? left + ' to go' : 'All done ✓') + '</span></h3>' + js.slots.map(function (sl) {
+      return '<div class="jslot">' + esc(sl.time) + '</div>' + sl.items.map(function (it) {
+        var key = esc(b) + '|' + esc(it.id);
+        var main = it.done && !it.wait ? '<span class="jdone">✓ Done</span>'
+          : it.done ? '<button class="pb mini ok" data-jobok="' + key + '">⏳ OK it</button>'
+          : '<button class="pb mini" data-jobdo="' + key + '">✓ Done</button>';
+        var self = it.self ? '<span class="jdone">' + star + ' +5</span>' : '<button class="pb mini" data-jobself="' + key + '" title="Did it without a reminder: +5 more">' + star + ' No reminder +5</button>';
+        return '<div class="fix"><div><b>' + esc(it.label) + '</b><span>+' + it.pts + '</span></div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">' + main + self + '</div></div>';
       }).join('');
-    }).join('')))
-    + (js && js.slots.some(function (sl) { return sl.items.some(function (it) { return !it.done || it.wait; }); }) ? '<div style="height:8px"></div><button class="pb" data-jobsall="1">✓ Mark all of ' + esc(P.jobsBoy) + '\'s jobs done</button>' : '');
+    }).join('') + (left ? '<div style="height:6px"></div><button class="pb" data-jobsall="' + esc(b) + '">✓ Mark all of ' + esc(b) + '\'s jobs done</button>' : '') + '</div>';
+  }).join('');
 }
 function jobsRedraw() { var el = document.getElementById('jobsBody'); if (el) el.innerHTML = jobsBody(); }
-/* Parent checks off a kid's job: log it the same way his page would, then approve it. */
-function jobCheck(boy, ids) {
-  var st = P.jobs[boy]; if (!st) return; var total = 0;
+/* Parent checks off a kid's job: log it the same way his page would, then approve it. withSelf also adds the +5 no-reminder bonus. */
+function jobFind(boy, id) { var st = P.jobs[boy], f = null; if (st) st.slots.forEach(function (sl) { sl.items.forEach(function (x) { if (x.id === id) f = x; }); }); return f; }
+function jobChain(fn, args) { P.busy = (P.busy || 0) + 1; P.chain = (P.chain || Promise.resolve()).then(function () { return new Promise(function (res) {
+  google.script.run.withSuccessHandler(function () { P.busy--; res(); }).withFailureHandler(function () { P.busy--; res(); })[fn].apply(null, args); }); }); }
+function jobCheck(boy, ids, withSelf) {
+  var total = 0;
   ids.forEach(function (id) {
-    var it = null; st.slots.forEach(function (sl) { sl.items.forEach(function (x) { if (x.id === id) it = x; }); }); if (!it) return;
-    var needLog = !it.done; it.done = true; it.wait = false; total += Number(it.pts) || 0;
-    if (needLog) { P.busy = (P.busy || 0) + 1; P.chain = (P.chain || Promise.resolve()).then(function () { return new Promise(function (res) {
-      google.script.run.withSuccessHandler(function () { P.busy--; res(); }).withFailureHandler(function () { P.busy--; res(); }).toggleDone(boy, id, it.label, it.pts); }); }); }
-    pbg('approveRow', [0, 'done|' + id], null);
+    var it = jobFind(boy, id); if (!it) return;
+    if (withSelf) {
+      if (it.self) return;
+      if (!it.done) total += Number(it.pts) || 0; total += 5;
+      jobChain('toggleSelf', [boy, id, it.label, it.pts]);       /* logs the job (if needed) and the +5 */
+      pbg('approveRow', [0, 'done|' + id], null); pbg('approveRow', [0, 'self|' + id], null);
+      it.done = true; it.wait = false; it.self = true;
+    } else {
+      if (it.done && !it.wait) return;
+      total += Number(it.pts) || 0;
+      if (!it.done) jobChain('toggleDone', [boy, id, it.label, it.pts]);
+      pbg('approveRow', [0, 'done|' + id], null);
+      it.done = true; it.wait = false;
+    }
   });
-  bumpHouse('Gryffindor', total); ptoast('+' + total + ' to Gryffindor for ' + boy + ' ✓');
-  setTimeout(function () { delete P.jobs[boy]; }, 15000);
+  var bo = ((P.data && P.data.boys) || []).filter(function (x) { return x.name === boy; })[0], hs = /^(mom|dad)$/i.test(boy) && bo && bo.house ? bo.house : 'Gryffindor';
+  if (total) { bumpHouse(hs, total); ptoast('+' + total + ' to ' + hs + ' for ' + boy + ' ✓'); }
+  clearTimeout(P.jobsT); P.jobsT = setTimeout(function () { P.jobs = {}; jobsRedraw(); }, 20000);
   jobsRedraw();
 }
 /* Points + reason pickers used everywhere a parent gives or takes points: quick buttons, plus "Other" to type any amount or reason. */
@@ -1746,7 +1771,7 @@ var OFFICE_CARDS = [
 var OFFICE_ICON = { energy: '⚡', owlpost: '✉️', moments: '⚔️', book: '📖', hints: '💡', ok: '✅', deed: '⭐', argue: '🤝', screen: '📺', mine: '🧹', duty: '📝', cup: '🏆', jobs: '🧹', hcustom: '✏️', recent: '↩️', prophet: '📰', quests: '🗝️', games: '🔓', classes: '📚', wand: '🪄', sort: '🎩', badges: '🏅', codes: '🔑', photos: '🖼' };
 var OFFICE_HELP = {
   hcustom: ['Gives or takes any number of points from any house, for any reason.', 'The points and your reason show in the House Cup and Recent points.', 'Pick the house, Give or Take, tap or type the points, type why, then tap the button.'],
-  jobs: ['Shows each kid\'s jobs for today, the same list he sees on his Chromebook.', 'Tapping ✓ Done checks it off for him and approves it, so the points go to Gryffindor right away.', 'Pick the kid, then tap ✓ Done on each job, or Mark all done. ⏳ OK it means he already checked it off and it\'s waiting for you.'],
+  jobs: ['Shows each kid\'s jobs for today, the same list he sees on his Chromebook.', '✓ Done checks it off and approves it. ⭐ No reminder does the same and adds the +5 bonus. Points go to Gryffindor right away.', 'Scroll to the kid and tap. ⏳ OK it means he already checked it off and it\'s waiting for you. Mark all done finishes his whole list.'],
   energy: ['Gives Dad\'s or Mom\'s house points when the boys\' choices cost you time and energy.', 'The points and the reason show in the House Cup and Recent points, so it\'s clear you earned them.', 'Pick who, how many points and why. Optionally pick which boy, and give him a no-points energy-back job.'],
   owlpost: ['Shows every Owl Post letter the family sends, with what they wrote.', 'Letters pop up on the person\'s castle page and stay in Owlery › Letters for you.', 'Just read. Readers type real letters; Ethan and Jack tap pictures of what someone did.'],
   moments: ['Logs a real moment toward a badge quest (Neville\'s Remembrall for resilience, Dobby\'s Sock for kindness), and checks moments the brothers spotted.', 'Each moment becomes a line on his story scroll in Profile › Badge quests, and his sword or sock fills in. When he reaches a level, it waits here for the Feast.', 'Pick the boy, the badge and the move, type one line about what happened, and tap Log it. Use the "Say it like this" words out loud. At the Sunday Feast, read his scroll aloud and tap Award it.'],
@@ -2104,7 +2129,7 @@ function renderOffice(p) {
     + '<label class="l">Quest name</label><input id="qTitle" class="pin" placeholder="Build a fort for your brothers" value="' + esc(qe ? qe.title : '') + '"><label class="l">Kind (small label, optional)</label><input id="qKind" class="pin" placeholder="Wizard\'s Workshop, Kindness quest, Leadership quest…" value="' + esc(qe ? qe.kind : '') + '"><label class="l">What to do</label><input id="qDesc" class="pin" placeholder="Use blankets and chairs. Invite Jack in." value="' + esc(qe ? qe.desc : '') + '"><label class="l">Link (Google Doc, Sheet or site, optional)</label><input id="qLink" class="pin" placeholder="https://docs.google.com/..." value="' + esc(qe ? qe.link : '') + '"><div class="grid2"><div><label class="l">Who</label><select id="qWho" class="pin">' + optList(['Everyone'].concat(boys, qe && qe.who && ['Everyone'].concat(boys).indexOf(qe.who) < 0 ? [qe.who] : []), qe ? (qe.who || 'Everyone') : 'Everyone') + '</select></div><div><label class="l">Points</label><input id="qPts" class="pin" type="number" value="' + (qe ? qe.pts : 15) + '"></div></div><div style="height:10px"></div>'
     + (qe ? '<div class="grid2"><button class="pb" id="qCancel">Cancel</button><button class="pb main" id="qSave">Save changes</button></div>' : '<button class="pb main" id="qAdd">Add quest</button>') + '</div></div>';
   P.jobsKids = boys;
-  h += '<div class="pp"><h2>Today\'s jobs</h2><p class="note">Can\'t get on the Chromebook? Check jobs off here. They count right away, no OK needed.</p><div id="jobsBody">' + jobsBody() + '</div></div>';
+  h += '<div class="pp"><h2>Today\'s jobs</h2><p class="note">Every kid\'s jobs for today. Tap ✓ Done, or ⭐ No reminder for the job plus +5. They count right away, no OK needed.</p><div id="jobsBody">' + jobsBody() + '</div></div>';
   var GIVE_WHY = ['Helped a brother', 'Helped Mom', 'Took initiative', 'No complaining', 'Brave bite', 'Was kind', 'Owl letter mission'];
   var TAKE_WHY = ['Arguing', 'Unkind words', 'Didn\'t listen', 'Left a mess', 'Not honest'];
   P.dMode = P.dMode || 'give';
@@ -2166,10 +2191,9 @@ $('office').addEventListener('click', function (e) {
   else if (t.dataset.ptk) { P[t.dataset.ptk] = Number(t.dataset.ptv); var y0 = window.scrollY; renderOffice(P.data); window.scrollTo(0, y0); }
   else if (t.dataset.wyk) { var wk = t.dataset.wyk; if (t.dataset.wyv === '__other') { P[wk + 'Other'] = !P[wk + 'Other']; P[wk] = ''; } else { P[wk + 'Other'] = false; P[wk] = P[wk] === t.dataset.wyv ? '' : t.dataset.wyv; } var y1 = window.scrollY; renderOffice(P.data); window.scrollTo(0, y1); }
   else if (t.dataset.deedboy) { P.deedBoy = t.dataset.deedboy; renderOffice(P.data); }
-  else if (t.dataset.jobsboy) { P.jobsBoy = t.dataset.jobsboy; jobsRedraw(); }
-  else if (t.dataset.jobsref) { delete P.jobs[P.jobsBoy]; P.jobsLoading = null; jobsRedraw(); }
-  else if (t.dataset.jobdo || t.dataset.jobok) { jobCheck(P.jobsBoy, [t.dataset.jobdo || t.dataset.jobok]); }
-  else if (t.dataset.jobsall) { var jst = P.jobs[P.jobsBoy], ids = []; if (jst) jst.slots.forEach(function (sl) { sl.items.forEach(function (it) { if (!it.done || it.wait) ids.push(it.id); }); }); if (ids.length) jobCheck(P.jobsBoy, ids); }
+  else if (t.dataset.jobsref) { P.jobs = {}; P.jobsLoading = {}; jobsRedraw(); }
+  else if (t.dataset.jobdo || t.dataset.jobok || t.dataset.jobself) { var jk = (t.dataset.jobdo || t.dataset.jobok || t.dataset.jobself), cut = jk.indexOf('|'); jobCheck(jk.slice(0, cut), [jk.slice(cut + 1)], !!t.dataset.jobself); }
+  else if (t.dataset.jobsall) { var jb = t.dataset.jobsall, jst = P.jobs[jb], ids = []; if (jst) jst.slots.forEach(function (sl) { sl.items.forEach(function (it) { if (!it.done || it.wait) ids.push(it.id); }); }); if (ids.length) jobCheck(jb, ids); }
   else if (t.dataset.hch) { P.hcHouse = t.dataset.hch; renderOffice(P.data); }
   else if (t.dataset.hcm) { P.hcMode = t.dataset.hcm; renderOffice(P.data); }
   else if (t.id === 'hcGo') {
