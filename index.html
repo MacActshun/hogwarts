@@ -1036,7 +1036,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-29-1600';
+var APP_VER = '2026-12-29-1645';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1849,7 +1849,7 @@ var OFFICE_TABS = [
 var OFFICE_CARDS = [
   ['ok', 'Today\'s jobs', 'today'], ['moments', 'Badge moments', 'today'], ['argue', 'When brothers argue', 'today'], ['deed', 'Give or take points', 'today'], ['screen', 'Screen time today', 'today'],
   ['owlpost', 'Owl Post letters', 'owlery'], ['duty', 'Add a job for the boys', 'owlery'], ['mine', 'Dad &amp; Mom', 'owlery'],
-  ['prophet', 'The Daily Prophet', 'today'], ['cup', 'The House Cup', 'hall'], ['timers', 'Job timers', 'hall'], ['recent', 'Recent points', 'hall'],
+  ['prophet', 'The Daily Prophet', 'today'], ['cup', 'The House Cup', 'hall'], ['timers', 'Job timers', 'owlery'], ['recent', 'Recent points', 'hall'],
   ['classes', 'Class websites', 'classes'], ['quests', 'Room of Requirement quests', 'ror'], ['games', 'Games &amp; unlockables', 'ror'],
   ['wand', 'The Wand Shop', 'profiles'], ['sort', 'The Sorting Hat', 'profiles'], ['photos', 'Photos &amp; Pensieve', 'profiles'], ['badges', 'Badges', 'profiles'], ['book', 'Badge Book', 'profiles'], ['hints', 'Hogwarts Hints', 'profiles'], ['codes', 'Secret codes', 'profiles']
 ];
