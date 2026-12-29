@@ -1031,7 +1031,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-29-1315';
+var APP_VER = '2026-12-29-1415';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1426,7 +1426,7 @@ function openOwlBox() {
   S.owlOpen = 'box'; $('owlLetter').classList.add('on');
 }
 /* The front-page story Dad or Mom wrote. Short stories sit in one column; long ones get two columns and a "Read the whole story" button. */
-function storyHtml(t) { return esc(t).replace(/\*([^*\n]+)\*/g, '<i>$1</i>'); }
+function storyHtml(t) { return esc(t).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/\*([^*\n]+)\*/g, '<i>$1</i>'); }
 function renderStory(pr) {
   var el = $('pStory'); if (!el) return;
   if (!pr || !pr.show) { el.style.display = 'none'; el.innerHTML = ''; return; }
