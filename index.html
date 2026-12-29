@@ -1038,7 +1038,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-29-1700';
+var APP_VER = '2026-12-29-1700b';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1267,9 +1267,9 @@ function timerMins(it) {
 }
 function openJobTimer(id) {
   var it = findItem(id); if (!it) return;
-  function go() { JobGames.open(it, { mins: timerMins(it), info: S.st.timer || {}, boy: S.boy, onDone: function (result, game, mins, turned) {
+  function go() { JobGames.open(it, { mins: timerMins(it), info: S.st.timer || {}, boy: S.boy, onDone: function (result, game, mins, turned, bonus) {
     if (!it.done) { it.done = true; it.wait = !S.st.auto; qrun('toggleDone', [S.boy, it.id, it.label, it.pts]); }
-    qrun('timerResult', [S.boy, it.id, it.label, game, result, mins, turned]); render();
+    qrun('timerResult', [S.boy, it.id, it.label, game, result, mins, turned, bonus || '']); render();
   } }); }
   if (window.JobGames) return go();
   var sc = document.createElement('script'); sc.src = 'jobgames.js?v=' + APP_VER; sc.onload = go; document.head.appendChild(sc);
