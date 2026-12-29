@@ -101,6 +101,8 @@ body.h-hufflepuff .cav{background:#2A2A2A;box-shadow:0 0 0 .3cqw #E0B12E,0 0 3cq
 .jkid h3{margin:0 0 4px;font-size:18px;color:#F3E6CF;display:flex;justify-content:space-between;align-items:baseline}.jkid h3 span{font-size:13px;color:#A99CC6;font-weight:700}
 .jslot{margin:8px 0 2px;font-weight:900;color:#F6C766;font-size:13px}
 .jdone{color:#7CE0A0;font-weight:900;font-size:13px;white-space:nowrap}
+.tbegin{margin-left:.6cqw;padding:.25cqw .7cqw;border-radius:999px;border:.12cqw solid #F6C766;background:rgba(246,199,102,.14);color:#F6C766;font:900 .85cqw 'Nunito',sans-serif;cursor:pointer;vertical-align:middle}
+.tbegin.jt{position:absolute;right:-.6cqw;top:-.6cqw;margin:0;width:3.2cqw;height:3.2cqw;padding:0;font-size:1.6cqw;z-index:4}
 .selfnote{margin:.2cqw .8cqw .5cqw;padding:.45cqw .8cqw;border-radius:.6cqw;background:rgba(246,199,102,.12);border:.1cqw solid rgba(246,199,102,.4);color:#F3E6CF;font-size:.85cqw;font-weight:700}
 .selfnote b{color:#F6C766}
 .colhead{display:grid;grid-template-columns:minmax(0,1fr) 3.2cqw 4.4cqw 4.4cqw;gap:.5cqw;padding:0 .8cqw;font-size:.78cqw;color:#A99CC6;font-weight:800;text-align:center}
@@ -1034,13 +1036,13 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-29-1505';
+var APP_VER = '2026-12-29-1600';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
     /* update on its own, but only when nobody is in the middle of something */
     var ae = document.activeElement, typing = ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae.value;
-    var busy = typing || (window.WQ && (WQ.busy || WQ.list.length)) || (window.P && P.busy > 0) || document.querySelector('.modal.on, #codeGate.on, .calm.on, #sorting.on, #arcade.on');
+    var busy = typing || (window.WQ && (WQ.busy || WQ.list.length)) || (window.P && P.busy > 0) || document.querySelector('.modal.on, #codeGate.on, .calm.on, #sorting.on, #arcade.on, #jg.on');
     if (busy) return;
     try { sessionStorage.setItem('wizUpdated', '1'); } catch (e) {}
     location.reload();
@@ -1207,7 +1209,7 @@ function maybeCup() {
   var c = S.st && S.st.cup; if (!c || !c.week || !c.winner || !S.boy || $('cupCel') && $('cupCel').classList.contains('on')) return;
   if (S.st.today && (new Date(S.st.today) - new Date(c.week)) / 864e5 > 6) return;
   var k = 'cupSeen_' + S.boy; try { if (localStorage.getItem(k) === c.week) return; } catch (e) {}
-  if (document.querySelector('.modal.on, #codeGate.on, .calm.on, #sorting.on, #arcade.on') || $('parent').classList.contains('on')) { setTimeout(maybeCup, 4000); return; }
+  if (document.querySelector('.modal.on, #codeGate.on, .calm.on, #sorting.on, #arcade.on, #jg.on') || $('parent').classList.contains('on')) { setTimeout(maybeCup, 4000); return; }
   showCup(c, k);
 }
 function showCup(c, seenKey) {
@@ -1253,6 +1255,24 @@ function showCup(c, seenKey) {
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (btn && (ev !== 'pointerleave' || e.target === btn)) stop(); }, true); });
   document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('[data-jhold]')) e.preventDefault(); });
 })();
+/* ---------- Job timers: ⏳ Begin opens a story game with a countdown (jobgames.js, loaded on first use) ---------- */
+var TIMER_RX = /(room|loft|living|stair|table|dishwasher|dishes|bathroom|laundry|tidy|clean|silverware|toys)/i, TIMER_NO = /(teeth|dressed|homework|book time|scripture|prayer|game day)/i;
+function timerMins(it) {
+  var t = (S.st && S.st.timer) || {}, base;
+  if (it.tmin === 0) return 0;
+  if (Number(it.tmin) > 0) base = Number(it.tmin); else if (TIMER_RX.test(it.label) && !TIMER_NO.test(it.label)) base = t.mins || 10; else return 0;
+  return Math.max(1, Math.round(base * (t.mult || 1)));
+}
+function openJobTimer(id) {
+  var it = findItem(id); if (!it) return;
+  function go() { JobGames.open(it, { mins: timerMins(it), info: S.st.timer || {}, boy: S.boy, onDone: function (result, game, mins, turned) {
+    if (!it.done) { it.done = true; it.wait = !S.st.auto; qrun('toggleDone', [S.boy, it.id, it.label, it.pts]); }
+    qrun('timerResult', [S.boy, it.id, it.label, game, result, mins, turned]); render();
+  } }); }
+  if (window.JobGames) return go();
+  var sc = document.createElement('script'); sc.src = 'jobgames.js?v=' + APP_VER; sc.onload = go; document.head.appendChild(sc);
+}
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-tbegin]'); if (b) { e.preventDefault(); e.stopPropagation(); openJobTimer(b.dataset.tbegin); } }, true);
 /* Hogwarts Arcade: loaded only when someone finds an easter egg, so it adds nothing to normal page loads. */
 function openArcade(kind) {
   if (window.HogArcade) { HogArcade.open(kind); return; }
@@ -1260,7 +1280,7 @@ function openArcade(kind) {
 }
 document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-egg]'); if (b) { e.preventDefault(); openArcade(b.dataset.egg); } });
 /* Quiet refresh: the boys' pages pick up points and approvals from Dad and Mom without a reload. */
-function kidBusy() { var ae = document.activeElement; return (window.WQ && (WQ.busy || WQ.list.length)) || (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) || document.querySelector('.modal.on, #codeGate.on, .calm.on, #sorting.on, #arcade.on') || $('parent').classList.contains('on') || (window.DUEL && DUEL && !DUEL.done); }
+function kidBusy() { var ae = document.activeElement; return (window.WQ && (WQ.busy || WQ.list.length)) || (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) || document.querySelector('.modal.on, #codeGate.on, .calm.on, #sorting.on, #arcade.on, #jg.on') || $('parent').classList.contains('on') || (window.DUEL && DUEL && !DUEL.done); }
 function quietRefresh(force, done) {
   if (!S.st || !S.boy || (!force && (kidBusy() || document.visibilityState === 'hidden'))) { if (done) done(); return; }
   if (!force && Date.now() - (S.lastPull || 0) < 15000) { if (done) done(); return; }
@@ -1359,6 +1379,7 @@ function renderOwlery() {
         var p = pick(it.label);
         var armed = S.jArm === it.id && !it.done;
         return '<div class="tilew">' + '<button class="tile' + (it.done ? ' done' : '') + (it.wait ? ' wt' : '') + (armed ? ' armed' : '') + '" data-jtile="' + esc(it.id) + '" aria-label="' + esc(it.label) + (it.done ? ', done' : '') + '"><img src="' + p[0] + '" alt=""><span class="chk"><svg viewBox="0 0 24 24" width="70%" height="70%"><path d="M5 12l4 4 10-10" stroke="#0E2A22" stroke-width="3.4" fill="none" stroke-linecap="round"/></svg></span></button>'
+          + (timerMins(it) && !it.done ? '<button class="tbegin jt" data-tbegin="' + esc(it.id) + '" aria-label="Begin the timer for ' + esc(it.label) + '">⏳</button>' : '')
           + (armed ? '<button class="jhold" data-jhold="' + esc(it.id) + '" aria-label="Hold to say I did it"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="ring"/><path d="M11 20l6 6 12-12" stroke="#fff" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' : '') + '</div>';
       }).join('') + '</div>';
     } else {
@@ -1371,7 +1392,8 @@ function renderOwlery() {
           : esc(it.label) + (it.keeper ? '<span class="tag">' + esc(it.keeper) + '</span>' : '') + (it.extra ? '<span class="tag extra">' + esc(it.extra) + '</span>' : '');
         var check = '<svg viewBox="0 0 24 24" width="80%" height="80%"><path d="M5 12l4 4 10-10" stroke="#2A170C" stroke-width="3.4" fill="none" stroke-linecap="round"/></svg>';
         var star = '<svg viewBox="0 0 24 24" width="80%" height="80%"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.1 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.1 6.1-.7z" fill="#F6C766"/></svg>';
-        html += '<div class="row' + (it.wait ? ' wait' : it.done ? ' done' : '') + '"><span>' + name + (it.wait ? '<span class="waittag">⏳ Waiting for Dad or Mom</span>' : '') + '</span><span class="pts">' + (it.pts ? '+' + it.pts : '') + '</span>'
+        var tm = timerMins(it);
+        html += '<div class="row' + (it.wait ? ' wait' : it.done ? ' done' : '') + '"><span>' + name + (it.wait ? '<span class="waittag">⏳ Waiting for Dad or Mom</span>' : '') + (tm && !it.done ? '<button class="tbegin" data-tbegin="' + esc(it.id) + '" aria-label="Begin the ' + tm + ' minute challenge for ' + esc(it.label) + '">⏳ Begin · ' + tm + ' min</button>' : '') + '</span><span class="pts">' + (it.pts ? '+' + it.pts : '') + '</span>'
           + '<button class="box' + (it.done ? ' on' : '') + (it.wait ? ' wt' : '') + '" data-done="' + esc(it.id) + '" aria-label="Done: ' + esc(it.label) + '">' + (it.done ? check : '') + '</button>'
           + (mode !== 'Pictures' ? '<button class="box star' + (it.self ? ' on' : '') + '" data-self="' + esc(it.id) + '" aria-label="Did it without a reminder: ' + esc(it.label) + ', 5 more points">' + (it.self ? star : '<span class="sb">+5</span>') + '</button>' : '<span></span>') + '</div>';
       });
@@ -1827,14 +1849,15 @@ var OFFICE_TABS = [
 var OFFICE_CARDS = [
   ['ok', 'Today\'s jobs', 'today'], ['moments', 'Badge moments', 'today'], ['argue', 'When brothers argue', 'today'], ['deed', 'Give or take points', 'today'], ['screen', 'Screen time today', 'today'],
   ['owlpost', 'Owl Post letters', 'owlery'], ['duty', 'Add a job for the boys', 'owlery'], ['mine', 'Dad &amp; Mom', 'owlery'],
-  ['prophet', 'The Daily Prophet', 'today'], ['cup', 'The House Cup', 'hall'], ['recent', 'Recent points', 'hall'],
+  ['prophet', 'The Daily Prophet', 'today'], ['cup', 'The House Cup', 'hall'], ['timers', 'Job timers', 'hall'], ['recent', 'Recent points', 'hall'],
   ['classes', 'Class websites', 'classes'], ['quests', 'Room of Requirement quests', 'ror'], ['games', 'Games &amp; unlockables', 'ror'],
   ['wand', 'The Wand Shop', 'profiles'], ['sort', 'The Sorting Hat', 'profiles'], ['photos', 'Photos &amp; Pensieve', 'profiles'], ['badges', 'Badges', 'profiles'], ['book', 'Badge Book', 'profiles'], ['hints', 'Hogwarts Hints', 'profiles'], ['codes', 'Secret codes', 'profiles']
 ];
-var OFFICE_ICON = { energy: '⚡', owlpost: '✉️', moments: '⚔️', book: '📖', hints: '💡', ok: '🧹', deed: '⭐', argue: '🤝', screen: '📺', mine: '🧹', duty: '📝', cup: '🏆', jobs: '🧹', hcustom: '✏️', recent: '↩️', prophet: '📰', quests: '🗝️', games: '🔓', classes: '📚', wand: '🪄', sort: '🎩', badges: '🏅', codes: '🔑', photos: '🖼' };
+var OFFICE_ICON = { energy: '⚡', owlpost: '✉️', moments: '⚔️', book: '📖', hints: '💡', ok: '🧹', deed: '⭐', argue: '🤝', screen: '📺', mine: '🧹', duty: '📝', cup: '🏆', timers: '⏳', jobs: '🧹', hcustom: '✏️', recent: '↩️', prophet: '📰', quests: '🗝️', games: '🔓', classes: '📚', wand: '🪄', sort: '🎩', badges: '🏅', codes: '🔑', photos: '🖼' };
 var OFFICE_HELP = {
   hcustom: ['Gives or takes any number of points from any house, for any reason.', 'The points and your reason show in the House Cup and Recent points.', 'Pick the house, Give or Take, tap or type the points, type why, then tap the button.'],
   jobsOld: ['Shows each kid\'s jobs for today, the same list he sees on his Chromebook.', '✓ Done checks it off and approves it. ⭐ No reminder does the same and adds the +5 bonus. Points go to Gryffindor right away.', 'Pick the kid, then tap. ⏳ OK it means he already checked it off and it\'s waiting for you. Mark all done finishes his whole list.'],
+  timers: ['Big jobs (rooms, loft, living room, table, dishwasher, stairs, bathroom, laundry) get a ⏳ Begin button with a story game and a countdown.', 'Finish before the timer ends: +5 Beat the Clock, waiting for your OK like the job. Win the same game enough times in a row to unlock the next one.', 'Use − and ＋ for minutes and wins needed. Extra time gives a kid more minutes on every job. Unlock all games skips the unlocking for that kid.'],
   energy: ['Gives Dad\'s or Mom\'s house points when the boys\' choices cost you time and energy.', 'The points and the reason show in the House Cup and Recent points, so it\'s clear you earned them.', 'Pick who, how many points and why. Optionally pick which boy, and give him a no-points energy-back job.'],
   owlpost: ['Shows every Owl Post letter the family sends, with what they wrote.', 'Letters pop up on the person\'s castle page and stay in Owlery › Letters for you.', 'Just read. Readers type real letters; Ethan and Jack tap pictures of what someone did.'],
   moments: ['Logs a real moment toward a badge quest (Neville\'s Remembrall for resilience, Dobby\'s Sock for kindness), and checks moments the brothers spotted.', 'Each moment becomes a line on his story scroll in Profile › Badge quests, and his sword or sock fills in. When he reaches a level, it waits here for the Feast.', 'Pick the boy, the badge and the move, type one line about what happened, and tap Log it. Use the "Say it like this" words out loud. At the Sunday Feast, read his scroll aloud and tap Award it.'],
@@ -2059,6 +2082,17 @@ function renderOffice(p) {
     + '<div class="prow"><b>Ravenclaw · Kristen</b><span style="font-weight:900">' + house('Ravenclaw') + '</span><button class="pb" data-h="Ravenclaw" data-p="5">+5</button><button class="pb" data-h="Ravenclaw" data-p="10">+10</button></div>'
     + '<div class="prow"><b>Hufflepuff · McKay</b><span style="font-weight:900">' + house('Hufflepuff') + '</span><button class="pb" data-h="Hufflepuff" data-p="5">+5</button><button class="pb" data-h="Hufflepuff" data-p="10">+10</button></div>'
     + '<div class="prow" style="flex-wrap:wrap;border:1px dashed #3FB59A"><b>Slytherin · secret</b><span style="font-weight:900">' + house('Slytherin') + '</span><div style="display:flex;gap:6px;width:100%"><button class="pb sly" data-h="Slytherin" data-p="-5">−5</button><button class="pb sly" data-h="Slytherin" data-p="5">+5</button><button class="pb sly" data-h="Slytherin" data-p="10">+10</button><button class="pb sly" data-h="Slytherin" data-p="25">+25</button></div><div style="display:flex;align-items:center;gap:6px;width:100%;margin-top:6px;flex-wrap:wrap"><span style="font-size:13px;color:#9FD8B8">Every evening at 8 PM, Slytherin sneaks in</span><button class="pb mini" data-slyd="-5" aria-label="5 fewer each evening">−</button><b id="slyDailyN" style="min-width:34px;text-align:center;font-size:16px">' + (p.slyDaily || 0) + '</b><button class="pb mini" data-slyd="5" aria-label="5 more each evening">+</button><span style="font-size:13px;color:#9FD8B8">points' + (p.slyDaily ? '' : ' (off)') + '</span>' + (p.slyDaily ? '<button class="pb mini" data-slyd="off">Turn off</button>' : '') + '</div></div></div>';
+  /* Job timers: how long, extra time per kid, and how many wins in a row unlock the next game */
+  var TG = ['Dragon Egg', 'Invisibility Cloak', 'Howler', 'Mandrakes', "Fluffy's Lullaby", 'Knight Bus', 'Gringotts Cart', 'The Burrow', 'Second Task', 'Borgin and Burkes'];
+  var tms = p.timers || {}, tAny = tms[boys[0]] || {}, tAll = String(p.timerAll || '').split(',').map(function (x) { return x.trim(); }).filter(String);
+  h += '<div class="pp"><h2>Job timers</h2><p class="note">Big jobs get a ⏳ Begin button and a story game. Finish before time runs out for +5 Beat the Clock. Each kid has one ⏳ Time-Turner (+5 min) per job. Set a single job\'s time in the Sheet\'s Everyday Duties tab, column G (0 = no timer), and its helper steps in column H.</p>'
+    + '<div class="fix"><div><b>Minutes for each job</b><span>Every timed job uses this unless column G says otherwise.</span></div><div style="display:flex;gap:6px;align-items:center"><button class="pb mini" data-tset="Timer minutes" data-tv="' + Math.max(1, (tAny.mins || 10) - 1) + '">−</button><b style="min-width:2.2em;text-align:center;font-size:20px">' + (tAny.mins || 10) + '</b><button class="pb mini" data-tset="Timer minutes" data-tv="' + ((tAny.mins || 10) + 1) + '">＋</button></div></div>'
+    + '<div class="fix"><div><b>Wins in a row to unlock the next game</b><span>0 = every game open from the start.</span></div><div style="display:flex;gap:6px;align-items:center"><button class="pb mini" data-tset="Wins in a row to unlock a game" data-tv="' + Math.max(0, (tAny.need == null ? 3 : tAny.need) - 1) + '">−</button><b style="min-width:2.2em;text-align:center;font-size:20px">' + (tAny.need == null ? 3 : tAny.need) + '</b><button class="pb mini" data-tset="Wins in a row to unlock a game" data-tv="' + ((tAny.need == null ? 3 : tAny.need) + 1) + '">＋</button></div></div>'
+    + boys.map(function (b) { var t = tms[b] || {}, m = t.mult || 1, op = (t.open || ['egg']).length, all = tAll.indexOf(b) >= 0;
+      return '<div class="fix col"><div><b>' + esc(b) + '</b><span>' + op + ' of 10 games open · next: ' + (op < 10 ? esc(TG[op]) : 'all open!') + '</span></div>'
+        + '<div class="chips"><span style="align-self:center;font-size:13px;color:#CFC3E0">Extra time</span>' + [1, 1.25, 1.5, 2].map(function (x) { return '<button class="pb mini' + (m === x ? ' on' : '') + '" data-tset="Timer extra time: ' + esc(b) + '" data-tv="' + x + '">' + x + '×</button>'; }).join('')
+        + '<button class="pb mini' + (all ? ' on' : '') + '" data-tall="' + esc(b) + '">' + (all ? '🔓 All games open' : '🔒 Unlock all games') + '</button></div></div>';
+    }).join('') + '</div>';
   var WN = WMETA.map(function (m) { return m[1]; });
   h += '<div class="pp"><h2>The Wand Shop <span style="font-size:13px;color:#9FD8B8;font-family:Nunito">· secret</span></h2><p class="note">Each boy taps up to three favorite wands. Pick the one that will choose him. Every other wand fizzles until he picks up yours.</p>'
     + p.boys.map(function (b) {
@@ -2257,6 +2291,8 @@ $('office').addEventListener('click', function (e) {
     if (gh === 'Gryffindor') { if (take) pbg('takePoints', [gw, gp, gy], msg, function () { bumpHouse('Gryffindor', -gp); }); else pbg('goodDeed', [gw, gy, gp], msg, function () { bumpHouse('Gryffindor', gp); }); }
     else pbg('addPoints', [gh, signed, gy, par ? gw : ''], msg, function () { bumpHouse(gh, signed); });
   }
+  else if (t.dataset.tset) { pbg('saveSetting', [t.dataset.tset, t.dataset.tv], 'Saved'); }
+  else if (t.dataset.tall) { var ta = String(P.data.timerAll || '').split(',').map(function (x) { return x.trim(); }).filter(String), tb = t.dataset.tall, ti = ta.indexOf(tb); if (ti >= 0) ta.splice(ti, 1); else ta.push(tb); P.data.timerAll = ta.join(', '); pbg('saveSetting', ['Timer: all games unlocked for', ta.join(', ')], ti >= 0 ? 'Games locked again for ' + tb : 'All games open for ' + tb); }
   else if (t.dataset.hch) { P.hcHouse = t.dataset.hch; renderOffice(P.data); }
   else if (t.dataset.hcm) { P.hcMode = t.dataset.hcm; renderOffice(P.data); }
   else if (t.id === 'hcGo') {
