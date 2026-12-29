@@ -156,10 +156,15 @@ body.h-hufflepuff .cav{background:#2A2A2A;box-shadow:0 0 0 .3cqw #E0B12E,0 0 3cq
 .sky i{position:absolute;width:.25cqw;height:.25cqw;border-radius:50%;background:#FBE5B6;opacity:.7;animation:twk 2.4s ease-in-out infinite}
 .sky i:nth-child(1){left:12%;top:14%}.sky i:nth-child(2){left:28%;top:24%;animation-delay:.6s}.sky i:nth-child(3){left:52%;top:10%;animation-delay:1.2s}.sky i:nth-child(4){left:70%;top:20%;animation-delay:.3s}.sky i:nth-child(5){left:84%;top:12%;animation-delay:1.6s}.sky i:nth-child(6){left:40%;top:30%;animation-delay:.9s}
 @keyframes twk{50%{opacity:.15}}
-.hills{position:absolute;left:0;right:0;top:calc(50% - 3cqw);height:8cqw;background:repeat-x 0 100%/40cqw 8cqw url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 80' preserveAspectRatio='none'%3E%3Cpath d='M0 80 Q50 20 110 50 T230 35 T340 55 T400 40 V80z' fill='%231E1740'/%3E%3C/svg%3E");animation:hillsMove 9s linear infinite;opacity:.9}
+.hills{position:absolute;left:0;right:0;top:calc(64% - 8cqw);height:8cqw;background:repeat-x 0 100%/40cqw 8cqw url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 80' preserveAspectRatio='none'%3E%3Cpath d='M0 80 Q50 20 110 50 T230 35 T340 55 T400 40 V80z' fill='%231E1740'/%3E%3C/svg%3E");animation:hillsMove 9s linear infinite;opacity:.9}
 @keyframes hillsMove{to{background-position:40cqw 100%}}
-.ride>*:not(.hills):not(.sky){position:relative;z-index:1}
+.ride>.trainbox,.ride>.track,.ride>.ridetx{z-index:1}
 .hills{z-index:0}
+/* the horizon: hills sit on it, the ground fills below, and the train runs along it with the words above */
+.ground{position:absolute;left:0;right:0;top:64%;bottom:0;background:linear-gradient(#1E1740,#140F2C);z-index:0}
+.ride>.trainbox{position:absolute;left:50%;margin-left:-11cqw;top:calc(64% - 7.15cqw)}
+.ride>.track{position:absolute;left:50%;margin:0 0 0 -17cqw;top:calc(64% - .25cqw)}
+.ridetx{position:absolute;left:0;right:0;bottom:calc(36% + 13.5cqw);display:flex;flex-direction:column;align-items:center}
 .trainbox{position:relative;width:22cqw;height:8cqw;margin-top:-1cqw;animation:chug .5s ease-in-out infinite}
 .train{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 @keyframes chug{50%{transform:translateY(-.18cqw)}}
@@ -991,6 +996,12 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
   <div class="loading" id="loading" role="status" aria-live="polite"><div class="ride">
     <div class="sky"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="hills"></div>
+    <div class="ground"></div>
+    <div class="ridetx">
+    <p class="ridet">All aboard! The Hogwarts Express is on its way to the castle<span class="dots"><i>.</i><i>.</i><i>.</i></span></p>
+    <p class="rides">Platform 9¾</p>
+    <p class="loadhint" id="loadHint"></p>
+    </div>
     <div class="trainbox">
       <div class="puffs"><b></b><b></b><b></b><b></b><b></b></div>
       <svg class="train" viewBox="0 0 220 80" aria-hidden="true">
@@ -1004,9 +1015,6 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
       </svg>
     </div>
     <div class="track"></div>
-    <p class="ridet">All aboard! The Hogwarts Express is on its way to the castle<span class="dots"><i>.</i><i>.</i><i>.</i></span></p>
-    <p class="rides">Platform 9¾</p>
-    <p class="loadhint" id="loadHint"></p>
   </div></div>
 </div>
 </div>
@@ -1023,7 +1031,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-28-2035';
+var APP_VER = '2026-12-29-1315';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
