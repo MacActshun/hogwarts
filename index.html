@@ -1023,7 +1023,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-28-2020';
+var APP_VER = '2026-12-28-2035';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1814,9 +1814,9 @@ var OFFICE_TABS = [
   ['help', '❓', 'Help', 'Quick answers. Tap any question.', null]
 ];
 var OFFICE_CARDS = [
-  ['ok', 'Today\'s jobs', 'today'], ['energy', 'Energy drain', 'today'], ['moments', 'Badge moments', 'today'], ['argue', 'When brothers argue', 'today'], ['deed', 'Award a good deed', 'today'], ['screen', 'Screen time today', 'today'],
+  ['ok', 'Today\'s jobs', 'today'], ['moments', 'Badge moments', 'today'], ['argue', 'When brothers argue', 'today'], ['deed', 'Give or take points', 'today'], ['screen', 'Screen time today', 'today'],
   ['owlpost', 'Owl Post letters', 'owlery'], ['duty', 'Add a job for the boys', 'owlery'], ['mine', 'Dad &amp; Mom', 'owlery'],
-  ['prophet', 'The Daily Prophet', 'today'], ['cup', 'The House Cup', 'hall'], ['hcustom', 'Custom house points', 'hall'], ['recent', 'Recent points', 'hall'],
+  ['prophet', 'The Daily Prophet', 'today'], ['cup', 'The House Cup', 'hall'], ['recent', 'Recent points', 'hall'],
   ['classes', 'Class websites', 'classes'], ['quests', 'Room of Requirement quests', 'ror'], ['games', 'Games &amp; unlockables', 'ror'],
   ['wand', 'The Wand Shop', 'profiles'], ['sort', 'The Sorting Hat', 'profiles'], ['photos', 'Photos &amp; Pensieve', 'profiles'], ['badges', 'Badges', 'profiles'], ['book', 'Badge Book', 'profiles'], ['hints', 'Hogwarts Hints', 'profiles'], ['codes', 'Secret codes', 'profiles']
 ];
@@ -1830,7 +1830,7 @@ var OFFICE_HELP = {
   book: ['The list of badge quests and the rules for each one.', 'Each badge shows as a quest in Profile › Badge quests, with its claim, moves and progress.', 'Tap Edit to change one, or New badge to add one. Levels are three numbers: moments, different moves, days. Kindness badges should never earn points.'],
   hints: ['Short tips that teach cleaning, kindness and courage.', 'One fades in every 12 seconds under "Dream · Learn · Explore · Grow" on the castle, and on the loading screen.', 'Type a hint with a reason, pick the kind and who sees it, then Add. 👁 hides or shows one.'],
   ok: ['One place for every job today. ⏳ Needs my OK lists everything the kids checked off that\'s waiting on you. Each kid\'s tab shows his whole day.', 'Waiting jobs glow orange. ✓ OK or ✓ Done adds the points right away. ⭐ +5 adds the no-reminder bonus. Change the number first to give more or less.', 'Start with ⏳ Needs my OK and tap ✓ OK (or OK all). Kid can\'t get on his Chromebook? Open his tab and tap ✓ Done for him. Not home? ⏭ Skip clears a job with no points (or skip his whole day, or everyone\'s). Not yet sends a job back; Done, no points checks it off without points.'],
-  deed: ['Gives or takes Gryffindor points for one boy, for something you caught him doing.', 'Good deeds show up in "What our family showed" in the Daily Prophet, with his name.', 'Tap the boy, Give or Take, tap or type the points, then tap or type the reason. Wrong one? Undo it in Great Hall › Recent points.'],
+  deed: ['One place to give or take points for anyone: a boy (Gryffindor), Mom (Ravenclaw), Dad (Hufflepuff) or Slytherin.', 'Points and your reason show on the House Cup and in Recent points. Good deeds also show in the Daily Prophet.', 'Pick who, tap Give or Take, tap or type the points, tap or type why, then tap the big button. Energy drain: pick Mom or Dad, Give, then a ⚡ reason. Wrong one? Undo it in Great Hall › Recent points.'],
   argue: ['Tools for when brothers fight. Pick who argued and who was hurt first.', 'Make it right: the job moves to his list and the hurt brother gets the points. Repair mission: a "say sorry and do something kind" job appears on his list. Calm-down corner: his whole screen turns into a breathing exercise and feelings check until he finishes.', 'Start gentle (Calm-down corner), then use Make it right or a Repair mission. Taking points away is the last resort.'],
   screen: ['Shows TV and Switch timers the boys started today.', 'When his timer ends, his Chromebook rings until he taps "I turned it off". On time = bonus points.', 'Stop timer ends a running timer and its alarm (no points). Revive lets him use that screen again today. Set each boy\'s minutes in "How long each boy gets" at the bottom.'],
   mine: ['Your own jobs (Dad\'s and Mom\'s). They earn points for your house.', 'The boys see your house total go up in the House Cup. Good for showing them you do chores too.', 'Tap your name, then tap a job when it\'s done. No OK needed. Add a new job with the form below: pick Just today, or make it repeat. Repeating jobs are saved in the Sheet (Everyday Duties tab), where you can edit or delete them.'],
@@ -2017,18 +2017,22 @@ function renderOffice(p) {
     + '<div style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><span style="flex:1;font-weight:800">Beep on this parent page when time is up</span><button class="pb' + (pMuted() ? '' : ' on') + '" id="muteGo" title="Only changes this phone or computer. The boys\' Chromebooks always beep.">' + (pMuted() ? '🔕 Muted' : '🔔 On') + '</button></div><p class="note" style="margin:0 0 8px">This only changes this device. The boys\' Chromebooks still beep.</p>'
     + (scrT.length ? scrT.map(function (s) { return '<div class="pend"><span class="rs"><b>' + esc(s.boy) + '</b> · ' + esc(s.name) + ' · ' + (s.off ? 'off at ' + esc(s.off) + (s.onTime === 'Yes' ? ' (on time)' : s.onTime === 'Parent stopped' ? ' (you stopped it)' : ' (late)') : 'timer running') + '</span>' + (s.off ? '' : '<button class="pb" data-stopb="' + esc(s.boy) + '" title="End this timer and stop his alarm. No points for it.">Stop timer</button> ') + '<button class="pb" data-revb="' + esc(s.boy) + '" data-revn="' + esc(s.name) + '" title="Let him use this screen again today">Revive</button></div>'; }).join('') : '<p style="margin:4px 0 0;color:#CFC3E0">No screen time used yet today.</p>') + screenLimitRows(p) + '</div>';
   /* Energy drain (Love and Logic): when the boys' choices cost a parent time and energy, the parent's house earns the points. */
-  var kidsE = boys.filter(function (b) { return !/^(mom|dad)$/i.test(b); }), ph = p.parentHouses || {};
-  P.enWho = P.enWho || 'Dad'; P.enPts = P.enPts || 10; if (P.enJob == null) P.enJob = true;
-  var EN_WHY = ['Did their chore for them', 'Handled an argument', 'Reminded 3+ times', 'Cleaned up their mess', 'Bedtime battle', 'Pushed them through their jobs'];
-  h += '<div class="pp"><h2>Energy drain</h2><p class="note">"Oh, bummer. That took a lot of my energy." When the boys\' choices make extra work for you, <b>your</b> house earns the points, not Gryffindor. The reason shows in the House Cup, so everyone can see who earned them.</p>'
-    + '<label class="l">Who earned them</label><div class="chips">' + ['Dad', 'Mom'].map(function (w) { return '<button class="pb mini' + (P.enWho === w ? ' on' : '') + '" data-enwho="' + w + '">' + w + ' · ' + esc(ph[w] || (w === 'Mom' ? 'Ravenclaw' : 'Hufflepuff')) + '</button>'; }).join('') + '</div>'
-    + '<label class="l">Points</label>' + ptsPick('enPts')
-    + '<label class="l">Reason</label><div class="chips">' + EN_WHY.map(function (w) { return '<button class="pb mini' + (P.enWhy === w ? ' on' : '') + '" data-enwhy="' + esc(w) + '">' + esc(w) + '</button>'; }).join('') + '</div>'
-    + '<input id="enWhyTxt" class="pin" placeholder="Or type your own reason" value="' + esc(P.enWhyTxt || '') + '" style="margin-top:6px">'
-    + '<label class="l">Because of (optional)</label><div class="chips">' + kidsE.concat(['Everyone']).map(function (b) { return '<button class="pb mini' + (P.enBoy === b ? ' on' : '') + '" data-enboy="' + esc(b) + '">' + esc(b) + '</button>'; }).join('') + '</div>'
-    + (P.enBoy && P.enBoy !== 'Everyone' ? '<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" id="enJob"' + (P.enJob ? ' checked' : '') + '> Give ' + esc(P.enBoy) + ' an energy-back job (no points)</label>'
-      + (P.enJob ? '<input id="enJobTxt" class="pin" style="margin-top:6px" value="' + esc(P.enJobTxt || ('Give ' + P.enWho + ' energy back: do one of ' + P.enWho + '\'s jobs')) + '">' : '') : '')
-    + '<div style="height:8px"></div><button class="pb main" id="enGo" data-golabel="Add +# to ' + esc(ph[P.enWho] || P.enWho) + '">Add +' + ptsVal('enPts') + ' to ' + esc(ph[P.enWho] || P.enWho) + '</button></div>';
+  /* One place to give or take points: pick the person (their house gets it), Give or Take, how many, and why. */
+  var ph = p.parentHouses || {};
+  var WHO = boys.map(function (b) { var hs = /^(mom|dad)$/i.test(b) ? (ph[b] || (/^mom$/i.test(b) ? 'Ravenclaw' : 'Hufflepuff')) : 'Gryffindor'; return [b, hs]; }).concat([['Slytherin', 'Slytherin']]);
+  if (!P.gtWho || !WHO.some(function (w) { return w[0] === P.gtWho; })) P.gtWho = boys[0];
+  P.gtMode = P.gtMode || 'give';
+  var gtHouse = (WHO.filter(function (w) { return w[0] === P.gtWho; })[0] || [])[1] || 'Gryffindor', gtParent = /^(mom|dad)$/i.test(P.gtWho), gtTake = P.gtMode === 'take';
+  var GT_WHY = gtTake ? ['Arguing', 'Unkind words', 'Didn\'t listen', 'Left a mess', 'Not honest']
+    : gtParent ? ['⚡ Energy drain: did their chore for them', '⚡ Energy drain: reminded 3+ times', '⚡ Energy drain: bedtime battle', 'Helped the family']
+    : P.gtWho === 'Slytherin' ? [] : ['Helped a brother', 'Helped Mom', 'Took initiative', 'No complaining', 'Brave bite', 'Was kind'];
+  var gtLabel = (gtTake ? 'Take −# from ' : 'Give +# to ') + gtHouse + (P.gtWho !== gtHouse ? ' · ' + P.gtWho : '');
+  h += '<div class="pp"><h2>Give or take points</h2><p class="note">Pick who, Give or Take, how many, and why. Their house gets the points. Mom and Dad\'s energy drains go here too: pick Mom or Dad, then ⚡ Energy drain.</p>'
+    + '<div class="chips">' + WHO.map(function (w) { return '<button class="pb mini' + (P.gtWho === w[0] ? ' on' : '') + '" data-gtwho="' + esc(w[0]) + '">' + (HOUSE_ANIMAL[w[1]] || '') + ' ' + esc(w[0]) + '</button>'; }).join('') + '</div>'
+    + '<div class="chips" style="margin-top:6px"><button class="pb mini' + (!gtTake ? ' on' : '') + '" data-gtmode="give">＋ Give</button><button class="pb mini' + (gtTake ? ' on' : '') + '" data-gtmode="take">− Take</button></div>'
+    + '<label class="l">Points</label>' + ptsPick('gtPts')
+    + '<label class="l">Why</label>' + (GT_WHY.length ? whyPick('gtWhy' + P.gtMode + (gtParent ? 'P' : ''), GT_WHY) : '<input class="pin" data-pkey="gtSlyTxt" placeholder="Blank = a sneaky Slytherin reason" value="' + esc(P.gtSlyTxt || '') + '">')
+    + '<div style="height:8px"></div><button class="pb main" id="gtGo" data-golabel="' + esc(gtLabel) + '">' + esc(gtLabel.replace('#', ptsVal('gtPts'))) + '</button></div>';
   h += '<div class="pp"><h2>When brothers argue</h2><p class="note">Pick who argued and who was hurt, then choose one fix.</p>'
     + '<div class="argpick"><span>Argued</span><div class="chips">' + boys.map(function (b) { return '<button class="pb mini' + (b === P.argBoy ? ' on' : '') + '" data-arg="' + esc(b) + '">' + esc(b) + '</button>'; }).join('') + '</div>'
     + '<span>Was hurt</span><div class="chips">' + boys.map(function (b) { return '<button class="pb mini' + (b === P.hurtBoy ? ' on' : '') + (b === P.argBoy ? ' dim' : '') + '" data-hurt="' + esc(b) + '"' + (b === P.argBoy ? ' title="' + esc(b) + ' is picked as the one who argued. Tap to switch them around."' : '') + '>' + esc(b) + '</button>'; }).join('') + '</div></div>'
@@ -2036,7 +2040,7 @@ function renderOffice(p) {
     + '<div class="fix col"><div><b>Make it right</b><span>' + esc(P.argBoy) + ' does one of ' + esc(P.hurtBoy) + '\'s jobs. ' + esc(P.hurtBoy) + ' gets the points.</span></div>'
     + (hurtDuties.length ? '<div class="fixrow"><select id="mirSel" class="pin">' + hurtDuties.map(function (it) { return '<option value="' + esc(it.id) + '" data-l="' + esc(it.label) + '" data-p="' + it.pts + '">' + esc(it.label) + ' · ' + it.pts + '</option>'; }).join('') + '</select><button class="pb" id="mirGo" title="Moves this job to his list, for no points">Move job</button></div>' : '<span class="note">' + esc(P.hurtBoy) + ' has no jobs left today.</span>') + '</div>'
     + '<div class="fix"><div><b>Repair mission</b><span>A "say sorry and do something kind" job. +5 after you OK it.</span></div><button class="pb" id="repairGo" title="Puts a \'Say sorry and do something kind\' job on his list. +5 once you OK it.">Give it</button></div>'
-    + '<div class="fix col"><div><b>Take points</b><span>From Gryffindor. Last resort.</span></div>' + ptsPick('argPts') + '<input class="pin" style="margin-top:6px" data-pkey="argWhy" placeholder="Reason (blank = arguing)" value="' + esc(P.argWhy || '') + '"><button class="pb" id="argTake" style="margin-top:6px" data-golabel="Take −# from Gryffindor">Take −' + ptsVal('argPts') + ' from Gryffindor</button></div>'
+    + '<p class="note" style="margin-top:8px">Need to take points? Use <b>Give or take points</b> → − Take → Arguing.</p>'
     + ((p.calmLog || []).length ? '<p style="margin:12px 0 4px;font-weight:900">Calm-down corner notes</p>' + p.calmLog.map(function (c) { return '<p class="note" style="margin:0 0 4px"><b>' + esc(c.boy) + '</b> · ' + esc(c.date) + ': felt <b>' + esc(c.feeling) + '</b>, will <b>' + esc(c.plan) + '</b></p>'; }).join('') : '')
     + '</div>';
   h += '<div class="pp"><h2>The House Cup</h2><p class="note">Totals for this week. Gryffindor earns from the boys\' duties, shout-outs and good deeds.</p>'
@@ -2044,13 +2048,6 @@ function renderOffice(p) {
     + '<div class="prow"><b>Ravenclaw · Kristen</b><span style="font-weight:900">' + house('Ravenclaw') + '</span><button class="pb" data-h="Ravenclaw" data-p="5">+5</button><button class="pb" data-h="Ravenclaw" data-p="10">+10</button></div>'
     + '<div class="prow"><b>Hufflepuff · McKay</b><span style="font-weight:900">' + house('Hufflepuff') + '</span><button class="pb" data-h="Hufflepuff" data-p="5">+5</button><button class="pb" data-h="Hufflepuff" data-p="10">+10</button></div>'
     + '<div class="prow" style="flex-wrap:wrap;border:1px dashed #3FB59A"><b>Slytherin · secret</b><span style="font-weight:900">' + house('Slytherin') + '</span><div style="display:flex;gap:6px;width:100%"><button class="pb sly" data-h="Slytherin" data-p="-5">−5</button><button class="pb sly" data-h="Slytherin" data-p="5">+5</button><button class="pb sly" data-h="Slytherin" data-p="10">+10</button><button class="pb sly" data-h="Slytherin" data-p="25">+25</button></div><div style="display:flex;align-items:center;gap:6px;width:100%;margin-top:6px;flex-wrap:wrap"><span style="font-size:13px;color:#9FD8B8">Every evening at 8 PM, Slytherin sneaks in</span><button class="pb mini" data-slyd="-5" aria-label="5 fewer each evening">−</button><b id="slyDailyN" style="min-width:34px;text-align:center;font-size:16px">' + (p.slyDaily || 0) + '</b><button class="pb mini" data-slyd="5" aria-label="5 more each evening">+</button><span style="font-size:13px;color:#9FD8B8">points' + (p.slyDaily ? '' : ' (off)') + '</span>' + (p.slyDaily ? '<button class="pb mini" data-slyd="off">Turn off</button>' : '') + '</div></div></div>';
-  P.hcHouse = P.hcHouse || 'Gryffindor'; P.hcMode = P.hcMode || 'give';
-  h += '<div class="pp"><h2>Custom house points</h2><p class="note">Any house, any amount, any reason. The reason shows on the House Cup for everyone.</p>'
-    + '<div class="chips">' + ['Gryffindor', 'Ravenclaw', 'Hufflepuff', 'Slytherin'].map(function (x) { return '<button class="pb mini' + (P.hcHouse === x ? ' on' : '') + '" data-hch="' + x + '">' + x + '</button>'; }).join('') + '</div>'
-    + '<div class="chips" style="margin-top:6px"><button class="pb mini' + (P.hcMode === 'give' ? ' on' : '') + '" data-hcm="give">＋ Give</button><button class="pb mini' + (P.hcMode === 'take' ? ' on' : '') + '" data-hcm="take">− Take</button></div>'
-    + '<label class="l">Points</label>' + ptsPick('hcPts')
-    + '<label class="l">Reason</label><input class="pin" data-pkey="hcWhy" placeholder="' + (P.hcHouse === 'Slytherin' ? 'Blank = a sneaky Slytherin reason' : 'Why?') + '" value="' + esc(P.hcWhy || '') + '">'
-    + '<div style="height:8px"></div><button class="pb main" id="hcGo" data-golabel="' + (P.hcMode === 'take' ? 'Take −# from ' : 'Give +# to ') + P.hcHouse + '">' + (P.hcMode === 'take' ? 'Take −' : 'Give +') + ptsVal('hcPts') + (P.hcMode === 'take' ? ' from ' : ' to ') + P.hcHouse + '</button></div>';
   var WN = WMETA.map(function (m) { return m[1]; });
   h += '<div class="pp"><h2>The Wand Shop <span style="font-size:13px;color:#9FD8B8;font-family:Nunito">· secret</span></h2><p class="note">Each boy taps up to three favorite wands. Pick the one that will choose him. Every other wand fizzles until he picks up yours.</p>'
     + p.boys.map(function (b) {
@@ -2178,16 +2175,6 @@ function renderOffice(p) {
     + '<div class="addbox" id="qForm"><p class="addh">' + (qe ? '✏️ Editing "' + esc(qe.title) + '"' : '➕ New quest') + '</p>'
     + '<label class="l">Quest name</label><input id="qTitle" class="pin" placeholder="Build a fort for your brothers" value="' + esc(qe ? qe.title : '') + '"><label class="l">Kind (small label, optional)</label><input id="qKind" class="pin" placeholder="Wizard\'s Workshop, Kindness quest, Leadership quest…" value="' + esc(qe ? qe.kind : '') + '"><label class="l">What to do</label><input id="qDesc" class="pin" placeholder="Use blankets and chairs. Invite Jack in." value="' + esc(qe ? qe.desc : '') + '"><label class="l">Link (Google Doc, Sheet or site, optional)</label><input id="qLink" class="pin" placeholder="https://docs.google.com/..." value="' + esc(qe ? qe.link : '') + '"><div class="grid2"><div><label class="l">Who</label><select id="qWho" class="pin">' + optList(['Everyone'].concat(boys, qe && qe.who && ['Everyone'].concat(boys).indexOf(qe.who) < 0 ? [qe.who] : []), qe ? (qe.who || 'Everyone') : 'Everyone') + '</select></div><div><label class="l">Points</label><input id="qPts" class="pin" type="number" value="' + (qe ? qe.pts : 15) + '"></div></div><div style="height:10px"></div>'
     + (qe ? '<div class="grid2"><button class="pb" id="qCancel">Cancel</button><button class="pb main" id="qSave">Save changes</button></div>' : '<button class="pb main" id="qAdd">Add quest</button>') + '</div></div>';
-  var GIVE_WHY = ['Helped a brother', 'Helped Mom', 'Took initiative', 'No complaining', 'Brave bite', 'Was kind', 'Owl letter mission'];
-  var TAKE_WHY = ['Arguing', 'Unkind words', 'Didn\'t listen', 'Left a mess', 'Not honest'];
-  P.dMode = P.dMode || 'give';
-  var dTake = P.dMode === 'take';
-  h += '<div class="pp"><h2>Award a good deed</h2><p class="note">Pick a boy, how many points, and why. Use ✏️ Other to type your own reason, or type any number of points.</p>'
-    + '<div style="display:flex;gap:6px;margin-bottom:8px">' + boys.map(function (b) { return '<button class="pb' + (P.deedBoy === b ? ' on' : '') + '" data-deedboy="' + esc(b) + '" style="flex:1">' + esc(b) + '</button>'; }).join('') + '</div>'
-    + '<div class="chips" style="margin-bottom:4px"><button class="pb mini' + (!dTake ? ' on' : '') + '" data-dmode="give">＋ Give points</button><button class="pb mini' + (dTake ? ' on' : '') + '" data-dmode="take">− Take points</button></div>'
-    + '<label class="l">Points</label>' + ptsPick('dPtsN')
-    + '<label class="l">' + (dTake ? 'Why' : 'Good deed') + '</label>' + whyPick(dTake ? 'dTake' : 'dGive', dTake ? TAKE_WHY : GIVE_WHY)
-    + '<div style="height:8px"></div><button class="pb main" id="deedGo" data-golabel="' + (dTake ? 'Take −# from Gryffindor' : 'Give +# to Gryffindor') + ' · ' + esc(P.deedBoy) + '">' + (dTake ? 'Take −' : 'Give +') + ptsVal('dPtsN') + (dTake ? ' from' : ' to') + ' Gryffindor · ' + esc(P.deedBoy) + '</button></div>';
   var owls = p.owlAll || [];
   h += '<div class="pp"><h2>Owl Post letters</h2><p class="note">Every letter your family sends, newest first. The writer gets +5 for each person, one owl per person per day.</p>'
     + (owls.length ? owls.slice(0, P.owlMore ? 40 : 8).map(function (o) { return '<div class="prow" style="flex-direction:column;align-items:stretch;gap:2px"><div style="display:flex;justify-content:space-between;gap:8px"><span><b>' + esc(o.from) + '</b> → <b>' + esc(o.to) + '</b></span><span style="font-size:12px;color:#CFC3E0">' + esc(o.date) + (o.read ? ' · read' : ' · not opened yet') + '</span></div><div style="font-size:14px">' + (o.what === 'Wrote a letter' ? '' : (deedEmoji(o.what) + ' ' + esc(o.what) + (o.msg ? ' · ' : ''))) + (o.msg ? '<i>“' + esc(o.msg) + '”</i>' : '') + '</div></div>'; }).join('')
@@ -2247,6 +2234,18 @@ $('office').addEventListener('click', function (e) {
   else if (t.dataset.jobskipall) { jobSkip(t.dataset.jobskipall, null); }
   else if (t.dataset.jobskipeveryone) { if (!t.dataset.armed) { t.dataset.armed = 1; t.textContent = 'Tap again to skip everyone\'s day'; setTimeout(function () { if (t.isConnected) { delete t.dataset.armed; t.textContent = '⏭ Skip today for everyone'; } }, 4000); return; } (P.jobsKids || []).forEach(function (k) { jobSkip(k, null); }); }
   else if (t.dataset.jobsall) { var jb = t.dataset.jobsall, jst = P.jobs[jb], ids = []; if (jst) jst.slots.forEach(function (sl) { sl.items.forEach(function (it) { if (!it.done || it.wait) ids.push(it.id); }); }); if (ids.length) jobCheck(jb, ids); }
+  else if (t.dataset.gtwho) { P.gtWho = t.dataset.gtwho; renderOffice(P.data); }
+  else if (t.dataset.gtmode) { P.gtMode = t.dataset.gtmode; renderOffice(P.data); }
+  else if (t.id === 'gtGo') {
+    var gw = P.gtWho, gp = ptsVal('gtPts'), take = P.gtMode === 'take', par = /^(mom|dad)$/i.test(gw), phs = P.data.parentHouses || {};
+    var gh = gw === 'Slytherin' ? 'Slytherin' : par ? (phs[gw] || (/^mom$/i.test(gw) ? 'Ravenclaw' : 'Hufflepuff')) : 'Gryffindor';
+    var wk = 'gtWhy' + P.gtMode + (par ? 'P' : ''), gy = gw === 'Slytherin' ? (P.gtSlyTxt || '').trim() : whyVal(wk);
+    if (!gp) { ptoast('Pick or type the points', true); return; } if (!gy && gw !== 'Slytherin') { ptoast('Pick or type a reason', true); return; }
+    P[wk] = ''; P[wk + 'Other'] = false; P[wk + 'Txt'] = ''; P.gtSlyTxt = '';
+    var signed = take ? -gp : gp, msg = (take ? '−' : '+') + gp + (take ? ' from ' : ' to ') + gh + (gh !== gw ? ' (' + gw + ')' : '');
+    if (gh === 'Gryffindor') { if (take) pbg('takePoints', [gw, gp, gy], msg, function () { bumpHouse('Gryffindor', -gp); }); else pbg('goodDeed', [gw, gy, gp], msg, function () { bumpHouse('Gryffindor', gp); }); }
+    else pbg('addPoints', [gh, signed, gy, par ? gw : ''], msg, function () { bumpHouse(gh, signed); });
+  }
   else if (t.dataset.hch) { P.hcHouse = t.dataset.hch; renderOffice(P.data); }
   else if (t.dataset.hcm) { P.hcMode = t.dataset.hcm; renderOffice(P.data); }
   else if (t.id === 'hcGo') {
