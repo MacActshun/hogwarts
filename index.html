@@ -158,12 +158,13 @@ body.h-hufflepuff .cav{background:#2A2A2A;box-shadow:0 0 0 .3cqw #E0B12E,0 0 3cq
 @keyframes twk{50%{opacity:.15}}
 .hills{position:absolute;left:0;right:0;top:calc(64% - 8cqw);height:8cqw;background:repeat-x 0 100%/40cqw 8cqw url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 80' preserveAspectRatio='none'%3E%3Cpath d='M0 80 Q50 20 110 50 T230 35 T340 55 T400 40 V80z' fill='%231E1740'/%3E%3C/svg%3E");animation:hillsMove 9s linear infinite;opacity:.9}
 @keyframes hillsMove{to{background-position:40cqw 100%}}
-.ride>.trainbox,.ride>.track,.ride>.ridetx{z-index:1}
+.ride>.ridetx{z-index:1}
 .hills{z-index:0}
 /* the horizon: hills sit on it, the ground fills below, and the train runs along it with the words above */
-.ground{position:absolute;left:0;right:0;top:64%;bottom:0;background:linear-gradient(#1E1740,#140F2C);z-index:0}
-.ride>.trainbox{position:absolute;left:50%;margin-left:-11cqw;top:calc(64% - 7.15cqw)}
-.ride>.track{position:absolute;left:50%;margin:0 0 0 -17cqw;top:calc(64% - .25cqw)}
+.ground{position:absolute;left:0;right:0;top:64%;bottom:0;background:linear-gradient(#1E1740,#140F2C);z-index:0;border-top:.25cqw solid #6A5AA8;box-shadow:0 -.4cqw 1.4cqw rgba(160,140,230,.35)}
+.rail{position:absolute;left:50%;bottom:36%;width:34cqw;height:8.4cqw;margin-left:-17cqw;z-index:1}
+.rail .trainbox{position:absolute;left:6cqw;bottom:-.55cqw;margin:0}
+.rail .track{position:absolute;left:0;bottom:-.25cqw;margin:0}
 .ridetx{position:absolute;left:0;right:0;bottom:calc(36% + 13.5cqw);display:flex;flex-direction:column;align-items:center}
 .trainbox{position:relative;width:22cqw;height:8cqw;margin-top:-1cqw;animation:chug .5s ease-in-out infinite}
 .train{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -1002,6 +1003,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
     <p class="rides">Platform 9¾</p>
     <p class="loadhint" id="loadHint"></p>
     </div>
+    <div class="rail">
     <div class="trainbox">
       <div class="puffs"><b></b><b></b><b></b><b></b><b></b></div>
       <svg class="train" viewBox="0 0 220 80" aria-hidden="true">
@@ -1015,6 +1017,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
       </svg>
     </div>
     <div class="track"></div>
+    </div>
   </div></div>
 </div>
 </div>
@@ -1031,7 +1034,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-29-1415';
+var APP_VER = '2026-12-29-1505';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
