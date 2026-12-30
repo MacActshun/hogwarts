@@ -1045,7 +1045,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-30-1250a';
+var APP_VER = '2026-12-30-1300a';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1216,7 +1216,7 @@ var CUP_COL = { Gryffindor: { main: '#AE0001', trim: '#EEBA30', glow: 'rgba(238,
 var CUP_LINE = { Gryffindor: 'Brave work, wizards! The cup is ours!', Slytherin: 'Those sneaky snakes did it… Next week, Gryffindor takes it back!', Ravenclaw: 'Wit beyond measure! Next week, Gryffindor!', Hufflepuff: 'Hard work pays off! Next week, Gryffindor!' };
 function maybeCup() {
   var c = S.st && S.st.cup; if (!c || !c.week || !c.winner || !S.boy || $('cupCel') && $('cupCel').classList.contains('on')) return;
-  if (S.st.today && (new Date(S.st.today) - new Date(c.week)) / 864e5 > 6) return;
+  if (S.st.today !== c.week) return; /* only on the day the new week starts: Sunday */
   var k = 'cupSeen_' + S.boy; try { if (localStorage.getItem(k) === c.week) return; } catch (e) {}
   if (document.querySelector('.modal.on, #codeGate.on, .calm.on, #sorting.on, #arcade.on, #jg.on') || $('parent').classList.contains('on')) { setTimeout(maybeCup, 4000); return; }
   showCup(c, k);
@@ -1549,7 +1549,7 @@ function renderHall() {
   var wk = st.week || [], wd = st.weekDays || [];
   $('pWeek').innerHTML = wd.map(function (k, i) {
     var ev = wk.filter(function (e) { return e.day === k; });
-    return '<p class="pday' + (k === st.today ? ' today' : '') + '">' + DN[i] + '</p>' + (ev.length ? ev.map(function (e) { return '<div class="pev">' + (e.time ? '<b>' + esc(e.time) + '</b> · ' : '') + esc(e.what) + (e.who && !/^every/i.test(e.who) ? ' <i>(' + esc(e.who) + ')</i>' : '') + '</div>'; }).join('') : '<div class="pev" style="opacity:.55">—</div>');
+    return '<p class="pday' + (k === st.today ? ' today' : '') + '">' + DN[(new Date(k + 'T12:00').getDay() + 6) % 7] + '</p>' + (ev.length ? ev.map(function (e) { return '<div class="pev">' + (e.time ? '<b>' + esc(e.time) + '</b> · ' : '') + esc(e.what) + (e.who && !/^every/i.test(e.who) ? ' <i>(' + esc(e.who) + ')</i>' : '') + '</div>'; }).join('') : '<div class="pev" style="opacity:.55">—</div>');
   }).join('');
   $('deeds').innerHTML = st.deeds.length ? st.deeds.map(function (d) { return '<div class="nrow"><span>' + esc(d.name) + '</span><b>' + d.n + '</b></div>'; }).join('') : '<p class="pbody" style="font-style:italic">Good deeds, Owl Post and jobs done without a reminder will be reported here.</p>';
   var wall = (st.owl && st.owl.wall) || [];
