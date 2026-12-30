@@ -213,6 +213,16 @@ function signal(ac,k,t){
  if(k==='swamp'){tone(ac,t,160,55,.5,'square',.2);hiss(ac,t,900,180,.9,.5);for(let i=0;i<34;i++){const f=90+rnd(i,15)*170;tone(ac,t+.4+i*.11,f,f*2.4,.13,'sine',.35)}}
  if(k==='gate')[659,784,988,1319,988,1568,659,784,988,1319,988,1568].forEach((f,i)=>tone(ac,t+i*.2,f,f,.55,'sine',.2));
 }
+/* Thirty seconds left: a tolling bell and a quickening tick. Time up: door, shop bell and a dark chord. */
+function alarm(ac,k,t){
+ if(k==='warn'){for(let i=0;i<3;i++){tone(ac,t+i*.9,440,436,.85,'sine',.4);tone(ac,t+i*.9,1108,1100,.5,'sine',.12)}for(let i=0;i<12;i++)tone(ac,t+2.7+i*(.3-i*.012),1500,900,.05,'square',.14)}
+ if(k==='here'){hiss(ac,t,500,1400,.9,.35);tone(ac,t,90,220,.9,'sawtooth',.14);for(const d of[1,1.18]){tone(ac,t+d,1568,1560,.6,'sine',.25);tone(ac,t+d,2093,2085,.45,'sine',.14)}
+  tone(ac,t+1.7,110,38,1.2,'sine',.6);tone(ac,t+4,130,45,.35,'sine',.8);hiss(ac,t+4,300,90,.25,.5);for(const f of[110,131,156])tone(ac,t+1.75,f,f*.97,2.4,'sawtooth',.11)}
+}
+let was=0;
+function clockSounds(){const step=elapsed-was,ran=step>0&&step<1.5;
+ if(ran&&!quiet&&audio){if(length>30&&was<length-30&&elapsed>=length-30)alarm(audio,'warn',audio.currentTime+.05);if(was<length&&elapsed>=length)alarm(audio,'here',audio.currentTime+.05)}
+ was=elapsed}
 /* Sound the signal once, at the moment each ambush springs while the clock is running. */
 function listen(h){const k=h.u===null?null:h.k;if(k&&k!==heard&&timer&&!quiet&&audio)signal(audio,k,audio.currentTime+.05);heard=k}
 /* The snowy owl on the chimney: hooting when it gives the signal. */
@@ -222,9 +232,38 @@ function snowy(amount){
  const t=(now*1.3)%1;label('HOO! hoo!',205,62-t*14,34,'#fffbe8');for(const r of[0,.5]){const q=(t+r)%1;g.strokeStyle=`rgba(255,250,225,${1-q})`;g.lineWidth=4;g.beginPath();g.arc(128,92,22+q*46,-.9,.3);g.stroke()}
 }
 /* Smoke from the chimneys that are already puffing in the painting. */
+/* Each path is traced along the smoke already painted on that chimney, so new puffs drift the same way. */
+const PLUMES=[[[815,63],[825,40],[848,27],[863,17],[884,8],[903,-4]],
+ [[989,190],[1011,150],[1018,120],[1004,92],[1021,52],[1043,30],[1054,8]],
+ [[133,492],[128,480],[108,468],[89,458],[73,446],[68,428],[60,410]]];
 function smoke(){
- [[821,66],[988,200],[133,494],[762,32]].forEach(([x,y],n)=>{for(let i=0;i<9;i++){const t=(now*.14+i/9+n*.37)%1,r=5+t*19,px=x+t*46+Math.sin(t*7+now*.8+n)*9*t,py=y-t*92;
-  g.globalAlpha=.8*(1-t)*Math.min(1,t*8);g.fillStyle='#f4f0f6';g.strokeStyle='#8d8499';g.lineWidth=1.5;g.beginPath();g.arc(px,py,r,0,7);g.fill();g.stroke();g.globalAlpha=1}})
+ PLUMES.forEach((path,n)=>{const L=len(path);for(let i=0;i<9;i++){const t=(now*.11+i/9+n*.37)%1,[x,y]=at(path,t*L),r=4+t*13,px=x+Math.sin(t*9+now*.8+n)*4*t;
+  g.globalAlpha=.75*Math.min(1,(1-t)*1.8)*Math.min(1,t*7);g.fillStyle='#e9e2e8';g.strokeStyle='#8d8499';g.lineWidth=1.3;g.beginPath();g.arc(px,y,r,0,7);g.fill();g.stroke();g.globalAlpha=1}})
+}
+/* The shop door: the painted door itself swings in on its right-hand hinge, the Death Eater steps inside, and it shuts. */
+let arrivedAt=null;
+const DOOR={l:1475,r:1537,arch:[[1475,504],[1490,498],[1505,496],[1522,498],[1537,503]],bottom:[649,654]};
+const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+function doorTop(x){const p=DOOR.arch;for(let i=1;i<p.length;i++)if(x<=p[i][0]){const u=(x-p[i-1][0])/(p[i][0]-p[i-1][0]);return lerp(p[i-1][1],p[i][1],u)}return p[p.length-1][1]}
+const doorBottom=x=>lerp(DOOR.bottom[0],DOOR.bottom[1],(x-DOOR.l)/(DOOR.r-DOOR.l));
+function doorway(){g.beginPath();g.moveTo(DOOR.l,doorBottom(DOOR.l));for(const[x,y]of DOOR.arch)g.lineTo(x,y);g.lineTo(DOOR.r,doorBottom(DOOR.r));g.closePath()}
+function door(open){
+ if(open<=0)return;const img=$('mapimg');if(!img.complete)return;const k=img.naturalWidth/1706,W=DOOR.r-DOOR.l,angle=open*1.22;
+ /* inside the shop */
+ g.save();doorway();g.clip();g.fillStyle='#07100a';g.fillRect(DOOR.l,490,W,170);
+ const q=g.createRadialGradient(DOOR.l+18,585,4,DOOR.l+18,585,90);q.addColorStop(0,'rgba(150,255,110,.75)');q.addColorStop(.5,'rgba(60,170,60,.3)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(DOOR.l,490,W,170);
+ g.fillStyle='#020503';for(const y of[545,585])g.fillRect(DOOR.l,y,34,4);for(const[x,y,w,h]of[[1479,532,7,13],[1491,537,9,8],[1480,569,10,16],[1496,574,6,11]])g.fillRect(x,y,w,h);
+ g.fillStyle='rgba(120,200,90,.16)';g.beginPath();g.moveTo(DOOR.l,650);g.lineTo(DOOR.l+14,622);g.lineTo(DOOR.r,625);g.lineTo(DOOR.r,655);g.fill();
+ /* the door, drawn a slice at a time from the painting, narrowing toward the hinge */
+ const wide=Math.cos(angle),depth=Math.sin(angle);
+ for(let i=0;i<W;i++){const sx=DOOR.l+i,far=1-i/W,dx=DOOR.r-(W-i)*wide,top=doorTop(sx),bot=doorBottom(sx),in1=depth*11*far,in2=depth*9*far;
+  g.drawImage(img,sx*k,top*k,k,(bot-top)*k,dx,top+in1,wide+.7,bot-top-in1-in2)}
+ const x0=DOOR.r-W*wide,t0=doorTop(DOOR.l)+depth*11,b0=doorBottom(DOOR.l)-depth*9;
+ const sh=g.createLinearGradient(x0,0,DOOR.r,0);sh.addColorStop(0,`rgba(0,0,0,${.15*depth})`);sh.addColorStop(1,`rgba(0,0,0,${.6*depth})`);g.fillStyle=sh;g.beginPath();g.moveTo(x0,t0);g.lineTo(DOOR.r,doorTop(DOOR.r));g.lineTo(DOOR.r,doorBottom(DOOR.r));g.lineTo(x0,b0);g.fill();
+ g.fillStyle='#8a6a4c';g.fillRect(x0-3.5*depth,t0,3.5*depth,b0-t0);g.strokeStyle='#140a06';g.lineWidth=1.2;g.strokeRect(x0-3.5*depth,t0,3.5*depth,b0-t0);
+ g.restore();
+ /* green light spilling onto the step */
+ g.save();g.globalCompositeOperation='lighter';const s=g.createRadialGradient(1492,660,4,1492,668,60);s.addColorStop(0,`rgba(90,220,80,${.4*open})`);s.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=s;g.beginPath();g.ellipse(1492,668,60,18,0,0,7);g.fill();g.restore()
 }
 /* The clean-up crew seen through the shop windows. */
 const WINDOWS=[[1304,418,106,196],[1580,428,100,200]];
@@ -355,7 +394,7 @@ function secret(k,age){const[x,y]=SPOTS[k],f=Math.max(0,1-age/2.6);
 /* Close-up window for maximize: follows the Death Eater and whatever is happening to him. */
 let cam=null;
 function closeup(p,h){if(!document.body.classList.contains('max'))return;const z=$('zoom'),q=z.getContext('2d'),img=$('mapimg');if(!img.complete)return;
- const W=420,H=315,t=p>=1?[1490,520]:h.u!==null?(h.k==='gate'?[1140,500]:[D[h.k].c[0],D[h.k].c[1]-50]):[h.pos[0],h.pos[1]-40];
+ const W=420,H=315,t=p>=1?[1505,575]:h.u!==null?(h.k==='gate'?[1140,500]:[D[h.k].c[0],D[h.k].c[1]-50]):[h.pos[0],h.pos[1]-40];
  cam=cam?[cam[0]+(t[0]-cam[0])*.08,cam[1]+(t[1]-cam[1])*.08]:t.slice();
  const x=Math.max(0,Math.min(1706-W,cam[0]-W/2)),y=Math.max(0,Math.min(922-H,cam[1]-H/2)),k=img.naturalWidth/1706;
  q.clearRect(0,0,z.width,z.height);q.drawImage(img,x*k,y*k,W*k,H*k,0,0,z.width,z.height);q.drawImage($('c'),x,y,W,H,0,0,z.width,z.height)}
@@ -374,9 +413,13 @@ function frame(ms){
  /* spotlight on the ambush */
  if(h.u!==null){const dim=.45*Math.min(1,h.u*12,(1-h.u)*12),[cx,cy]=kind==='gate'?[1140,540]:[d.c[0],d.c[1]-30],q=g.createRadialGradient(cx,cy,170,cx,cy,460);q.addColorStop(0,'rgba(10,5,20,0)');q.addColorStop(1,`rgba(10,5,20,${dim})`);g.fillStyle=q;g.fillRect(0,0,1706,922)}
  if(h.u!==null&&kind==='swamp')effect(h.u);
- const[x,y]=h.pos,close=p>.85,bob=Math.abs(Math.sin(now*(h.u===null?5:9)))*(h.u===null?6:2),sink=h.u!==null&&kind==='swamp'?30:0;
- if(h.show>0){g.globalAlpha=h.show;if(close)glow(x,y-58,88,'255,40,30',.55+Math.sin(now*9)*.2);g.fillStyle='#00000066';g.beginPath();g.ellipse(x,y+2,24,7,0,0,7);g.fill();
-  if(pin.complete){g.save();g.beginPath();g.rect(x-70,y-150,140,150-sink+6);g.clip();g.drawImage(pin,x-54,y-104-bob+sink*.3,108,108);g.restore()}g.globalAlpha=1}
+ if(p<1)arrivedAt=null;else if(arrivedAt===null)arrivedAt=now;
+ const since=arrivedAt===null?-1:calm?9:now-arrivedAt,enter=ease((since-1.7)/1.4);
+ door(since<0?0:since<3.3?ease((since-.3)/1.2):1-ease((since-3.3)/.8));
+ let[x,y]=h.pos;const close=p>.85,bob=Math.abs(Math.sin(now*(h.u===null?5:9)))*(h.u===null?6:2),sink=h.u!==null&&kind==='swamp'?30:0;
+ x=lerp(x,1502,enter);y=lerp(y,646,enter);
+ if(h.show>0&&enter<1){g.globalAlpha=h.show*(1-ease((enter-.55)/.45));if(close&&!enter)glow(x,y-58,88,'255,40,30',.55+Math.sin(now*9)*.2);g.fillStyle='#00000066';g.beginPath();g.ellipse(x,y+2,24,7,0,0,7);g.fill();
+  if(pin.complete){g.save();g.beginPath();g.rect(x-70,y-150,140,150-sink+6);g.clip();g.drawImage(pin,x-54*(1-enter*.4),y-(104+bob-sink*.3)*(1-enter*.4),108*(1-enter*.4),108*(1-enter*.4));g.restore()}g.globalAlpha=1}
  if(h.u!==null&&kind!=='swamp')effect(h.u);
  /* the DA: in hiding, then up and casting, then gone */
  plan.slice(h.u===null?h.i:h.i+1).forEach((k,n)=>lurk(k,h,h.u===null&&n===0));
@@ -384,7 +427,7 @@ function frame(ms){
  snowy(kind==='owls'&&h.u!==null?Math.min(1,h.u*14,(1-h.u)*8):found.owl?Math.min(1,(performance.now()-found.owl)/200):0);
  if(p>=1){glow(1497,580,220,'255,40,30',.35+Math.sin(now*10)*.15);label("He's here!",1330,300,64,'#ff6a4a')}
  for(const k in found){const age=(performance.now()-found[k])/1000;if(age>2.6)delete found[k];else secret(k,age)}
- listen(h);story(p,h);draw();closeup(p,h);requestAnimationFrame(frame)
+ listen(h);clockSounds();story(p,h);draw();closeup(p,h);requestAnimationFrame(frame)
 }
 function draw(){const left=Math.ceil(length-elapsed);$('clock').textContent=left>0?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):"He's here!";$('seek').value=elapsed;$('play').textContent=timer?'Pause':elapsed>=length?'Play again':elapsed?'Resume':'Start'}
 function stop(){clearInterval(timer);timer=null}
