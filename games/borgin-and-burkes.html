@@ -498,7 +498,7 @@ el('style',`#seek,#fast,footer .demo{display:none}#finish{position:fixed;inset:0
 #done{background:#2e7d4b;border-color:#8fe0aa}footer{gap:6px;padding:5px 2px}footer button{padding:6px 9px;font-size:14px}footer output{font-size:20px;min-width:3.2em}`,document.head);
 
 /* Music: the same original loop the castle's Borgin and Burkes game used. */
-let beat=null,out=null,off=false;try{off=localStorage.getItem('wizGameMusic')==='off'}catch(e){}
+let beat=null,out=null,off=true;try{off=localStorage.getItem('wizGameMusic')!=='on'}catch(e){}
 function note(midi,at,len,wave,vol){const o=audio.createOscillator(),a=audio.createGain();o.type=wave;o.frequency.value=440*Math.pow(2,(midi-69)/12);a.gain.setValueAtTime(.0001,at);a.gain.exponentialRampToValueAtTime(vol,at+.02);a.gain.exponentialRampToValueAtTime(.0001,at+len);o.connect(a).connect(out);o.start(at);o.stop(at+len+.05)}
 function musicStop(){clearInterval(beat);beat=null;if(out){out.disconnect();out=null}}
 function musicStart(){musicStop();if(off)return;wake();if(!audio)return;out=audio.createGain();out.gain.value=.35;out.connect(audio.destination);

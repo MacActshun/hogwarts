@@ -231,8 +231,8 @@ $('mission').innerHTML='Your job: <b></b><br>You have <b>'+MINS+(MINS===1?' minu
 $('clock').textContent=MINS+':00';
 let snd=true;try{snd=localStorage.getItem('wizGameSounds')!=='off'}catch(e){}
 const sfxLabel=()=>$('sfx').innerHTML=snd?'&#128293; Sounds on':'&#128263; Sounds off';sfxLabel();
-let len=600,t0=0,held=0,tick=null,running=false,turned=false,ac=null,out=null,beat=null,off=false;
-try{off=localStorage.getItem('wizGameMusic')==='off'}catch(e){}
+let len=600,t0=0,held=0,tick=null,running=false,turned=false,ac=null,out=null,beat=null,off=true;
+try{off=localStorage.getItem('wizGameMusic')!=='on'}catch(e){}
 const label=()=>$('music').innerHTML=off?'&#128263; Music off':'&#127925; Music on';label();
 function note(m,at,d,w,v){const o=ac.createOscillator(),a=ac.createGain();o.type=w;o.frequency.value=440*Math.pow(2,(m-69)/12);a.gain.setValueAtTime(.0001,at);a.gain.exponentialRampToValueAtTime(v,at+.02);a.gain.exponentialRampToValueAtTime(.0001,at+d);o.connect(a).connect(out);o.start(at);o.stop(at+d+.05)}
 function quietDown(){clearInterval(beat);if(out){out.disconnect();out=null}}

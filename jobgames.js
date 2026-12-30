@@ -281,7 +281,7 @@
     borgin:    [88,  54, MIN, 'triangle', '0 . 0 3 . 2 . . 1 . 1 4 . 3 . .', '6 . 5 . 3 . 4 2 . 1 . . 0 . . .']
   };
   var ac = null, out = null, beat = null, musicId = 'egg';
-  function muted() { try { return localStorage.getItem('wizGameMusic') === 'off'; } catch (e) { return false; } }
+  function muted() { try { return localStorage.getItem('wizGameMusic') !== 'on'; } catch (e) { return true; } }
   function musicLabel() { return muted() ? '🔇 Music off' : '🎵 Music on'; }
   function note(midi, at, len, wave, vol) {
     var o = ac.createOscillator(), g = ac.createGain();
