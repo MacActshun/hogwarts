@@ -38,7 +38,11 @@ function peek(name){const g=hut.querySelector(`[data-eyes="${name}"]`);if(!g||g.
  g.querySelector('.lids').animate([{transform:'scaleY(.05)'},{transform:'scaleY(1)',offset:.14},{transform:'translateX(0) scaleY(1)',offset:.3},{transform:'translateX(-6px) scaleY(1)',offset:.38},{transform:'translateX(7px) scaleY(1)',offset:.56},{transform:'translateX(0) scaleY(1)',offset:.66},{transform:'scaleY(.08)',offset:.71},{transform:'scaleY(1)',offset:.76},{transform:'scaleY(1)',offset:.9},{transform:'scaleY(.05)'}],3600)}
 const peeker=setInterval(()=>{if(!host.isConnected)clearInterval(peeker);else if(!document.hidden)peek(['rafter','nook'][Math.floor(Math.random()*2)])},9000);
 /* The sleeping dog snores now and then. */
-const snorer=setInterval(()=>{if(!host.isConnected)clearInterval(snorer);else if(!document.hidden&&!calm)['z','z','Z'].forEach((z,i)=>{const t=el('text',{x:1330+i*26,y:665-i*18,fill:'#ffe9bd','font-size':34+i*12,'font-weight':800,'font-family':'Georgia'});t.textContent=z;fly(t,[{opacity:0},{opacity:1,offset:.3},{opacity:0,transform:'translate(36px,-90px)'}],2000,i*380)})},11000);
+const zzz=()=>{if(!calm)['z','z','Z'].forEach((z,i)=>{const t=el('text',{x:1330+i*26,y:665-i*18,fill:'#ffe9bd','font-size':34+i*12,'font-weight':800,'font-family':'Georgia'});t.textContent=z;fly(t,[{opacity:0},{opacity:1,offset:.3},{opacity:0,transform:'translate(36px,-90px)'}],2000,i*380)})};
+const snorer=setInterval(()=>{if(!host.isConnected)clearInterval(snorer);else if(!document.hidden)zzz()},11000);
+/* Tap the eyes: they open if they were hiding, and blink hard if they were already looking. */
+function poke(name){const g=hut.querySelector(`[data-eyes="${name}"]`);if(!g)return;if(!g.getAnimations().length)return peek(name);
+ g.querySelector('.lids').animate([1,.08,1,.08,1.35,1].map(y=>({transform:`scaleY(${y})`})),700)}
 /* Sparks shoot from the bottom tip, hit the hearthstone, and kick the umbrella into the air. */
 /* Same look as the wand cursor on the castle site: glowing red-and-gold embers and four-point stars that drift and twinkle. */
 const WAND=['#FF3B2F','#E8433A','#B3262A','#FFC93C','#F6C766','#FFE7A8','#FF8A3D'];
@@ -114,6 +118,9 @@ const acts={
  books:()=>{burst(1030,110,'#ffe58a',22,110,4,60);return move('books',[{transform:'none'},{transform:'translate(-6px,-20px) rotate(-5deg)'},{transform:'translate(3px,0) rotate(2deg)'},{transform:'none'}],900)},
  candle:()=>{rainbowEnd=Date.now()<rainbowEnd?0:Date.now()+60000},
  logs:stash,
+ dog:zzz,
+ rafters:()=>poke('rafter'),
+ fold:()=>poke('nook'),
  umbrella:zap,
  boots:()=>{for(const x of [1300,1400])burst(x,655,'#b98a5a',12,55,6,8)},
  coat:()=>{const g=el('g',{});g.innerHTML=$('cat').innerHTML;fly(g,[{opacity:0,transform:'translateY(45px)'},{opacity:1,transform:'translateY(0)',offset:.15},{opacity:1,offset:.85},{opacity:0,transform:'translateY(45px)'}],2800)},
@@ -122,7 +129,7 @@ const acts={
 /* A little jiggle when the pointer finds one. */
 const wiggling={},jig=[{translate:'0 0'},{translate:'-4px -3px'},{translate:'4px -4px'},{translate:'-3px -2px'},{translate:'2px -1px'},{translate:'0 0'}];
 async function wiggle(id,hot){
- if(calm||busy[id]||wiggling[id])return;wiggling[id]=1;
+ if(calm||busy[id]||wiggling[id]||id==='dog'||id==='rafters'||id==='fold')return;wiggling[id]=1;
  try{
   if(id==='egg')await $('rock').animate(turn([0,-2,2,-1,0]),450).finished;
   else if($('m-'+id)){patch(id,true);await $('m-'+id).animate(jig,450).finished;if(!busy[id])patch(id,false)}
@@ -152,9 +159,14 @@ function blip(id){
   umbrella:()=>{T(0,.45,1600,90,.3,'sawtooth');N(0,.5,'highpass',1800,.9);for(let i=0;i<9;i++)T(.1+i*.07,.12,rnd(1400,3200),rnd(900,1800),.08)},
   boots:()=>{for(const d of[0,.25]){N(d,.16,'lowpass',180,1.6);T(d,.14,120,60,.4)}},
   coat:()=>{T(0,.3,520,900,.16,'triangle');T(.3,.55,900,480,.16,'triangle')},
+  dog:()=>{for(const b of[0,1.7]){for(let i=0;i<14;i++){const v=Math.sin((i+1)/15*Math.PI);N(b+i*.055,.075,'lowpass',260,1.3*v,6);T(b+i*.055,.05,75,62,.22*v,'sawtooth')}T(b+.95,.55,620,430,.05)}},
+  rafters:()=>{for(let i=0;i<3;i++)T(i*.11,.09,1500+i*220,2100+i*220,.12,'triangle')},
+  fold:()=>{for(let i=0;i<3;i++)T(i*.11,.09,1900-i*220,1300-i*220,.12,'triangle')},
   egg:()=>{for(const d of[0,.16,.32]){T(d,.12,240,170,.35);N(d,.04,'bandpass',900,.4,5)}}}[id]||(()=>{}))()
 }
 async function act(id){if(busy[id])return;busy[id]=1;blip(id);try{await acts[id]()}finally{setTimeout(()=>busy[id]=0,id==='coat'?3000:900)}}
+/* Fang and the two pairs of eyes can be tapped too. */
+for(const[id,name,d]of[['fold','Under the blanket','M1545 882L1630 882L1635 925L1540 925Z'],['rafters','Rafters','M1150 20L1300 20L1300 100L1150 110Z'],['dog','Fang','M1215 790L1260 700L1350 650L1440 590L1600 600L1675 690L1650 825L1420 848L1230 835Z']])el('path',{class:'hot','data-id':id,tabindex:0,role:'button','aria-label':name,d},$('hots'));
 for(const h of hut.querySelectorAll('.hot')){h.onpointerenter=()=>wiggle(h.dataset.id,h);h.onclick=()=>act(h.dataset.id);h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(h.dataset.id)}}}
 const cks=[...hut.querySelectorAll('.ck')];let lastShake=0;
 /* Sounds, all made here: the fire crackling, a crack each time the shell splits, and the hatching. */
