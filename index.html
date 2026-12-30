@@ -87,6 +87,10 @@ body.h-hufflepuff .cav{background:#2A2A2A;box-shadow:0 0 0 .3cqw #E0B12E,0 0 3cq
 .selbar{position:sticky;bottom:8px;z-index:5;display:flex;gap:8px;margin-top:10px;padding:8px;border-radius:12px;background:#120E22;border:2px solid #F6C766}
 .selbar .main{flex:1}
 .pend{flex-wrap:wrap}
+.gpicks{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.pb.gp{display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:left;opacity:.6;background:#1B1638;color:#B9AFD0}
+.pb.gp small{font-size:11px;font-weight:900}
+.pb.gp.on{opacity:1;background:#1F5C49;border-color:#3FB59A;color:#E9FFF5}
 .pend.saving,.fix.saving{opacity:.75}
 .saving button,.saving input{pointer-events:none;opacity:.35}
 .gtbox{width:100%;box-sizing:border-box;margin:4px 0 10px;padding:4px 12px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid #3A3168}
@@ -1049,7 +1053,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-30-1310a';
+var APP_VER = '2026-12-30-1400a';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1800,6 +1804,17 @@ function paintCounts() {
   var i = tab.querySelector('i'); if (!n && !runs) { if (i) i.remove(); return; }
   if (!i) { i = document.createElement('i'); tab.appendChild(i); } i.textContent = n || '⏳';
 }
+/* Which minigames each person can play. Picks win over the unlock-by-winning rule. */
+var GIDS = ['egg', 'borgin', 'cloak', 'howler', 'mandrake', 'fluffy', 'knightbus', 'gringotts', 'burrow', 'lake'];
+function gamesOn(b) {
+  var t = ((P.data && P.data.timers) || {})[b] || {}, all = String((P.data || {}).timerAll || '').split(',').map(function (x) { return x.trim(); }).indexOf(b) >= 0;
+  if (t.picks && t.picks.length) return t.picks.slice();
+  return all || (t.need != null && t.need <= 0) ? GIDS.slice() : (t.open || ['egg']).slice();
+}
+function saveGames(b, list, msg) {
+  var t = P.data.timers = P.data.timers || {}; t[b] = t[b] || {}; t[b].picks = list.length ? list : null;
+  pbg('setGamePicks', [b, list.join(',')], msg, function () { var y = window.scrollY; renderOffice(P.data); window.scrollTo(0, y); });
+}
 /* Pick first, then Submit: taps only mark a choice; nothing is saved until Submit. */
 function selBtn(k, act, label, cls, title) {
   var x = (P.sel || {})[k], on = !!x && (act === 'star' ? x.star : x.act === act);
@@ -2009,7 +2024,7 @@ var OFFICE_HELP = {
   trygames: ['Lets Mom or Dad play every game to see how it works, including ones still locked for the boys.', 'Nothing. Test play never checks off a job, gives points, counts toward a win streak or changes a high score.', 'Tap a game. In the job games, you can tap "Whole job done!" any time to see the ending.'],
   hcustom: ['Gives or takes any number of points from any house, for any reason.', 'The points and your reason show in the House Cup and Recent points.', 'Pick the house, Give or Take, tap or type the points, type why, then tap the button.'],
   jobsOld: ['Shows each kid\'s jobs for today, the same list he sees on his Chromebook.', '✓ Done checks it off and approves it. ⭐ No reminder does the same and adds the +5 bonus. Points go to Gryffindor right away.', 'Pick the kid, then tap. ⏳ OK it means he already checked it off and it\'s waiting for you. Mark all done finishes his whole list.'],
-  timers: ['Big jobs (rooms, loft, living room, table, dishwasher, stairs, bathroom, laundry) get a ⏳ Begin button with a story game and a countdown.', 'Finish before the timer ends: +5 Beat the Clock, waiting for your OK like the job. Win the same game enough times in a row to unlock the next one.', 'Use − and ＋ for minutes and wins needed. Extra time gives a kid more minutes on every job. Unlock all games skips the unlocking for that kid.'],
+  timers: ['Big jobs (rooms, loft, living room, table, dishwasher, stairs, bathroom, laundry) get a ⏳ Begin button with a story game and a countdown.', 'Finish before the timer ends: +5 Beat the Clock, waiting for your OK like the job. Win the same game enough times in a row to unlock the next one.', 'Use − and ＋ for minutes and wins needed. Extra time gives a kid more minutes on every job. Tap a game to switch it on or off for that person. All on opens everything; Unlock by winning goes back to earning them.'],
   energy: ['Gives Dad\'s or Mom\'s house points when the boys\' choices cost you time and energy.', 'The points and the reason show in the House Cup and Recent points, so it\'s clear you earned them.', 'Pick who, how many points and why. Optionally pick which boy, and give him a no-points energy-back job.'],
   owlpost: ['Shows every Owl Post letter the family sends, with what they wrote.', 'Letters pop up on the person\'s castle page and stay in Owlery › Letters for you.', 'Just read. Readers type real letters; Ethan and Jack tap pictures of what someone did.'],
   moments: ['Logs a real moment toward a badge quest (Neville\'s Remembrall for resilience, Dobby\'s Sock for kindness), and checks moments the brothers spotted.', 'Each moment becomes a line on his story scroll in Profile › Badge quests, and his sword or sock fills in. When he reaches a level, it waits here for the Feast.', 'Pick the boy, the badge and the move, type one line about what happened, and tap Log it. Use the "Say it like this" words out loud. At the Sunday Feast, read his scroll aloud and tap Award it.'],
@@ -2244,14 +2259,16 @@ function renderOffice(p) {
     + '<div class="prow" style="flex-wrap:wrap;border:1px dashed #3FB59A"><b>Slytherin · secret</b><span style="font-weight:900">' + house('Slytherin') + '</span><div style="display:flex;gap:6px;width:100%"><button class="pb sly" data-h="Slytherin" data-p="-5">−5</button><button class="pb sly" data-h="Slytherin" data-p="5">+5</button><button class="pb sly" data-h="Slytherin" data-p="10">+10</button><button class="pb sly" data-h="Slytherin" data-p="25">+25</button>' + gtOpen('Slytherin') + '</div>' + gtFor('Slytherin') + '<div style="display:flex;align-items:center;gap:6px;width:100%;margin-top:6px;flex-wrap:wrap"><span style="font-size:13px;color:#9FD8B8">Every evening at 8 PM, Slytherin sneaks in</span><button class="pb mini" data-slyd="-5" aria-label="5 fewer each evening">−</button><b id="slyDailyN" style="min-width:34px;text-align:center;font-size:16px">' + (p.slyDaily || 0) + '</b><button class="pb mini" data-slyd="5" aria-label="5 more each evening">+</button><span style="font-size:13px;color:#9FD8B8">points' + (p.slyDaily ? '' : ' (off)') + '</span>' + (p.slyDaily ? '<button class="pb mini" data-slyd="off">Turn off</button>' : '') + '</div></div></div>';
   /* Job timers: how long, extra time per kid, and how many wins in a row unlock the next game */
   var TG = ['Dragon Egg', 'Borgin and Burkes', 'Invisibility Cloak', 'Howler', 'Mandrakes', "Fluffy's Lullaby", 'Knight Bus', 'Gringotts Cart', 'The Burrow', 'Second Task'];
-  var tms = p.timers || {}, tAny = tms[boys[0]] || {}, tAll = String(p.timerAll || '').split(',').map(function (x) { return x.trim(); }).filter(String);
+  var tms = p.timers || {}, tAny = tms[boys[0]] || {};
   h += '<div class="pp"><h2>Job Minigames</h2><p class="note">Big jobs get a ⏳ Begin button and a story game. Finish before time runs out for +5 Beat the Clock. Each kid has one ⏳ Time-Turner (+5 min) per job. Set a single job\'s time in the Sheet\'s Everyday Duties tab, column G (0 = no timer), and its helper steps in column H.</p>'
     + '<div class="fix"><div><b>Minutes for each job</b><span>Every timed job uses this unless column G says otherwise.</span></div><div style="display:flex;gap:6px;align-items:center"><button class="pb mini" data-tset="Timer minutes" data-tv="' + Math.max(1, (tAny.mins || 10) - 1) + '">−</button><b style="min-width:2.2em;text-align:center;font-size:20px">' + (tAny.mins || 10) + '</b><button class="pb mini" data-tset="Timer minutes" data-tv="' + ((tAny.mins || 10) + 1) + '">＋</button></div></div>'
     + '<div class="fix"><div><b>Wins in a row to unlock the next game</b><span>0 = every game open from the start.</span></div><div style="display:flex;gap:6px;align-items:center"><button class="pb mini" data-tset="Wins in a row to unlock a game" data-tv="' + Math.max(0, (tAny.need == null ? 3 : tAny.need) - 1) + '">−</button><b style="min-width:2.2em;text-align:center;font-size:20px">' + (tAny.need == null ? 3 : tAny.need) + '</b><button class="pb mini" data-tset="Wins in a row to unlock a game" data-tv="' + ((tAny.need == null ? 3 : tAny.need) + 1) + '">＋</button></div></div>'
-    + boys.map(function (b) { var t = tms[b] || {}, m = t.mult || 1, op = (t.open || ['egg']).length, all = tAll.indexOf(b) >= 0;
-      return '<div class="fix col"><div><b>' + esc(b) + '</b><span>' + op + ' of 10 games open · next: ' + (op < 10 ? esc(TG[op]) : 'all open!') + '</span></div>'
+    + boys.map(function (b) { var t = tms[b] || {}, m = t.mult || 1, picked = !!(t.picks && t.picks.length), on = gamesOn(b);
+      return '<div class="fix col"><div><b>' + esc(b) + '</b><span>' + on.length + ' of 10 games on · ' + (picked ? 'you choose them' : 'they unlock by winning') + '</span></div>'
+        + '<div class="gpicks">' + GIDS.map(function (id, n) { var is = on.indexOf(id) >= 0; return '<button class="pb mini gp' + (is ? ' on' : '') + '" data-gpick="' + id + '" data-gboy="' + esc(b) + '" aria-pressed="' + is + '">' + esc(TG[n]) + '<small>' + (is ? 'ON' : 'OFF') + '</small></button>'; }).join('') + '</div>'
+        + '<div class="chips"><button class="pb mini" data-gall="' + esc(b) + '">All on</button><button class="pb mini' + (picked ? '' : ' on') + '" data-gwin="' + esc(b) + '">Unlock by winning</button></div>'
         + '<div class="chips"><span style="align-self:center;font-size:13px;color:#CFC3E0">Extra time</span>' + [1, 1.25, 1.5, 2].map(function (x) { return '<button class="pb mini' + (m === x ? ' on' : '') + '" data-tset="Timer extra time: ' + esc(b) + '" data-tv="' + x + '">' + x + '×</button>'; }).join('')
-        + '<button class="pb mini' + (all ? ' on' : '') + '" data-tall="' + esc(b) + '">' + (all ? '🔓 All games open' : '🔒 Unlock all games') + '</button></div></div>';
+        + '</div></div>';
     }).join('') + '</div>';
   var WN = WMETA.map(function (m) { return m[1]; });
   h += '<div class="pp"><h2>The Wand Shop <span style="font-size:13px;color:#9FD8B8;font-family:Nunito">· secret</span></h2><p class="note">Each boy taps up to three favorite wands. Pick the one that will choose him. Every other wand fizzles until he picks up yours.</p>'
@@ -2473,6 +2490,9 @@ $('office').addEventListener('click', function (e) {
     if (from) pbg('takePoints', [from, gp, gy], msg, function () { bumpHouse('Gryffindor', -gp); });
   }
   else if (t.dataset.tset) { pbg('saveSetting', [t.dataset.tset, t.dataset.tv], 'Saved'); }
+  else if (t.dataset.gpick) { var gb = t.dataset.gboy, gl = gamesOn(gb), gi = gl.indexOf(t.dataset.gpick); if (gi >= 0) { if (gl.length === 1) { ptoast('Leave at least one game on', true); return; } gl.splice(gi, 1); } else gl.push(t.dataset.gpick); saveGames(gb, GIDS.filter(function (id) { return gl.indexOf(id) >= 0; }), 'Saved ' + gb + '\'s games'); }
+  else if (t.dataset.gall) { saveGames(t.dataset.gall, GIDS.slice(), 'All games on for ' + t.dataset.gall); }
+  else if (t.dataset.gwin) { var wb = t.dataset.gwin, wa = String(P.data.timerAll || '').split(',').map(function (x) { return x.trim(); }).filter(String); if (wa.indexOf(wb) >= 0) { wa.splice(wa.indexOf(wb), 1); P.data.timerAll = wa.join(', '); pbg('saveSetting', ['Timer: all games unlocked for', P.data.timerAll], null); } saveGames(wb, [], wb + ' now unlocks games by winning'); }
   else if (t.dataset.tall) { var ta = String(P.data.timerAll || '').split(',').map(function (x) { return x.trim(); }).filter(String), tb = t.dataset.tall, ti = ta.indexOf(tb); if (ti >= 0) ta.splice(ti, 1); else ta.push(tb); P.data.timerAll = ta.join(', '); pbg('saveSetting', ['Timer: all games unlocked for', ta.join(', ')], ti >= 0 ? 'Games locked again for ' + tb : 'All games open for ' + tb); }
   else if (t.dataset.hch) { P.hcHouse = t.dataset.hch; renderOffice(P.data); }
   else if (t.dataset.hcm) { P.hcMode = t.dataset.hcm; renderOffice(P.data); }

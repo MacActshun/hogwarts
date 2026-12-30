@@ -319,6 +319,8 @@
 
   /* Unlock order is the order of GAMES above. A game a boy has already played stays open, and "unlock all" opens everything. */
   function openGames(info, need, best) {
+    var picks = GAMES.map(function (g) { return g.id; }).filter(function (id) { return (info.picks || []).indexOf(id) >= 0; });
+    if (picks.length) return picks; /* a parent chose these one by one */
     var all = (info.open || []).length >= GAMES.length || need <= 0, chain = true;
     return GAMES.filter(function (g, i) { if (i) chain = chain && (best[GAMES[i - 1].id] || 0) >= need; return all || chain || best[g.id] > 0; }).map(function (g) { return g.id; });
   }
@@ -328,7 +330,7 @@
     GAMES.forEach(function (g, i) {
       var ok = open.indexOf(g.id) >= 0, prev = GAMES[i - 1];
       h += '<button class="pk' + (ok ? '' : ' lock') + '" data-pick="' + g.id + '"' + (ok ? '' : ' aria-disabled="true"') + '>' + g.em + ' ' + g.name
-        + (ok ? (need > 0 && best[g.id] ? '<small>Best: ' + best[g.id] + ' in a row</small>' : '') : '<small>🔒 Win ' + prev.name + ' ' + need + ' times in a row (' + Math.min(need, (info.cur || {})[prev.id] || 0) + '/' + need + ')</small>') + '</button>';
+        + (ok ? (need > 0 && best[g.id] ? '<small>Best: ' + best[g.id] + ' in a row</small>' : '') : info.picks && info.picks.length ? '<small>🔒 Locked</small>' : '<small>🔒 Win ' + prev.name + ' ' + need + ' times in a row (' + Math.min(need, (info.cur || {})[prev.id] || 0) + '/' + need + ')</small>') + '</button>';
     });
     h += '</div><div class="btns"><button class="go" data-pick="__rand">🎲 Surprise me</button><button data-x="1" data-castle="1">🏰 Back to the castle</button></div></div>';
     el.innerHTML = h; el.classList.add('on');
