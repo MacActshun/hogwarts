@@ -219,6 +219,13 @@ function alarm(ac,k,t){
  if(k==='here'){hiss(ac,t,500,1400,.9,.35);tone(ac,t,90,220,.9,'sawtooth',.14);for(const d of[1,1.18]){tone(ac,t+d,1568,1560,.6,'sine',.25);tone(ac,t+d,2093,2085,.45,'sine',.14)}
   tone(ac,t+1.7,110,38,1.2,'sine',.6);tone(ac,t+4,130,45,.35,'sine',.8);hiss(ac,t+4,300,90,.25,.5);for(const f of[110,131,156])tone(ac,t+1.75,f,f*.97,2.4,'sawtooth',.11)}
 }
+/* A soft murmur, like someone talking, when new words show up. The Death Eater sounds lower. */
+function talk(who,text){if(quiet||!timer||!audio)return;const t=audio.currentTime+.06,base=/eater/i.test(who)?105:190,n=Math.max(4,Math.min(9,Math.round(text.length/9)));
+ for(let i=0,at=t;i<n;i++){const o=audio.createOscillator(),f=audio.createBiquadFilter(),g=audio.createGain(),len=.06+Math.random()*.05,pitch=base*(.85+Math.random()*.4);
+  o.type='sawtooth';o.frequency.setValueAtTime(pitch,at);o.frequency.linearRampToValueAtTime(pitch*(.9+Math.random()*.2),at+len);
+  f.type='bandpass';f.Q.value=4;f.frequency.value=[500,700,900,1150][Math.random()*4|0];
+  g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.09,at+.015);g.gain.exponentialRampToValueAtTime(.0001,at+len);
+  o.connect(f).connect(g).connect(audio.destination);o.start(at);o.stop(at+len+.02);at+=len+.025+(Math.random()<.2?.09:0)}}
 let was=0;
 function clockSounds(){const step=elapsed-was,ran=step>0&&step<1.5;
  if(ran&&!quiet&&audio){if(length>30&&was<length-30&&elapsed>=length-30)alarm(audio,'warn',audio.currentTime+.05);if(was<length&&elapsed>=length)alarm(audio,'here',audio.currentTime+.05)}
@@ -372,7 +379,7 @@ function story(p,h){
  else if(h.u!==null){[who,text]=d.story[Math.min(3,Math.floor(h.u*4))]}
  else if(h.after){who='DA lookout';text=p>.85?'He is almost at the door! Look high, look low, look under things!':'He is walking again. Keep going!'}
  else{who='DA lookout';text=d.d-h.dist<230?'Here he comes. Wands ready...':h.i?'That bought you time! Our second team is waiting by '+d.place+'.':'We are hiding by '+d.place+' and '+D[plan[1]].place+'. Keep cleaning!'}
- const key=who+text;if(key!==storyKey){storyKey=key;storyAt=performance.now();box.querySelector('b').textContent=who;box.classList.remove('pop');void box.offsetWidth;box.classList.add('pop')}
+ const key=who+text;if(key!==storyKey){storyKey=key;storyAt=performance.now();talk(who,text);box.querySelector('b').textContent=who;box.classList.remove('pop');void box.offsetWidth;box.classList.add('pop')}
  box.querySelector('p').textContent=calm?text:text.slice(0,Math.floor((performance.now()-storyAt)/28));
  box.classList.toggle('top',(h.u!==null?d.c[1]:h.pos[1])>520);box.classList.toggle('big',h.u!==null)
 }
