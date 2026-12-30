@@ -192,7 +192,7 @@ const cks=[...hut.querySelectorAll('.ck')];let lastShake=0;
 let ac=null,master=null,noise=null,popper=null,cracked=0;
 function burstNoise(at,len,type,freq,vol,q,out){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type=type;f.frequency.value=freq;f.Q.value=q||1;
  g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+Math.min(.008,len/4));g.gain.exponentialRampToValueAtTime(.0001,at+len);s.connect(f).connect(g).connect(out||master);s.start(at,Math.random()*1.5,len+.02)}
-function crackle(){burstNoise(ac.currentTime+.01,rnd(.008,.035),'highpass',rnd(900,3500),rnd(.05,.3));popper=setTimeout(crackle,Math.random()<.3?rnd(15,60):rnd(80,380))}
+function crackle(){burstNoise(ac.currentTime+.01,rnd(.008,.035),'highpass',rnd(900,3500),rnd(.03,.16));popper=setTimeout(crackle,Math.random()<.15?rnd(40,110):rnd(350,1400))}
 function crack(){const t=ac.currentTime+.02;[0,.05,.085,.15].forEach((d,i)=>burstNoise(t+d,i?.04:.09,'bandpass',rnd(1600,3200),i?.6:1.1,2.5));burstNoise(t,.16,'lowpass',260,.9)}
 function chirp(at,len,from,to,vol){const o=ac.createOscillator(),g=ac.createGain(),v=ac.createOscillator(),d=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(from,at);o.frequency.exponentialRampToValueAtTime(to,at+len);
  v.frequency.value=22;d.gain.value=from*.07;v.connect(d).connect(o.frequency);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+.05);g.gain.exponentialRampToValueAtTime(.0001,at+len);o.connect(g).connect(master);o.start(at);v.start(at);o.stop(at+len);v.stop(at+len)}
