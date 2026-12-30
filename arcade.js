@@ -315,7 +315,7 @@
   }
   function build() {
     root = document.createElement('div'); root.id = 'arcade';
-    root.innerHTML = '<div class="arc-box"><div class="arc-top"><span id="arcTitle"></span><span id="arcWho"></span><button id="arcX" aria-label="Close the game">✕</button></div><canvas id="arcCv" width="' + W + '" height="' + H + '"></canvas><div class="arc-foot" id="arcFoot"></div></div>';
+    root.innerHTML = '<div class="arc-box"><div class="arc-top"><span id="arcTitle"></span><span id="arcWho"></span><button id="arcX" data-castle="1">🏰 Back to the castle</button></div><canvas id="arcCv" width="' + W + '" height="' + H + '"></canvas><div class="arc-foot" id="arcFoot"></div></div>';
     document.body.appendChild(root);
     var st = document.createElement('style');
     st.textContent = '#arcade{position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;background:rgba(10,8,20,.82)}#arcade.on{display:flex}'

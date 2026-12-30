@@ -915,6 +915,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 
   <!-- WIZARD DUEL -->
   <div class="modal" id="duel"><div class="duelbox">
+    <button class="btn" data-close="duel" data-castle="1" style="align-self:flex-end">🏰 Back to the castle</button>
     <p id="duelTop" class="cat" style="margin:0;color:#CFC3E0"></p>
     <div class="glass"><div id="duelSand"></div></div>
     <h2 id="duelQ"></h2>
@@ -1030,7 +1031,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 
 <!-- HEADMASTER'S OFFICE (parents) -->
 <div id="parent">
-  <div style="display:flex;justify-content:space-between;align-items:center"><h1>Headmaster's Office</h1><a href="#" id="toCastle" style="color:#F6DDA4;font-weight:800">Castle ›</a></div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><h1>Headmaster's Office</h1><a href="#" id="toCastle" style="color:#2A170C;background:#F6C766;border-radius:12px;padding:10px 16px;font-weight:900;text-decoration:none;white-space:nowrap">🏰 Back to the castle</a></div>
   <p style="margin:0;color:#CFC3E0">For Dad &amp; Mom only</p>
   <div id="pinWait" class="pp" style="display:none"><h2>Opening the office…</h2><p class="note">The owls are fetching today's news.</p></div><div id="pinBox" class="pp"><h2>Enter your PIN</h2><input id="pinIn" class="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><div style="height:10px"></div><button class="pb main" id="pinGo">Open</button><p id="pinErr" style="color:#FF9C9C;font-weight:800"></p></div>
   <div id="office" style="display:none"></div>
@@ -1040,7 +1041,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-29-1900a';
+var APP_VER = '2026-12-29-1930a';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1282,6 +1283,11 @@ function openArcade(kind, test) {
   if (window.HogArcade) { HogArcade.open(kind, test); return; }
   var sc = document.createElement('script'); sc.src = 'arcade.js?v=' + APP_VER; sc.onload = function () { if (window.HogArcade) HogArcade.open(kind, test); }; document.head.appendChild(sc);
 }
+/* Every game has a "Back to the castle" button. The game closes itself first, then this goes home. */
+document.addEventListener('click', function (e) {
+  if (!e.target.closest || !(e.target.closest('[data-castle]') || (e.composedPath()[0].closest && e.composedPath()[0].closest('[data-castle]')))) return;
+  setTimeout(function () { if ($('parent').classList.contains('on')) $('toCastle').click(); else if (window.S && S.st) show('home'); }, 0);
+}, true);
 /* Parent test play. Nothing here calls the Sheet: no check-offs, points, streaks or high scores. */
 function tryGame(kind, lvl) {
   if (kind === 'dash' || kind === 'chase') return openArcade(kind, true);
@@ -3071,13 +3077,13 @@ function endDuel(win) {
   $('duelAns').style.display = 'none'; $('duelQ').textContent = win ? myHouse() + ' wins!' : 'Slytherin wins this time…';
   $('duelTop').textContent = win ? 'You answered all ' + d.total + ' before the sand ran out!' : 'You answered ' + d.n + ' of ' + d.total + '. Practice and try again!';
   if (d.test) {
-    $('duelEnd').innerHTML = '<p style="margin:0;font-size:1.3cqw">Practice run: nothing was saved.</p><div style="display:flex;gap:.8cqw"><button class="btn" data-duelagain="1">Duel again</button><button class="btn" data-close="duel">Close</button></div>';
+    $('duelEnd').innerHTML = '<p style="margin:0;font-size:1.3cqw">Practice run: nothing was saved.</p><div style="display:flex;gap:.8cqw"><button class="btn" data-duelagain="1">Duel again</button><button class="btn" data-close="duel" data-castle="1">🏰 Back to the castle</button></div>';
     $('duelEnd').style.display = 'flex';
     return;
   }
   var already = S.st.duelDone;
   $('duelEnd').innerHTML = (win ? '<p style="margin:0;font-size:1.3cqw">' + (already ? 'You already earned today\'s duel points. Great practice!' : (S.st.auto ? '+10 for ' + myHouse() + '!' : '+10 for ' + myHouse() + ' once Dad or Mom OK it.')) + '</p>' : '')
-    + '<div style="display:flex;gap:.8cqw"><button class="btn" data-duelagain="1">Duel again</button><button class="btn" data-close="duel">Close</button></div>';
+    + '<div style="display:flex;gap:.8cqw"><button class="btn" data-duelagain="1">Duel again</button><button class="btn" data-close="duel" data-castle="1">🏰 Back to the castle</button></div>';
   $('duelEnd').style.display = 'flex';
   if (win) { burstAt($('duelQ')); if (!already) run('duelWin', [S.boy, 10], function (st) { S.st = st; render(); }); }
 }

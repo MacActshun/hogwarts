@@ -238,12 +238,16 @@
   };
 
   /* The Dragon Egg has its own painted scene (egg.js). Until it arrives, or if it can't, the simple drawing shows. */
-  (function () { var sc = document.createElement('script'); sc.src = 'egg.js' + (document.currentScript ? (document.currentScript.src.match(/\?.*$/) || [''])[0] : ''); document.head.appendChild(sc); })();
+  (function () { var sc = document.createElement('script'); var v = document.currentScript ? (document.currentScript.src.match(/\?.*$/) || [''])[0] : ''; sc.src = 'egg.js' + v; document.head.appendChild(sc); var sc2 = document.createElement('script'); sc2.src = 'scenes.js' + v; document.head.appendChild(sc2); })();
   function paint(g, p) {
     var box = $('.scene'); if (!box) return;
     if (g.id === 'egg' && window.EggScene) {
       if (!box._egg) { var d = document.createElement('div'); d.className = 'scene'; d.setAttribute('role', 'img'); d.setAttribute('aria-label', g.name); box.parentNode.replaceChild(d, box); d._egg = window.EggScene.mount(d); box = d; }
       box._egg.set(p);
+    } else if (window.JobScenes && window.JobScenes[g.id]) {
+      var sc = window.JobScenes[g.id];
+      if (!box._live) { box.innerHTML = window.JobScenes._.BASE + sc.back() + '<g></g>'; box._live = box.lastChild; }
+      box._live.innerHTML = sc.live(p, T);
     } else box.innerHTML = (SCENES[g.id] || SCENES.egg)(p);
   }
 
@@ -320,7 +324,7 @@
       h += '<button class="pk' + (ok ? '' : ' lock') + '" data-pick="' + g.id + '"' + (ok ? '' : ' aria-disabled="true"') + '>' + g.em + ' ' + g.name
         + (ok ? (need > 0 && best[g.id] ? '<small>Best: ' + best[g.id] + ' in a row</small>' : '') : '<small>🔒 Win ' + prev.name + ' ' + need + ' times in a row (' + Math.min(need, (info.cur || {})[prev.id] || 0) + '/' + need + ')</small>') + '</button>';
     });
-    h += '</div><div class="btns"><button class="go" data-pick="__rand">🎲 Surprise me</button><button data-x="1">✕ Not now</button></div></div>';
+    h += '</div><div class="btns"><button class="go" data-pick="__rand">🎲 Surprise me</button><button data-x="1" data-castle="1">🏰 Back to the castle</button></div></div>';
     el.innerHTML = h; el.classList.add('on');
     el.onclick = function (e) {
       var b = e.target.closest('button'); if (!b) return;
@@ -338,10 +342,11 @@
       + '<h3 style="margin:12px 0 6px;color:#F6C766;font-size:20px">📜 How to play</h3><ol class="rl">' + g.rules.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ol>'
       + '<div class="bonusbox">🎁 <b>' + esc(g.bonus.name) + ' bonus:</b> ' + esc(g.bonus.q.replace(/^Did you /, 'If you ').replace(/\?$/, '')) + ', you can claim <b>+' + g.bonus.pts + ' more</b> at the end. Mom or Dad will check.</div>'
       + '<p class="story">' + opts.mins + ' minutes · one ⏳ Time-Turner (+5 min) if you need it · tap each step when you finish it.</p>'
-      + '<div class="btns"><button class="go" data-go="1">▶ Start the timer!</button><button data-back="1">↩ Pick a different game</button></div></div>';
+      + '<div class="btns"><button class="go" data-go="1">▶ Start the timer!</button><button data-back="1">↩ Pick a different game</button><button data-x="1" data-castle="1">🏰 Back to the castle</button></div></div>';
     paint(g, 0);
     say('Your job: ' + item.label + '. ' + g.name + '. ' + g.intro + ' Here is the rule. ' + g.rule + ' ' + g.why);
-    el.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.go) { try { speechSynthesis.cancel(); } catch (x) {} play(item, opts, g); } else if (b.dataset.back) picker(item, opts); };
+    el.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.x) return close();
+      if (b.dataset.go) { try { speechSynthesis.cancel(); } catch (x) {} play(item, opts, g); } else if (b.dataset.back) picker(item, opts); };
   }
 
   function play(item, opts, g) {
@@ -355,10 +360,10 @@
       + '<div class="btns"></div></div>';
     playButtons(); bindPlay(); drawSteps(); musicStart(g.id);
     say('Go! First: ' + steps[0]);
-    clearInterval(tick); tick = setInterval(frame, 250); frame();
+    clearInterval(tick); tick = setInterval(frame, 80); frame();
   }
   function jobTop(item) { return '<div class="jobtop"><span>YOUR JOB</span><b>' + esc(item.label) + '</b></div>'; }
-  function playButtons() { el.querySelector('.btns').innerHTML = '<button class="go" data-done="1">✓ Whole job done!</button><button class="tt" data-tt="1" title="Turn time back 5 minutes (once)"' + (st.turned ? ' disabled' : '') + '>⏳ Time-Turner +5 min</button><button data-stop="1">✕ Stop</button>'; }
+  function playButtons() { el.querySelector('.btns').innerHTML = '<button class="go" data-done="1">✓ Whole job done!</button><button class="tt" data-tt="1" title="Turn time back 5 minutes (once)"' + (st.turned ? ' disabled' : '') + '>⏳ Time-Turner +5 min</button><button data-stop="1">✕ Stop</button><button data-leave="1" data-castle="1">🏰 Back to the castle</button>'; }
   function drawSteps() {
     var next = -1;
     el.querySelectorAll('.st').forEach(function (b) { var i = +b.dataset.i, done = st.ticked[i]; if (!done && next < 0) next = i; b.classList.toggle('past', !!done); b.querySelector('.bx').textContent = done ? '✓' : ''; });
@@ -376,13 +381,14 @@
       else if (b.dataset.music) { try { localStorage.setItem('wizGameMusic', muted() ? 'on' : 'off'); } catch (x) {} b.textContent = musicLabel(); if (muted()) musicStop(); else musicStart(musicId); }
       else if (b.dataset.tt && !st.turned) { st.turned = true; st.dur += 300; b.disabled = true; st.over = false; $('.msg').textContent = 'You turned the Time-Turner. 5 more minutes!'; say('You turned the Time-Turner. Five more minutes!'); }
       else if (b.dataset.done) askBonus();
+      else if (b.dataset.leave) close();
       else if (b.dataset.stop) { if (Date.now() - st.t0 > 60000) report('late'); close(); }
     };
   }
   function resume() {
     clearTimeout(st.sendT); st.sent = false; st.over = st.dur - (Date.now() - st.t0) / 1000 <= 0;
     $('.msg').textContent = 'Okay! The clock is still running. Keep going!'; say('Okay, keep going! The clock is still running.');
-    playButtons(); bindPlay(); musicStart(st.g.id); clearInterval(tick); tick = setInterval(frame, 250); frame();
+    playButtons(); bindPlay(); musicStart(st.g.id); clearInterval(tick); tick = setInterval(frame, 80); frame();
   }
   function frame() {
     if (!st) return; T = (Date.now() - st.t0) / 1000;
@@ -407,7 +413,7 @@
     function send() { if (st && !st.sent) { st.sent = true; clearTimeout(st.sendT); report(result, bonus); } }
     st.sendT = setTimeout(send, 15000);
     paint(st.g, win ? Math.min(.98, (Date.now() - st.t0) / 1000 / st.dur) : 1);
-    el.querySelector('.btns').innerHTML = '<button class="go" data-x="1">Hooray! 🎉</button><button data-undo="1">↩ Undo, I\'m not done</button>';
+    el.querySelector('.btns').innerHTML = '<button class="go" data-x="1">Hooray! 🎉</button><button data-undo="1">↩ Undo, I\'m not done</button><button data-x="1" data-castle="1">🏰 Back to the castle</button>';
     if (st.opts.test) { $('.msg').textContent = (win ? '🎉 ' + st.g.win : '✓ Time ran out.') + ' Practice run: nothing was saved.'; say('Practice run.'); el.onclick = function (e) { if (e.target.closest('[data-undo]')) { if (!st.sent) resume(); return; } if (e.target.closest('[data-x]')) { send(); close(); } }; return; }
     var extra = claimed ? ' 🎁 +5 ' + st.g.bonus.name + ' sent too!' : '';
     $('.msg').textContent = (win ? '🎉 ' + st.g.win + ' +5 Beat the Clock!' : '✓ Job done! Next time, try to beat the clock!') + extra + ' Mom or Dad will check it.';
