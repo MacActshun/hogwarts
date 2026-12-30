@@ -237,8 +237,19 @@
     }
   };
 
+  /* The Dragon Egg has its own painted scene (egg.js). Until it arrives, or if it can't, the simple drawing shows. */
+  (function () { var sc = document.createElement('script'); sc.src = 'egg.js' + (document.currentScript ? (document.currentScript.src.match(/\?.*$/) || [''])[0] : ''); document.head.appendChild(sc); })();
+  function paint(g, p) {
+    var box = $('.scene'); if (!box) return;
+    if (g.id === 'egg' && window.EggScene) {
+      if (!box._egg) { var d = document.createElement('div'); d.className = 'scene'; d.setAttribute('role', 'img'); d.setAttribute('aria-label', g.name); box.parentNode.replaceChild(d, box); d._egg = window.EggScene.mount(d); box = d; }
+      box._egg.set(p);
+    } else box.innerHTML = (SCENES[g.id] || SCENES.egg)(p);
+  }
+
   /* ---------- overlay ---------- */
-  var css = '#jg{position:fixed;inset:0;z-index:9500;background:rgba(8,6,20,.96);display:none;align-items:center;justify-content:center;font-family:Nunito,sans-serif;color:#F3E6CF}#jg.on{display:flex}'
+  var css = '#jg .mus{margin-left:10px;font:800 14px Nunito,sans-serif;padding:6px 12px;border-radius:10px;border:2px solid #6A5AA8;background:transparent;color:#F3E6CF;cursor:pointer}'
+    + '#jg{position:fixed;inset:0;z-index:9500;background:rgba(8,6,20,.96);display:none;align-items:center;justify-content:center;font-family:Nunito,sans-serif;color:#F3E6CF}#jg.on{display:flex}'
     + '#jg .jgw{width:min(960px,96vw);max-height:96vh;overflow:auto;padding:16px 20px;border-radius:18px;background:#16112C;border:2px solid #6A5AA8}'
     + '#jg h2{margin:0 0 4px;font-family:Georgia,serif;color:#F6C766;font-size:26px}#jg .story{margin:0 0 10px;font-size:16px;font-weight:700;color:#E8DCF8}'
     + '#jg .scene{width:100%;border-radius:12px;overflow:hidden;display:block;background:#000}#jg .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}'
@@ -250,11 +261,56 @@
     + '#jg .msg{font-size:22px;font-weight:900;color:#F6C766;margin:8px 0}#jg .jobtop{display:flex;flex-direction:column;align-items:center;margin:-4px 0 10px;padding:8px 12px;border-radius:14px;background:#F6C766;color:#2A170C;text-align:center}#jg .jobtop span{font-size:12px;font-weight:900;letter-spacing:.15em}#jg .jobtop b{font-size:24px;line-height:1.15}#jg .ruleban{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:#7A1C1C;border:2px solid #F6C766;color:#FFF;font-size:19px;font-weight:900;text-align:center}#jg .bigrule{margin:12px 0;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,#7A1C1C,#4A0E0E);border:3px solid #F6C766;text-align:center}#jg .brh{font-size:15px;font-weight:900;letter-spacing:.2em;color:#F6C766}#jg .brt{font-size:26px;font-weight:900;color:#FFF;margin:4px 0 8px;line-height:1.2}#jg .brw{font-size:17px;font-weight:700;color:#FBE8C8;line-height:1.45}#jg .gname{flex:1;text-align:right;font-weight:900;color:#E8DCF8;font-size:17px}#jg .rl{margin:0 0 10px 22px;padding:0;font-size:18px;font-weight:800;line-height:1.5}#jg .bonusbox{margin:6px 0 10px;padding:10px 14px;border-radius:12px;background:rgba(246,199,102,.12);border:2px solid rgba(246,199,102,.5);font-size:16px;font-weight:700}';
   var el, st = null, tick = null;
   function $(q) { return el.querySelector(q); }
+  /* Background music: original loops made in the browser, one mood per game. No files, no ads.
+     [beats per minute, home note, scale, voice, phrase A, phrase B]  numbers are scale steps, . is a rest */
+  var MAJ = [0, 2, 4, 5, 7, 9, 11], MIN = [0, 2, 3, 5, 7, 8, 10], DOR = [0, 2, 3, 5, 7, 9, 10];
+  var TUNES = {
+    egg:       [96,  62, DOR, 'triangle', '0 . 2 4 . 3 2 . 1 . 3 5 4 . . .', '4 . 5 7 . 6 4 . 3 2 . 1 0 . . .'],
+    cloak:     [78,  57, MIN, 'sine',     '0 . . 2 . 1 . . 4 . . 3 . 2 . .', '5 . . 4 . 2 . . 3 . 1 . 0 . . .'],
+    howler:    [132, 60, MIN, 'square',   '4 4 . 2 5 . 4 . 3 3 . 1 4 . 2 .', '7 . 6 . 4 4 . 5 3 . 2 . 1 2 0 .'],
+    mandrake:  [104, 65, MAJ, 'triangle', '2 1 0 . 4 . 2 . 5 4 2 . 3 . 1 .', '0 2 4 . 5 . 7 . 6 4 3 . 1 . 0 .'],
+    fluffy:    [66,  60, MAJ, 'sine',     '4 . 2 . 3 . 1 . 2 . 0 . 1 . . .', '5 . 4 . 2 . 3 . 1 . 2 . 0 . . .'],
+    knightbus: [144, 58, MAJ, 'square',   '0 4 2 4 5 4 2 . 1 5 3 5 4 . 2 .', '7 6 4 2 5 4 3 1 2 4 6 4 7 . . .'],
+    gringotts: [120, 55, MIN, 'triangle', '0 1 2 3 4 . 2 . 3 4 5 6 7 . 4 .', '7 5 3 5 6 4 2 4 5 3 1 2 0 . . .'],
+    burrow:    [100, 67, MAJ, 'triangle', '0 . 2 . 4 5 4 . 2 . 1 2 0 . . .', '3 . 5 . 7 6 4 . 5 4 2 1 0 . . .'],
+    lake:      [84,  63, DOR, 'sine',     '0 2 4 . 6 . 4 . 1 3 5 . 4 . . .', '7 . 4 . 5 3 2 . 3 1 0 . 0 . . .'],
+    borgin:    [88,  54, MIN, 'triangle', '0 . 0 3 . 2 . . 1 . 1 4 . 3 . .', '6 . 5 . 3 . 4 2 . 1 . . 0 . . .']
+  };
+  var ac = null, out = null, beat = null, musicId = 'egg';
+  function muted() { try { return localStorage.getItem('wizGameMusic') === 'off'; } catch (e) { return false; } }
+  function musicLabel() { return muted() ? '🔇 Music off' : '🎵 Music on'; }
+  function note(midi, at, len, wave, vol) {
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = wave; o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+    o.connect(g); g.connect(out); o.start(at); o.stop(at + len + 0.05);
+  }
+  function musicStop() { clearInterval(beat); beat = null; if (out) { try { out.disconnect(); } catch (e) {} out = null; } }
+  function musicStart(id) {
+    musicStop(); musicId = id;
+    if (muted()) return;
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try {
+      ac = ac || new AC(); ac.resume(); out = ac.createGain(); out.gain.value = 0.5; out.connect(ac.destination);
+      var t = TUNES[id] || TUNES.egg, sc = t[2], wave = t[3], step = 30 / t[0], a = t[4].split(' '), b = t[5].split(' ');
+      var song = a.concat(a, b, a), i = 0, next = ac.currentTime + 0.1, loud = wave === 'square' ? 0.05 : 0.16;
+      var pitch = function (d) { return t[1] + 12 * Math.floor(d / 7) + sc[d % 7]; };
+      beat = setInterval(function () {
+        if (next < ac.currentTime) next = ac.currentTime + 0.05;
+        while (next < ac.currentTime + 0.4) {
+          var n = song[i % song.length], round = Math.floor(i / song.length);
+          if (n !== '.') note(pitch(+n) + (round % 3 === 2 ? 12 : 0), next, step * 1.8, wave, loud);
+          if (i % 4 === 0) { var low = [0, 3, 4, 0][Math.floor(i / 8) % 4]; note(pitch(low + (i % 8 ? 4 : 0)) - 12, next, step * 3.5, 'sine', 0.14); }
+          i++; next += step;
+        }
+      }, 100);
+    } catch (e) {}
+  }
   function ensure() { if (el) return; var stl = document.createElement('style'); stl.textContent = css; document.head.appendChild(stl); el = document.createElement('div'); el.id = 'jg'; el.setAttribute('role', 'dialog'); document.body.appendChild(el); }
   function say(t) { try { window.speak && window.speak(t); } catch (e) {} }
   function fmt(sec) { sec = Math.max(0, Math.ceil(sec)); return Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2); }
   function gameById(id) { return GAMES.filter(function (g) { return g.id === id; })[0] || GAMES[0]; }
-  function close() { clearInterval(tick); tick = null; st = null; if (el) { el.classList.remove('on'); el.innerHTML = ''; } }
+  function close() { musicStop(); clearInterval(tick); tick = null; st = null; if (el) { el.classList.remove('on'); el.innerHTML = ''; } }
 
   function picker(item, opts) {
     ensure(); var info = opts.info || {}, open = info.open || ['egg'], need = info.need == null ? 3 : info.need, best = info.best || {};
@@ -277,12 +333,13 @@
   }
   function rules(item, opts, g) {
     el.innerHTML = '<div class="jgw">' + jobTop(item) + '<h2>' + g.em + ' ' + g.name + '</h2><p class="story" style="font-size:18px">' + esc(g.intro) + '</p>'
-      + '<svg class="scene" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc(g.name) + '">' + (SCENES[g.id] || SCENES.egg)(0) + '</svg>'
+      + '<svg class="scene" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc(g.name) + '"></svg>'
       + '<div class="bigrule"><div class="brh">⚡ THE RULE ⚡</div><div class="brt">' + esc(g.rule) + '</div><div class="brw">' + esc(g.why) + '</div></div>'
       + '<h3 style="margin:12px 0 6px;color:#F6C766;font-size:20px">📜 How to play</h3><ol class="rl">' + g.rules.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ol>'
       + '<div class="bonusbox">🎁 <b>' + esc(g.bonus.name) + ' bonus:</b> ' + esc(g.bonus.q.replace(/^Did you /, 'If you ').replace(/\?$/, '')) + ', you can claim <b>+' + g.bonus.pts + ' more</b> at the end. Mom or Dad will check.</div>'
       + '<p class="story">' + opts.mins + ' minutes · one ⏳ Time-Turner (+5 min) if you need it · tap each step when you finish it.</p>'
       + '<div class="btns"><button class="go" data-go="1">▶ Start the timer!</button><button data-back="1">↩ Pick a different game</button></div></div>';
+    paint(g, 0);
     say('Your job: ' + item.label + '. ' + g.name + '. ' + g.intro + ' Here is the rule. ' + g.rule + ' ' + g.why);
     el.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.go) { try { speechSynthesis.cancel(); } catch (x) {} play(item, opts, g); } else if (b.dataset.back) picker(item, opts); };
   }
@@ -292,11 +349,11 @@
     st = { item: item, opts: opts, g: g, steps: steps, t0: Date.now(), dur: dur, turned: false, cur: 0, ticked: [], over: false, warned: false };
     el.innerHTML = '<div class="jgw">' + jobTop(item) + '<div class="ruleban">⚡ THE RULE: ' + esc(g.rule) + '</div>'
       + '<svg class="scene" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc(g.name) + ' timer"></svg>'
-      + '<div class="bar"><span class="clock" aria-live="off"></span><span class="gname">' + g.em + ' ' + esc(g.name) + '</span></div>'
+      + '<div class="bar"><span class="clock" aria-live="off"></span><span class="gname">' + g.em + ' ' + esc(g.name) + '</span><button class="mus" data-music="1">' + musicLabel() + '</button></div>'
       + '<div class="steps">' + steps.map(function (s, i) { return '<button class="st" data-i="' + i + '"><span class="bx"></span>' + esc(s) + '</button>'; }).join('') + '</div>'
       + '<div class="msg" aria-live="polite"></div>'
       + '<div class="btns"></div></div>';
-    playButtons(); bindPlay(); drawSteps();
+    playButtons(); bindPlay(); drawSteps(); musicStart(g.id);
     say('Go! First: ' + steps[0]);
     clearInterval(tick); tick = setInterval(frame, 250); frame();
   }
@@ -316,6 +373,7 @@
         if (st.ticked[i]) { if (st.cur >= 0) say('Nice! Next: ' + st.steps[st.cur]); else { $('.msg').textContent = 'Every step is checked! Tap "Whole job done!" when it all looks right.'; say('Every step is done! Tap whole job done when it all looks right.'); } }
         else { $('.msg').textContent = ''; say('Okay, back to: ' + st.steps[i]); }
       }
+      else if (b.dataset.music) { try { localStorage.setItem('wizGameMusic', muted() ? 'on' : 'off'); } catch (x) {} b.textContent = musicLabel(); if (muted()) musicStop(); else musicStart(musicId); }
       else if (b.dataset.tt && !st.turned) { st.turned = true; st.dur += 300; b.disabled = true; st.over = false; $('.msg').textContent = 'You turned the Time-Turner. 5 more minutes!'; say('You turned the Time-Turner. Five more minutes!'); }
       else if (b.dataset.done) askBonus();
       else if (b.dataset.stop) { if (Date.now() - st.t0 > 60000) report('late'); close(); }
@@ -324,12 +382,12 @@
   function resume() {
     clearTimeout(st.sendT); st.sent = false; st.over = st.dur - (Date.now() - st.t0) / 1000 <= 0;
     $('.msg').textContent = 'Okay! The clock is still running. Keep going!'; say('Okay, keep going! The clock is still running.');
-    playButtons(); bindPlay(); clearInterval(tick); tick = setInterval(frame, 250); frame();
+    playButtons(); bindPlay(); musicStart(st.g.id); clearInterval(tick); tick = setInterval(frame, 250); frame();
   }
   function frame() {
     if (!st) return; T = (Date.now() - st.t0) / 1000;
     var left = st.dur - T, p = Math.min(1, T / st.dur);
-    $('.scene').innerHTML = (SCENES[st.g.id] || SCENES.egg)(p);
+    paint(st.g, p);
     $('.clock').textContent = left > 0 ? fmt(left) : '0:00';
     if (!st.warned && left <= 60 && left > 0) { st.warned = true; say('One minute left!' + (st.g.id === 'borgin' ? ' Look high, look low, look under things!' : '')); }
     if (left <= 0 && !st.over) { st.over = true; $('.msg').textContent = st.g.lose; say(st.g.lose); }
@@ -345,11 +403,12 @@
     el.onclick = function (e) { if (e.target.closest('[data-undo]')) return resume(); var b = e.target.closest('[data-bon]'); if (b) finish(b.dataset.bon === 'yes'); };
   }
   function finish(claimed) {
-    var win = st.win, result = win ? 'win' : 'late', bonus = claimed ? st.g.bonus.name : '';
+    musicStop(); var win = st.win, result = win ? 'win' : 'late', bonus = claimed ? st.g.bonus.name : '';
     function send() { if (st && !st.sent) { st.sent = true; clearTimeout(st.sendT); report(result, bonus); } }
     st.sendT = setTimeout(send, 15000);
-    $('.scene').innerHTML = (SCENES[st.g.id] || SCENES.egg)(win ? Math.min(.98, (Date.now() - st.t0) / 1000 / st.dur) : 1);
+    paint(st.g, win ? Math.min(.98, (Date.now() - st.t0) / 1000 / st.dur) : 1);
     el.querySelector('.btns').innerHTML = '<button class="go" data-x="1">Hooray! 🎉</button><button data-undo="1">↩ Undo, I\'m not done</button>';
+    if (st.opts.test) { $('.msg').textContent = (win ? '🎉 ' + st.g.win : '✓ Time ran out.') + ' Practice run: nothing was saved.'; say('Practice run.'); el.onclick = function (e) { if (e.target.closest('[data-undo]')) { if (!st.sent) resume(); return; } if (e.target.closest('[data-x]')) { send(); close(); } }; return; }
     var extra = claimed ? ' 🎁 +5 ' + st.g.bonus.name + ' sent too!' : '';
     $('.msg').textContent = (win ? '🎉 ' + st.g.win + ' +5 Beat the Clock!' : '✓ Job done! Next time, try to beat the clock!') + extra + ' Mom or Dad will check it.';
     say((win ? st.g.win + ' Plus five, Beat the Clock!' : 'Job done! Next time, try to beat the clock.') + (claimed ? ' And your bonus is on its way to Mom or Dad.' : ''));

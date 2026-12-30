@@ -3,6 +3,7 @@
    Snitch Chase: hold to fly, stay between the stadium towers, dodge Bludgers, catch the Snitch.
    Space / Up / tap = jump or fly. Down = duck. Esc = close. */
 (function () {
+  var testPlay = false;
   var W = 600, H = 180, PX = 3; // logical canvas, pixel size for sprites
   var cv, cx, raf = 0, game = null, last = 0, keys = {}, who = 'Harry', root;
   var INK = '#535353', BG = '#F7F7F7';
@@ -148,7 +149,7 @@
   var QPAL = { v: '#C9CED6', t: '#8B5A2B', w: '#8B5A2B', d: '#5A3A1E', G: '#D4AF37', g: '#FFF1A8', b: '#3A3A3A', B: '#888' };
 
   /* ---------- shared bits ---------- */
-  function hiKey(id) { return 'wizArcade_' + id + '_' + (window.S && S.boy || 'x'); }
+  function hiKey(id) { return 'wizArcade_' + id + '_' + (testPlay ? 'parent' : window.S && S.boy || 'x'); }
   function getHi(id) { try { return Number(localStorage.getItem(hiKey(id))) || 0; } catch (e) { return 0; } }
   function setHi(id, v) { try { localStorage.setItem(hiKey(id), String(v)); } catch (e) {} }
   function pad(n) { n = String(Math.floor(n)); while (n.length < 5) n = '0' + n; return n; }
@@ -341,12 +342,13 @@
     else f.innerHTML = 'Hold to climb · let go to dive · catch the Snitch to win each match: Hufflepuff → Ravenclaw → Slytherin';
     f.querySelectorAll('[data-hero]').forEach(function (b) { b.onclick = function () { who = b.dataset.hero; try { localStorage.setItem('wizArcadeHero', who); } catch (e) {} game = Dash(); foot(); }; });
   }
-  function open(kind) {
+  function open(kind, test) {
+    testPlay = !!test;
     if (!root) build();
     try { who = localStorage.getItem('wizArcadeHero') || who; } catch (e) {}
     H = kind === 'chase' ? 300 : 180; cv.height = H; keys = {}; game = kind === 'chase' ? Chase() : Dash();
     document.getElementById('arcTitle').textContent = kind === 'chase' ? '⚡ Snitch Chase' : '🌲 Forbidden Forest Dash';
-    document.getElementById('arcWho').textContent = 'You found a secret!';
+    document.getElementById('arcWho').textContent = testPlay ? 'Parent test play' : 'You found a secret!';
     foot(); root.classList.add('on'); last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
     try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
   }
