@@ -1041,7 +1041,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-29-2350a';
+var APP_VER = '2026-12-29-2355a';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1289,6 +1289,12 @@ document.addEventListener('click', function (e) {
   setTimeout(function () { if ($('parent').classList.contains('on')) $('toCastle').click(); else if (window.S && S.st) show('home'); }, 0);
 }, true);
 /* Parent test play. Nothing here calls the Sheet: no check-offs, points, streaks or high scores. */
+var EGG_JOBS = ['Clean your room', 'Tidy the loft', 'Tidy the living room', 'Clear the table', 'Tidy the stairs', 'Clean the bathroom', 'Load the dishwasher', 'Unload the dishwasher', 'Fold the laundry'];
+function eggHref() { return 'games/dragon-egg.html?job=' + encodeURIComponent((window.P && P.eggJob) || 'Clean your room') + '&mins=' + ((window.P && P.eggMins) || 10); }
+document.addEventListener('change', function (e) {
+  if (e.target.id !== 'eggJob' && e.target.id !== 'eggMins') return;
+  P[e.target.id] = e.target.value; document.getElementById('eggLink').href = eggHref();
+});
 function tryGame(kind, lvl) {
   if (kind === 'dash' || kind === 'chase') return openArcade(kind, true);
   if (kind === 'duel') return tryDuel(lvl);
@@ -2246,8 +2252,9 @@ function renderOffice(p) {
     + '<p class="note" style="margin-top:10px">Wizard Duel, by reading level:</p><div class="chips"><button class="pb" data-try="duel" data-lvl="0">⭐ Pictures</button><button class="pb" data-try="duel" data-lvl="1">➕ Short words</button><button class="pb" data-try="duel" data-lvl="2">✖️ Words</button></div>'
     + ((p.gameList || []).length ? '<p class="note" style="margin-top:10px">Forbidden Forest websites, locked or not:</p><div class="chips">' + p.gameList.map(function (g) { return '<a class="pb mini" target="_blank" rel="noopener" href="' + esc(g.link) + '">' + esc(g.name) + ' ↗</a>'; }).join('') + '</div>' : '')
     + '</div>';
-  h += '<div class="pp"><h2>Timer pages</h2><p class="note">Each timer on its own page, with your choice of job, checklist and minutes. Nothing is saved to the Sheet.</p>'
-    + '<div class="chips"><a class="pb main" target="_blank" rel="noopener" href="games/dragon-egg.html">🥚 Hagrid\'s Dragon Egg ↗</a><a class="pb main" target="_blank" rel="noopener" href="games/borgin-and-burkes.html">🗝️ Borgin and Burkes ↗</a></div></div>';
+  h += '<div class="pp"><h2>Timer pages</h2><p class="note">Each timer on its own page. Nothing is saved to the Sheet. For Hagrid, pick the job and minutes here; the boys cannot change them on the timer.</p>'
+    + '<div class="grid2"><div><label class="l">Hagrid job</label><select id="eggJob" class="pin">' + optList(EGG_JOBS, P.eggJob || 'Clean your room') + '</select></div><div><label class="l">Minutes</label><select id="eggMins" class="pin">' + optList(['5', '8', '10', '12', '15', '20'], String(P.eggMins || 10)) + '</select></div></div>'
+    + '<div class="chips"><a id="eggLink" class="pb main" target="_blank" rel="noopener" href="' + esc(eggHref()) + '">🥚 Hagrid\'s Dragon Egg ↗</a><a class="pb main" target="_blank" rel="noopener" href="games/borgin-and-burkes.html">🗝️ Borgin and Burkes ↗</a></div></div>';
   h += '<div class="pp"><h2>Games &amp; unlockables</h2><p class="note">Things in the Forbidden Forest. Lock any of them behind a badge, and it opens by itself the moment he earns it.</p>'
     + ((p.gameList || []).length ? p.gameList.map(function (g) {
       var ed = ge && ge.row === g.row;

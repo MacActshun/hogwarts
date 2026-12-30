@@ -9,14 +9,10 @@ footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 0}out
 .card h1{margin:0 0 6px;color:#8a1620}.card textarea{width:100%;box-sizing:border-box}.card label{display:block;margin:10px 0;font-weight:700}#say{font-weight:700;font-size:20px}
 @media(max-width:900px){.wrap{display:block}aside{width:auto}}</style>
 <div class="wrap"><main><div id="host" role="img" aria-label="A dragon egg hatching in Hagrid's fireplace"></div>
-<footer><output id="clock">10:00</output><button id="done">&#10003; Whole job done!</button><button id="turn">&#9203; Time-Turner +5 min</button><button id="music"></button><button id="quit">&#10005; Start over</button><button id="full">&#9974; Full screen</button></footer></main>
+<footer><output id="clock">10:00</output><button id="done">&#10003; Whole job done!</button><button id="turn">&#9203; Time-Turner +5 min</button><button id="music"></button><button id="full">&#9974; Full screen</button></footer></main>
 <aside><h3 id="job"></h3><div id="steps"></div></aside></div>
 <div class="veil" id="setup"><div class="card"><h1>Hagrid's Dragon Egg</h1><p>Hagrid found a dragon egg and it is sitting in his fireplace. Any minute now it will hatch, and a baby dragon in a wooden hut is a VERY bad idea. Hagrid needs your help cleaning up before Norbert arrives!</p><p><b>Hagrid-sized trips: carry 5 things or more every trip!</b></p>
-<label>Job <input id="name" value="Clean your room"></label><label>Checklist, one step per line<textarea id="own" rows="6">Clothes in their drawers
-Trash in the garbage
-Toys put away
-Make the bed
-Floor check</textarea></label><label>Minutes <select id="mins"></select></label><button id="go">&#9654; Start the timer</button></div></div>
+<p id="mission"></p><button id="go">&#9654; Start the timer</button></div></div>
 <div class="veil" id="end" hidden><div class="card"><p id="say"></p><div id="btns"></div></div></div>
 <script>/* The Dragon Egg hearth scene for the job timer. Loaded by jobgames.js. EggScene.mount(el) returns {set(progress 0..1)}. */
 (function(){
@@ -163,7 +159,22 @@ return {set};
 </script>
 <script>
 const $=id=>document.getElementById(id),scene=EggScene.mount($('host'));scene.set(0);
-for(const n of[5,8,10,12,15,20])$('mins').add(new Option(n,n,n===10,n===10));
+/* The job and the minutes are set by a grown-up in the link from the parent portal. There is nothing for a child to change. */
+const P=new URLSearchParams(location.search),JOB=P.get('job')||'Clean your room',MINS=Math.min(60,Math.max(1,Math.round(Number(P.get('mins')))||10));
+const STEPS=[
+    [/unload.*dish|put away the silverware/i, 'Top rack: cups|Top rack: bowls|Top rack: everything else|Bottom rack: plates|Bottom rack: silverware|Bottom rack: everything else'],
+    [/load.*dish|dishes to load/i, 'Top rack: cups|Top rack: bowls|Top rack: everything else|Bottom rack: plates|Bottom rack: silverware|Bottom rack: everything else|Close it and tell a grown-up'],
+    [/loft/i, 'All clothes into their drawers|Trash in the garbage|Big toys back to their spots|Small toys into their bins|Books back on the shelf|Pillows and blankets back|Floor check: look under things'],
+    [/living room/i, 'Plates, cups and food to the kitchen|Trash in the garbage|Toys back up to the loft|Pillows and blankets back on the couch|Push furniture back to its spot|Floor check'],
+    [/table/i, 'Dishes to the counter|Food put away or thrown out|Wipe the table|Push in the chairs|Sweep under the table'],
+    [/stair/i, 'Grab everything on the stairs|Carry each thing where it goes|Check every step, top to bottom'],
+    [/room/i, 'Clothes in their drawers|Trash in the garbage|Toys put away|Make the bed|Floor check'],
+    [/bathroom/i, 'Put things away|Wipe it down|Towels in the hamper|Floor check'],
+    [/laundry/i, 'Fold the shirts|Fold the pants|Match the socks|Put it all away']
+  ];
+const STEPLIST=((STEPS.find(d=>d[0].test(JOB))||[0,'Get started|Keep going|Finish strong|Check your work'])[1]).split('|');
+$('mission').innerHTML='Your job: <b></b><br>You have <b>'+MINS+(MINS===1?' minute':' minutes')+'</b>.';$('mission').querySelector('b').textContent=JOB;
+$('clock').textContent=MINS+':00';
 let len=600,t0=0,held=0,tick=null,running=false,turned=false,ac=null,out=null,beat=null,off=false;
 try{off=localStorage.getItem('wizGameMusic')==='off'}catch(e){}
 const label=()=>$('music').innerHTML=off?'&#128263; Music off':'&#127925; Music on';label();
@@ -179,12 +190,11 @@ function pause(){held=gone();running=false;clearInterval(tick);quietDown()}
 function home(){pause();held=0;$('setup').hidden=false;$('end').hidden=true;scene.set(0)}
 function ask(text,list){$('say').textContent=text;$('btns').textContent='';for(const[t,f]of list){const b=document.createElement('button');b.textContent=t;b.onclick=f;$('btns').append(b,' ')}$('end').hidden=false}
 const resume=()=>{t0=Date.now()-held*1000;run()};
-$('go').onclick=()=>{$('job').textContent=$('name').value||'Your job';$('steps').textContent='';for(const s of $('own').value.split('\n').map(x=>x.trim()).filter(Boolean)){const b=document.createElement('button');b.textContent=s;b.setAttribute('aria-pressed','false');b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='false');$('steps').append(b)}
- len=$('mins').value*60;turned=false;$('turn').disabled=false;t0=Date.now();$('setup').hidden=true;run()};
+$('go').onclick=()=>{$('job').textContent=JOB;$('steps').textContent='';for(const s of STEPLIST){const b=document.createElement('button');b.textContent=s;b.setAttribute('aria-pressed','false');b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='false');$('steps').append(b)}
+ len=MINS*60;turned=false;$('turn').disabled=false;t0=Date.now();$('setup').hidden=true;run()};
 $('done').onclick=()=>{pause();const win=held<len;ask('Did you carry 5 things or more on EVERY trip?',[['Yes!',()=>finish(win,true)],['Not this time',()=>finish(win,false)],['Oops, not done yet',resume]])};
 function finish(win,haul){scene.set(win?Math.min(.98,held/len):1);ask((win?'Brilliant! Even Norbert\'s impressed.':'Job done! Next time, try to beat the dragon.')+(haul?' Hagrid-sized hauling, too!':''),[['Hooray!',home],["Undo, I'm not done",resume]])}
 $('turn').onclick=()=>{if(turned||!running)return;turned=true;$('turn').disabled=true;len+=300};
-$('quit').onclick=home;
 $('music').onclick=()=>{off=!off;try{localStorage.setItem('wizGameMusic',off?'off':'on')}catch(e){}label();if(running)off?quietDown():music()};
 $('full').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()};
 </script>
