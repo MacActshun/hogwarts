@@ -249,7 +249,7 @@ const resume=()=>{t0=Date.now()-held*1000;run()};
 $('go').onclick=()=>{$('job').textContent=JOB;$('steps').textContent='';for(const s of STEPLIST){const b=document.createElement('button');b.textContent=s;b.setAttribute('aria-pressed','false');b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='false');$('steps').append(b)}
  len=MINS*60;turned=false;$('turn').disabled=false;t0=Date.now();$('setup').hidden=true;run()};
 /* The 90-second preview shows only on the parent portal's preview link. */
-if(P.get('preview')==='1'){$('fast').hidden=false;$('fast').onclick=()=>{$('go').onclick();len=90;draw()}}
+if(P.get('preview')==='1'||location.protocol==='file:'){$('fast').hidden=false;$('fast').onclick=()=>{$('go').onclick();len=90;draw()}}
 $('done').onclick=()=>{pause();const win=held<len;ask('Did you carry 5 things or more on EVERY trip?',[['Yes!',()=>finish(win,true)],['Not this time',()=>finish(win,false)],['Oops, not done yet',resume]])};
 function finish(win,haul){scene.set(win?Math.min(.98,held/len):1);ask((win?'Brilliant! Even Norbert\'s impressed.':'Job done! Next time, try to beat the dragon.')+(haul?' Hagrid-sized hauling, too!':''),[['Hooray!',home],["Undo, I'm not done",resume]])}
 $('turn').onclick=()=>{if(turned||!running)return;turned=true;$('turn').disabled=true;len+=300};

@@ -536,7 +536,7 @@ $('mission').onclick=()=>brief();
 
 const goRow=document.querySelector('#letter .go');
 /* The 90-second preview is for grown-ups only: the parent portal's preview links and its practice games. */
-if(P.get('preview')==='1'||TEST){const f=$('fast');f.style.display='inline-block';f.onclick=()=>{wake();running=true;turned=false;turner.disabled=false;began=Date.now();begin(90);musicStart()}}
+if(P.get('preview')==='1'||TEST||location.protocol==='file:'){const f=$('fast');f.style.display='inline-block';f.onclick=()=>{wake();running=true;turned=false;turner.disabled=false;began=Date.now();begin(90);musicStart()}}
 if(EMBED){
  assign({label:P.get('job')||'Your job',steps:P.get('steps')||''},Number(P.get('mins'))||10);brief();
  for(const[t,type]of[['↩ Pick a different game','back'],['🏰 Back to the castle','castle']]){const b=el('button','',goRow);b.textContent=t;b.onclick=()=>{musicStop();tell({type})}}
