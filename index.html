@@ -1045,7 +1045,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-30-1235a';
+var APP_VER = '2026-12-30-1250a';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1918,7 +1918,7 @@ function whyPick(k, list) {
 function ptsVal(k) { var n = Math.round(Math.abs(Number(P[k]) || 0)); return n; }
 function whyVal(k) { return (P[k + 'Other'] ? (P[k + 'Txt'] || '') : (P[k] || '')).trim(); }
 document.addEventListener('input', function (e) { var k = e.target.dataset && e.target.dataset.pkey; if (!k) return; P[k] = e.target.value;
-  if (e.target.classList.contains('ptin')) { var row = e.target.closest('.chips'); if (row) row.querySelectorAll('[data-ptk]').forEach(function (b) { b.classList.remove('on'); }); e.target.classList.toggle('on', !!e.target.value); var go = e.target.closest('.pp') && e.target.closest('.pp').querySelector('[data-golabel]'); if (go) go.textContent = go.dataset.golabel.replace('#', ptsVal(k) || '?'); } });
+  if (e.target.classList.contains('ptin')) { var row = e.target.closest('.chips'); if (row) row.querySelectorAll('[data-ptk]').forEach(function (b) { b.classList.remove('on'); }); e.target.classList.toggle('on', !!e.target.value); var go = e.target.closest('.pp') && e.target.closest('.pp').querySelector('[data-golabel]'); if (go) go.textContent = go.dataset.golabel.replace(/#/g, ptsVal(k) || '?'); } });
 function bumpHouse(h, n) { (P.data.houses || []).forEach(function (x) { if (x.house === h) x.total += n; }); var y = window.scrollY; renderOffice(P.data); window.scrollTo(0, y); }
 function hideRow(t) { var r = t.closest('.pend, .prow'); if (r) { r.style.transition = 'opacity .25s'; r.style.opacity = '0'; setTimeout(function () { r.style.display = 'none'; }, 250); } }
 function prun(fn, args, msg) {
@@ -1973,7 +1973,7 @@ var OFFICE_HELP = {
   screen: ['Shows TV and Switch timers the boys started today.', 'When his timer ends, his Chromebook rings until he taps "I turned it off". On time = bonus points.', 'Stop timer ends a running timer and its alarm (no points). Revive lets him use that screen again today. Set each boy\'s minutes in "How long each boy gets" at the bottom.'],
   mine: ['Your own jobs (Dad\'s and Mom\'s). They earn points for your house.', 'The boys see your house total go up in the House Cup. Good for showing them you do chores too.', 'Tap your name, then tap a job when it\'s done. No OK needed. Add a new job with the form below: pick Just today, or make it repeat. Repeating jobs are saved in the Sheet (Everyday Duties tab), where you can edit or delete them.'],
   duty: ['Adds a job for today only, like "Eat all your lunch" or "Clean the car".', 'It appears on that boy\'s Owlery list at the time you pick, worth the points you pick.', 'Type the job, pick the boy and the time, then Add. Everyday chores that repeat go in the Sheet instead (Everyday Duties tab).'],
-  cup: ['This week\'s House Cup totals.', 'Shown big in the Great Hall. The boys race Mom\'s and Dad\'s houses, and a secret Slytherin that grows every day.', 'Use +5 or +10 for a quick one, or ✏️ Choose to pick who, Give or Take, the points and why. For an energy drain, pick Ravenclaw or Hufflepuff, then a ⚡ reason. Slytherin writes its own sneaky reason unless you type one. Wrong one? Undo it in Recent points below.'],
+  cup: ['This week\'s House Cup totals.', 'Shown big in the Great Hall. The boys race Mom\'s and Dad\'s houses, and a secret Slytherin that grows every day.', 'Use +5 or +10 for a quick one, or ✏️ Choose to pick who, Give or Take, the points and why. For an energy drain, pick Ravenclaw or Hufflepuff, then a ⚡ reason, and choose a boy if Gryffindor should lose the same points. Slytherin writes its own sneaky reason unless you type one. Wrong one? Undo it in Recent points below.'],
   recent: ['The last points given, newest first.', 'Undoing a row takes those points off the House Cup right away.', 'Tapped the wrong boy or the wrong deed? Find it here and tap Undo.'],
   prophet: ['Everything the boys read in the Daily Prophet, the newspaper on their front page.', 'This week\'s plans show under "This Week". The riddle, the secret owl letter mission and the prize show on the front page too. "What our family showed" and the Kindness Wall fill in on their own from good deeds and owl letters.', 'Add a plan with the day and tap Add. Change the riddle, letter or prize and tap Save. Family Google Calendar events show up on their own.'],
   classes: ['The learning websites each boy opens from his Classes room, and which one is today\'s lesson.', 'Each site shows as a button under its class (like Charms or Arithmancy) in the Classes room. A site marked as today\'s lesson gets a gold banner and earns points after you OK it.', 'Add a site with its name, link, class and who. ✏️ changes one, 🗑 deletes it (tap twice). Turn "Today\'s lesson" on to make it the one to do today.'],
@@ -2168,13 +2168,15 @@ function renderOffice(p) {
   var GT_WHY = gtTake ? ['Arguing', 'Unkind words', 'Didn\'t listen', 'Left a mess', 'Not honest']
     : gtParent ? ['⚡ Energy drain: did their chore for them', '⚡ Energy drain: reminded 3+ times', '⚡ Energy drain: bedtime battle', 'Helped the family']
     : house === 'Slytherin' ? [] : ['Helped a brother', 'Helped Mom', 'Took initiative', 'No complaining', 'Brave bite', 'Was kind'];
-    var gtLabel = (gtTake ? 'Take −# from ' : 'Give +# to ') + house + (P.gtWho !== house ? ' · ' + P.gtWho : '');
+    var gtFrom = gtParent && !gtTake && boys.indexOf(P.gtFrom) >= 0 && !/^(mom|dad)$/i.test(P.gtFrom) ? P.gtFrom : '';
+    var gtLabel = (gtTake ? 'Take −# from ' : 'Give +# to ') + house + (P.gtWho !== house ? ' · ' + P.gtWho : '') + (gtFrom ? ', −# from ' + gtFrom : '');
     return '<div class="gtbox">'
       + (mine.length > 1 ? '<label class="l">Who</label><div class="chips">' + mine.map(function (w) { return '<button class="pb mini' + (P.gtWho === w[0] ? ' on' : '') + '" data-gtwho="' + esc(w[0]) + '">' + esc(w[0]) + '</button>'; }).join('') + '</div>' : '')
       + '<div class="chips" style="margin-top:8px"><button class="pb mini' + (!gtTake ? ' on' : '') + '" data-gtmode="give">＋ Give</button><button class="pb mini' + (gtTake ? ' on' : '') + '" data-gtmode="take">− Take</button></div>'
       + '<label class="l">Points</label>' + ptsPick('gtPts')
       + '<label class="l">Why</label>' + (GT_WHY.length ? whyPick('gtWhy' + P.gtMode + (gtParent ? 'P' : ''), GT_WHY) : '<input class="pin" data-pkey="gtSlyTxt" placeholder="Blank = a sneaky Slytherin reason" value="' + esc(P.gtSlyTxt || '') + '">')
-      + '<div style="height:8px"></div><button class="pb main" id="gtGo" data-golabel="' + esc(gtLabel) + '">' + esc(gtLabel.replace('#', ptsVal('gtPts'))) + '</button></div>';
+      + (gtParent && !gtTake ? '<label class="l">Also take them from Gryffindor?</label><div class="chips">' + [''].concat(boys.filter(function (b) { return !/^(mom|dad)$/i.test(b); })).map(function (b) { return '<button class="pb mini' + (gtFrom === b ? ' on' : '') + '" data-gtfrom="' + esc(b) + '">' + (b ? esc(b) : 'No') + '</button>'; }).join('') + '</div>' : '')
+      + '<div style="height:8px"></div><button class="pb main" id="gtGo" data-golabel="' + esc(gtLabel) + '">' + esc(gtLabel.replace(/#/g, ptsVal('gtPts'))) + '</button></div>';
   }
   function gtOpen(house) { return '<button class="pb' + (P.hcOpen === house ? ' on' : '') + '" data-hcopen="' + house + '" aria-expanded="' + (P.hcOpen === house) + '" title="Choose the points and the reason">✏️ Choose</button>'; }
   function gtFor(house) { return P.hcOpen === house ? gtPanel(house) : ''; }
@@ -2403,7 +2405,8 @@ $('office').addEventListener('click', function (e) {
   else if (t.dataset.jobskipall) { jobSkip(t.dataset.jobskipall, null); }
   else if (t.dataset.jobskipeveryone) { if (!t.dataset.armed) { t.dataset.armed = 1; t.textContent = 'Tap again to skip everyone\'s day'; setTimeout(function () { if (t.isConnected) { delete t.dataset.armed; t.textContent = '⏭ Skip today for everyone'; } }, 4000); return; } (P.jobsKids || []).forEach(function (k) { jobSkip(k, null); }); }
   else if (t.dataset.jobsall) { var jb = t.dataset.jobsall, jst = P.jobs[jb], ids = []; if (jst) jst.slots.forEach(function (sl) { sl.items.forEach(function (it) { if (!it.done || it.wait) ids.push(it.id); }); }); if (ids.length) jobCheck(jb, ids); }
-  else if (t.dataset.gtwho) { P.gtWho = t.dataset.gtwho; renderOffice(P.data); }
+  else if (t.dataset.gtwho) { P.gtWho = t.dataset.gtwho; P.gtFrom = ''; renderOffice(P.data); }
+  else if (t.dataset.gtfrom !== undefined) { P.gtFrom = t.dataset.gtfrom; renderOffice(P.data); }
   else if (t.dataset.hcopen) { P.hcOpen = P.hcOpen === t.dataset.hcopen ? '' : t.dataset.hcopen; var y2 = window.scrollY; renderOffice(P.data); window.scrollTo(0, y2); }
   else if (t.dataset.gtmode) { P.gtMode = t.dataset.gtmode; renderOffice(P.data); }
   else if (t.id === 'gtGo') {
@@ -2412,9 +2415,11 @@ $('office').addEventListener('click', function (e) {
     var wk = 'gtWhy' + P.gtMode + (par ? 'P' : ''), gy = gw === 'Slytherin' ? (P.gtSlyTxt || '').trim() : whyVal(wk);
     if (!gp) { ptoast('Pick or type the points', true); return; } if (!gy && gw !== 'Slytherin') { ptoast('Pick or type a reason', true); return; }
     P[wk] = ''; P[wk + 'Other'] = false; P[wk + 'Txt'] = ''; P.gtSlyTxt = '';
-    var signed = take ? -gp : gp, msg = (take ? '−' : '+') + gp + (take ? ' from ' : ' to ') + gh + (gh !== gw ? ' (' + gw + ')' : '');
+    var from = par && !take && P.gtFrom && !/^(mom|dad)$/i.test(P.gtFrom) ? P.gtFrom : ''; P.gtFrom = '';
+    var signed = take ? -gp : gp, msg = (take ? '−' : '+') + gp + (take ? ' from ' : ' to ') + gh + (gh !== gw ? ' (' + gw + ')' : '') + (from ? ', −' + gp + ' from ' + from : '');
     if (gh === 'Gryffindor') { if (take) pbg('takePoints', [gw, gp, gy], msg, function () { bumpHouse('Gryffindor', -gp); }); else pbg('goodDeed', [gw, gy, gp], msg, function () { bumpHouse('Gryffindor', gp); }); }
     else pbg('addPoints', [gh, signed, gy, par ? gw : ''], msg, function () { bumpHouse(gh, signed); });
+    if (from) pbg('takePoints', [from, gp, gy], msg, function () { bumpHouse('Gryffindor', -gp); });
   }
   else if (t.dataset.tset) { pbg('saveSetting', [t.dataset.tset, t.dataset.tv], 'Saved'); }
   else if (t.dataset.tall) { var ta = String(P.data.timerAll || '').split(',').map(function (x) { return x.trim(); }).filter(String), tb = t.dataset.tall, ti = ta.indexOf(tb); if (ti >= 0) ta.splice(ti, 1); else ta.push(tb); P.data.timerAll = ta.join(', '); pbg('saveSetting', ['Timer: all games unlocked for', ta.join(', ')], ti >= 0 ? 'Games locked again for ' + tb : 'All games open for ' + tb); }
