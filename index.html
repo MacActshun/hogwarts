@@ -1044,7 +1044,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-30-0945a';
+var APP_VER = '2026-12-30-1215a';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1264,11 +1264,11 @@ function showCup(c, seenKey) {
   document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('[data-jhold]')) e.preventDefault(); });
 })();
 /* ---------- Job timers: ⏳ Begin opens a story game with a countdown (jobgames.js, loaded on first use) ---------- */
-var TIMER_RX = /(room|loft|living|stair|table|dishwasher|dishes|bathroom|laundry|tidy|clean|silverware|toys)/i, TIMER_NO = /(teeth|dressed|homework|book time|scripture|prayer|game day)/i;
+var TIMER_NO = /(teeth|dressed|homework|book time|scripture|prayer|game day)/i;
 function timerMins(it) {
   var t = (S.st && S.st.timer) || {}, base;
   if (it.tmin === 0) return 0;
-  if (Number(it.tmin) > 0) base = Number(it.tmin); else if (TIMER_RX.test(it.label) && !TIMER_NO.test(it.label)) base = t.mins || 10; else return 0;
+  if (Number(it.tmin) > 0) base = Number(it.tmin); else if (!TIMER_NO.test(it.label)) base = t.mins || 10; else return 0;
   return Math.max(1, Math.round(base * (t.mult || 1)));
 }
 function openJobTimer(id) {
