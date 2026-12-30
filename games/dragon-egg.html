@@ -6,7 +6,7 @@ button,select,textarea{font:inherit}button{padding:8px 14px;border-radius:8px;bo
 #steps button{display:block;width:100%;text-align:left;margin-top:6px;background:#fff8e4;color:#2a1608;border-color:#a9824a}#steps button[aria-pressed=true]{opacity:.55;text-decoration:line-through}
 footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 0}output{font-size:34px;min-width:4.5em;color:#f6c766}#done{background:#2e7d4b;border-color:#8fe0aa;margin-right:auto}
 .veil{position:fixed;inset:0;overflow:auto;background:#140f18ee;padding:16px;z-index:2;display:flex}.card{margin:auto;max-width:640px;width:100%;box-sizing:border-box;background:#f7e8c4;color:#2a1608;border:4px solid #7a4a1a;outline:4px solid #f2c14e;border-radius:16px;padding:20px 26px;font:400 17px/1.45 Georgia,serif;text-align:center}
-.veil#setup{background:#140f1833;justify-content:flex-end}#setup .card{margin:auto 0;max-width:400px;background:#f7e8c4f2}@media(max-width:900px){#setup{justify-content:center}}
+.veil#setup{background:#140f1833}#setup .card{margin:auto auto 0;max-width:900px;padding:12px 26px}#setup .card h1{font-size:26px}#setup .card p{margin:6px 0}
 aside:has(#job:empty){visibility:hidden}
 .card h1{margin:0 0 6px;color:#8a1620}.card textarea{width:100%;box-sizing:border-box}.card label{display:block;margin:10px 0;font-weight:700}#say{font-weight:700;font-size:20px}
 @media(max-width:900px){.wrap{display:block}aside{width:auto}}</style>
@@ -227,7 +227,7 @@ const STEPS=[
     [/laundry/i, 'Fold the shirts|Fold the pants|Match the socks|Put it all away']
   ];
 const STEPLIST=(P.get('steps')||(STEPS.find(d=>d[0].test(JOB))||[0,'Get started|Keep going|Finish strong|Check your work'])[1]).split('|').map(x=>x.trim()).filter(Boolean);
-$('mission').innerHTML='Your job: <b></b><br>You have <b>'+MINS+(MINS===1?' minute':' minutes')+'</b>.';$('mission').querySelector('b').textContent=JOB;
+$('mission').innerHTML='Your job: <b></b><br> You have <b>'+MINS+(MINS===1?' minute':' minutes')+'</b>.';$('mission').querySelector('b').textContent=JOB;
 $('clock').textContent=MINS+':00';
 let snd=true;try{snd=localStorage.getItem('wizGameSounds')!=='off'}catch(e){}
 const sfxLabel=()=>$('sfx').innerHTML=snd?'&#128293; Sounds on':'&#128263; Sounds off';sfxLabel();
