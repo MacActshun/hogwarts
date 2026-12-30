@@ -1041,7 +1041,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-30-0012a';
+var APP_VER = '2026-12-30-0925a';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1777,7 +1777,7 @@ function jobsBody() {
     if (!pend.length) return tabs + '<p style="margin:8px 0;font-weight:800;color:#9FD8B8">All caught up! Nothing is waiting on you.</p>';
     return tabs + pend.map(function (r) {
       var cid = /^done\|/.test(r.ref || '') ? String(r.ref).slice(5) : '';
-      return '<div class="pend jwait"><span class="rs"><b>' + esc(r.boy || '') + '</b> · ' + esc(r.reason) + ' <input class="okpts" type="number" inputmode="numeric" min="0" max="500" value="' + r.pts + '" data-okpts="' + r.row + '" aria-label="Points for this one. Change it before you OK."> pts' + (r.date !== P.data.today ? ' <span style="color:#CFC3E0">(' + esc(r.date) + ')</span>' : '') + '</span>'
+      return '<div class="pend jwait"><span class="rs"><b>' + esc(r.boy || '') + '</b> · ' + esc(r.reason) + ' <input class="okpts" type="number" inputmode="numeric" min="0" max="500" value="' + r.pts + '" data-okpts="' + r.row + '" aria-label="Points for this one. Change it before you OK."> pts' + jobDay(r.date) + '</span>'
         + '<button class="pb ok" data-ok="' + r.row + '" data-ref="' + esc(r.ref) + '" title="It\'s done. Add the points now.">✓ OK</button>'
         + (cid ? '<button class="pb" data-jobself="' + esc(r.boy) + '|' + esc(cid) + '" title="OK it and add +5 for no reminder">⭐ +5</button>' : '')
         + '<button class="pb" data-no="' + r.row + '" data-ref="' + esc(r.ref) + '" title="Not done yet. Send it back to his list with no points.">Not yet</button><button class="pb" data-nopts="' + r.row + '" data-ref="' + esc(r.ref) + '" title="It\'s done, but he needed pushing. Checks it off with no points.">Done, no points</button></div>';
@@ -1799,9 +1799,17 @@ function jobsBody() {
       var skip = open ? '<button class="pb mini" data-jobskip="' + key + '" title="We didn\'t do this today. No points, and it clears off the list.">⏭ Skip</button>' : '';
       if (!open && (it.skip || (P.skipped || {})[it.id])) main = '<span class="jdone" style="color:#A99CC6">⏭ Skipped</span>';
       var pts = open ? '<input class="okpts" type="number" inputmode="numeric" min="0" max="500" value="' + it.pts + '" data-jpts="' + key + '" aria-label="Points for this job">' : '<span style="color:#F6C766;font-weight:900">+' + it.pts + '</span>';
-      return '<div class="fix' + (it.wait ? ' jwait' : '') + '"><div><b>' + esc(it.label) + '</b>' + (it.wait ? '<span style="color:#F6A24A;font-weight:800">⏳ He checked it off. Waiting on you.</span>' : '') + '</div><div class="jact">' + pts + main + (open ? self : ((it.skip || (P.skipped || {})[it.id]) ? '' : self)) + back + skip + '</div></div>';
+      return '<div class="fix' + (it.wait ? ' jwait' : '') + '"><div><b>' + esc(it.label) + '</b>' + (it.wait ? '<span style="color:#F6A24A;font-weight:800">⏳ He checked it off. Waiting on you.</span>' + jobDay((pend.filter(function (r) { return r.boy === b && r.ref === 'done|' + it.id; })[0] || {}).date) : '') + '</div><div class="jact">' + pts + main + (open ? self : ((it.skip || (P.skipped || {})[it.id]) ? '' : self)) + back + skip + '</div></div>';
     }).join('');
   }).join('') + (left ? '<div style="height:8px"></div><div class="chips"><button class="pb" data-jobsall="' + esc(b) + '">✓ Mark all of ' + esc(b) + '\'s jobs done</button><button class="pb" data-jobskipall="' + esc(b) + '" title="Not home today? Clears his remaining jobs with no points.">⏭ Skip the rest of ' + esc(b) + '\'s day</button><button class="pb" data-jobskipeveryone="1" title="Away all day? Clears everyone\'s remaining jobs today with no points.">⏭ Skip today for everyone</button></div>' : '<p class="note" style="margin-top:8px">All done today ✓</p>');
+}
+/* The day a job was checked off, so yesterday's leftovers are easy to spot. */
+function jobDay(k) {
+  if (!k) return '';
+  var t = (P.data && P.data.today) || '', y = new Date(t + 'T12:00:00'); y.setDate(y.getDate() - 1);
+  var d = new Date(k + 'T12:00:00'), yk = isNaN(y) ? '' : y.getFullYear() + '-' + ('0' + (y.getMonth() + 1)).slice(-2) + '-' + ('0' + y.getDate()).slice(-2);
+  var day = isNaN(d) ? k : d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  return ' <span style="display:inline-block;margin-left:6px;font-size:12px;font-weight:900;color:' + (k === t ? '#9FD8B8' : '#F6C766') + '">📅 ' + esc(k === t ? 'Today · ' + day : k === yk ? 'Yesterday · ' + day : day) + '</span>';
 }
 function jobsRedraw() { var el = document.getElementById('jobsBody'); if (el) el.innerHTML = jobsBody(); }
 /* Parent checks off a kid's job: log it the same way his page would, then approve it. withSelf also adds the +5 no-reminder bonus. */
