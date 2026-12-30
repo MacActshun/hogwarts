@@ -314,7 +314,8 @@
   function say(t) { try { window.speak && window.speak(t); } catch (e) {} }
   function fmt(sec) { sec = Math.max(0, Math.ceil(sec)); return Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2); }
   function gameById(id) { return GAMES.filter(function (g) { return g.id === id; })[0] || GAMES[0]; }
-  function close() { musicStop(); clearInterval(tick); tick = null; st = null; if (el) { el.classList.remove('on'); el.innerHTML = ''; } }
+  function eggSound(on) { var b = el && el.querySelector('.scene'); if (b && b._egg && b._egg.sound) b._egg.sound(on); }
+  function close() { eggSound(false); musicStop(); clearInterval(tick); tick = null; st = null; if (el) { el.classList.remove('on'); el.innerHTML = ''; } }
 
   function picker(item, opts) {
     ensure(); var info = opts.info || {}, open = info.open || ['egg'], need = info.need == null ? 3 : info.need, best = info.best || {};
@@ -365,15 +366,15 @@
       + '<h3 style="margin:12px 0 6px;color:#F6C766;font-size:20px">📜 How to play</h3><ol class="rl">' + g.rules.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ol>'
       + '<div class="bonusbox">🎁 <b>' + esc(g.bonus.name) + ' bonus:</b> ' + esc(g.bonus.q.replace(/^Did you /, 'If you ').replace(/\?$/, '')) + ', you can claim <b>+' + g.bonus.pts + ' more</b> at the end. Mom or Dad will check.</div>'
       + '<p class="story">' + opts.mins + ' minutes · one ⏳ Time-Turner (+5 min) if you need it · tap each step when you finish it.</p>'
-      + '<div class="btns"><button class="go" data-go="1">▶ Start the timer!</button><button data-back="1">↩ Pick a different game</button><button data-x="1" data-castle="1">🏰 Back to the castle</button></div></div>';
+      + '<div class="btns"><button class="go" data-go="1">▶ Start the timer!</button>' + (opts.test ? '<button data-go="fast">👀 90-second preview</button>' : '') + '<button data-back="1">↩ Pick a different game</button><button data-x="1" data-castle="1">🏰 Back to the castle</button></div></div>';
     paint(g, 0);
     say('Your job: ' + item.label + '. ' + g.name + '. ' + g.intro + ' Here is the rule. ' + g.rule + ' ' + g.why);
     el.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.x) return close();
-      if (b.dataset.go) { try { speechSynthesis.cancel(); } catch (x) {} play(item, opts, g); } else if (b.dataset.back) picker(item, opts); };
+      if (b.dataset.go) { try { speechSynthesis.cancel(); } catch (x) {} play(item, opts, g, b.dataset.go === 'fast'); } else if (b.dataset.back) picker(item, opts); };
   }
 
-  function play(item, opts, g) {
-    var steps = stepsFor(item), dur = opts.mins * 60;
+  function play(item, opts, g, preview) {
+    var steps = stepsFor(item), dur = preview ? 90 : opts.mins * 60;
     st = { item: item, opts: opts, g: g, steps: steps, t0: Date.now(), dur: dur, turned: false, cur: 0, ticked: [], over: false, warned: false };
     el.innerHTML = '<div class="jgw">' + jobTop(item) + '<div class="ruleban">⚡ THE RULE: ' + esc(g.rule) + '</div>'
       + '<svg class="scene" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc(g.name) + ' timer"></svg>'
@@ -381,7 +382,7 @@
       + '<div class="steps">' + steps.map(function (s, i) { return '<button class="st" data-i="' + i + '"><span class="bx"></span>' + esc(s) + '</button>'; }).join('') + '</div>'
       + '<div class="msg" aria-live="polite"></div>'
       + '<div class="btns"></div></div>';
-    playButtons(); bindPlay(); drawSteps(); musicStart(g.id);
+    playButtons(); bindPlay(); drawSteps(); musicStart(g.id); paint(g, 0); eggSound(true);
     say('Go! First: ' + steps[0]);
     clearInterval(tick); tick = setInterval(frame, 80); frame();
   }
@@ -411,7 +412,7 @@
   function resume() {
     clearTimeout(st.sendT); st.sent = false; st.over = st.dur - (Date.now() - st.t0) / 1000 <= 0;
     $('.msg').textContent = 'Okay! The clock is still running. Keep going!'; say('Okay, keep going! The clock is still running.');
-    playButtons(); bindPlay(); musicStart(st.g.id); clearInterval(tick); tick = setInterval(frame, 80); frame();
+    playButtons(); bindPlay(); musicStart(st.g.id); eggSound(true); clearInterval(tick); tick = setInterval(frame, 80); frame();
   }
   function frame() {
     if (!st) return; T = (Date.now() - st.t0) / 1000;
@@ -432,7 +433,7 @@
     el.onclick = function (e) { if (e.target.closest('[data-undo]')) return resume(); var b = e.target.closest('[data-bon]'); if (b) finish(b.dataset.bon === 'yes'); };
   }
   function finish(claimed) {
-    musicStop(); var win = st.win, result = win ? 'win' : 'late', bonus = claimed ? st.g.bonus.name : '';
+    eggSound(false); musicStop(); var win = st.win, result = win ? 'win' : 'late', bonus = claimed ? st.g.bonus.name : '';
     function send() { if (st && !st.sent) { st.sent = true; clearTimeout(st.sendT); report(result, bonus); } }
     st.sendT = setTimeout(send, 15000);
     paint(st.g, win ? Math.min(.98, (Date.now() - st.t0) / 1000 / st.dur) : 1);

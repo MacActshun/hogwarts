@@ -1041,7 +1041,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-29-2355a';
+var APP_VER = '2026-12-29-2359a';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1290,10 +1290,19 @@ document.addEventListener('click', function (e) {
 }, true);
 /* Parent test play. Nothing here calls the Sheet: no check-offs, points, streaks or high scores. */
 var EGG_JOBS = ['Clean your room', 'Tidy the loft', 'Tidy the living room', 'Clear the table', 'Tidy the stairs', 'Clean the bathroom', 'Load the dishwasher', 'Unload the dishwasher', 'Fold the laundry'];
-function eggHref() { return 'games/dragon-egg.html?job=' + encodeURIComponent((window.P && P.eggJob) || 'Clean your room') + '&mins=' + ((window.P && P.eggMins) || 10); }
-document.addEventListener('change', function (e) {
-  if (e.target.id !== 'eggJob' && e.target.id !== 'eggMins') return;
-  P[e.target.id] = e.target.value; document.getElementById('eggLink').href = eggHref();
+function timerHref(page) {
+  var q = window.P || {}, steps = String(q.timerSteps || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean).join('|');
+  return 'games/' + page + '.html?job=' + encodeURIComponent(q.timerJob || 'Clean your room') + '&mins=' + (q.timerMins || 10) + (steps ? '&steps=' + encodeURIComponent(steps) : '');
+}
+['input', 'change'].forEach(function (ev) {
+  document.addEventListener(ev, function (e) {
+    if (!/^timer(Job|Mins|Steps)$/.test(e.target.id)) return;
+    P[e.target.id] = e.target.value;
+    document.getElementById('eggLink').href = timerHref('dragon-egg');
+    document.getElementById('borginLink').href = timerHref('borgin-and-burkes');
+    document.getElementById('eggPrev').href = timerHref('dragon-egg') + '&preview=1';
+    document.getElementById('borginPrev').href = timerHref('borgin-and-burkes') + '&preview=1';
+  });
 });
 function tryGame(kind, lvl) {
   if (kind === 'dash' || kind === 'chase') return openArcade(kind, true);
@@ -1897,11 +1906,11 @@ var OFFICE_TABS = [
 var OFFICE_CARDS = [
   ['ok', 'Today\'s jobs', 'today'], ['moments', 'Badge moments', 'today'], ['argue', 'When brothers argue', 'today'], ['deed', 'Give or take points', 'today'], ['screen', 'Screen time today', 'today'],
   ['owlpost', 'Owl Post letters', 'owlery'], ['duty', 'Add a job for the boys', 'owlery'], ['mine', 'Dad &amp; Mom', 'owlery'],
-  ['prophet', 'The Daily Prophet', 'today'], ['cup', 'The House Cup', 'hall'], ['timers', 'Job timers', 'owlery'], ['recent', 'Recent points', 'hall'],
+  ['prophet', 'The Daily Prophet', 'today'], ['cup', 'The House Cup', 'hall'], ['samples', 'Job Minigame samples', 'owlery'], ['timers', 'Job Minigames', 'owlery'], ['recent', 'Recent points', 'hall'],
   ['classes', 'Class websites', 'classes'], ['quests', 'Room of Requirement quests', 'ror'], ['games', 'Games &amp; unlockables', 'ror'], ['trygames', 'Try the games', 'ror'],
   ['wand', 'The Wand Shop', 'profiles'], ['sort', 'The Sorting Hat', 'profiles'], ['photos', 'Photos &amp; Pensieve', 'profiles'], ['badges', 'Badges', 'profiles'], ['book', 'Badge Book', 'profiles'], ['hints', 'Hogwarts Hints', 'profiles'], ['codes', 'Secret codes', 'profiles']
 ];
-var OFFICE_ICON = { trygames: '🎮', energy: '⚡', owlpost: '✉️', moments: '⚔️', book: '📖', hints: '💡', ok: '🧹', deed: '⭐', argue: '🤝', screen: '📺', mine: '🧹', duty: '📝', cup: '🏆', timers: '⏳', jobs: '🧹', hcustom: '✏️', recent: '↩️', prophet: '📰', quests: '🗝️', games: '🔓', classes: '📚', wand: '🪄', sort: '🎩', badges: '🏅', codes: '🔑', photos: '🖼' };
+var OFFICE_ICON = { samples: '🎮', trygames: '🎮', energy: '⚡', owlpost: '✉️', moments: '⚔️', book: '📖', hints: '💡', ok: '🧹', deed: '⭐', argue: '🤝', screen: '📺', mine: '🧹', duty: '📝', cup: '🏆', timers: '⏳', jobs: '🧹', hcustom: '✏️', recent: '↩️', prophet: '📰', quests: '🗝️', games: '🔓', classes: '📚', wand: '🪄', sort: '🎩', badges: '🏅', codes: '🔑', photos: '🖼' };
 var OFFICE_HELP = {
   trygames: ['Lets Mom or Dad play every game to see how it works, including ones still locked for the boys.', 'Nothing. Test play never checks off a job, gives points, counts toward a win streak or changes a high score.', 'Tap a game. In the job games, you can tap "Whole job done!" any time to see the ending.'],
   hcustom: ['Gives or takes any number of points from any house, for any reason.', 'The points and your reason show in the House Cup and Recent points.', 'Pick the house, Give or Take, tap or type the points, type why, then tap the button.'],
@@ -2134,7 +2143,7 @@ function renderOffice(p) {
   /* Job timers: how long, extra time per kid, and how many wins in a row unlock the next game */
   var TG = ['Dragon Egg', 'Invisibility Cloak', 'Howler', 'Mandrakes', "Fluffy's Lullaby", 'Knight Bus', 'Gringotts Cart', 'The Burrow', 'Second Task', 'Borgin and Burkes'];
   var tms = p.timers || {}, tAny = tms[boys[0]] || {}, tAll = String(p.timerAll || '').split(',').map(function (x) { return x.trim(); }).filter(String);
-  h += '<div class="pp"><h2>Job timers</h2><p class="note">Big jobs get a ⏳ Begin button and a story game. Finish before time runs out for +5 Beat the Clock. Each kid has one ⏳ Time-Turner (+5 min) per job. Set a single job\'s time in the Sheet\'s Everyday Duties tab, column G (0 = no timer), and its helper steps in column H.</p>'
+  h += '<div class="pp"><h2>Job Minigames</h2><p class="note">Big jobs get a ⏳ Begin button and a story game. Finish before time runs out for +5 Beat the Clock. Each kid has one ⏳ Time-Turner (+5 min) per job. Set a single job\'s time in the Sheet\'s Everyday Duties tab, column G (0 = no timer), and its helper steps in column H.</p>'
     + '<div class="fix"><div><b>Minutes for each job</b><span>Every timed job uses this unless column G says otherwise.</span></div><div style="display:flex;gap:6px;align-items:center"><button class="pb mini" data-tset="Timer minutes" data-tv="' + Math.max(1, (tAny.mins || 10) - 1) + '">−</button><b style="min-width:2.2em;text-align:center;font-size:20px">' + (tAny.mins || 10) + '</b><button class="pb mini" data-tset="Timer minutes" data-tv="' + ((tAny.mins || 10) + 1) + '">＋</button></div></div>'
     + '<div class="fix"><div><b>Wins in a row to unlock the next game</b><span>0 = every game open from the start.</span></div><div style="display:flex;gap:6px;align-items:center"><button class="pb mini" data-tset="Wins in a row to unlock a game" data-tv="' + Math.max(0, (tAny.need == null ? 3 : tAny.need) - 1) + '">−</button><b style="min-width:2.2em;text-align:center;font-size:20px">' + (tAny.need == null ? 3 : tAny.need) + '</b><button class="pb mini" data-tset="Wins in a row to unlock a game" data-tv="' + ((tAny.need == null ? 3 : tAny.need) + 1) + '">＋</button></div></div>'
     + boys.map(function (b) { var t = tms[b] || {}, m = t.mult || 1, op = (t.open || ['egg']).length, all = tAll.indexOf(b) >= 0;
@@ -2248,13 +2257,16 @@ function renderOffice(p) {
   var lockOpts = [['', '🔓 Open (no lock)']].concat(BADGES.map(function (x) { return [x[0], '🔒 ' + x[0]]; }));
   /* Parent test play: every game, with nothing saved. */
   h += '<div class="pp"><h2>Try the games</h2><p class="note">Practice only. No jobs are checked off and no points are given.</p>'
-    + '<div class="chips"><button class="pb main" data-try="jobs">⏳ All 10 job timer games</button><button class="pb" data-try="dash">🌲 Forbidden Forest Dash</button><button class="pb" data-try="chase">⚡ Snitch Chase</button></div>'
+    + '<div class="chips"><button class="pb main" data-try="jobs">⏳ All 10 Job Minigames</button><button class="pb" data-try="dash">🌲 Forbidden Forest Dash</button><button class="pb" data-try="chase">⚡ Snitch Chase</button></div>'
     + '<p class="note" style="margin-top:10px">Wizard Duel, by reading level:</p><div class="chips"><button class="pb" data-try="duel" data-lvl="0">⭐ Pictures</button><button class="pb" data-try="duel" data-lvl="1">➕ Short words</button><button class="pb" data-try="duel" data-lvl="2">✖️ Words</button></div>'
     + ((p.gameList || []).length ? '<p class="note" style="margin-top:10px">Forbidden Forest websites, locked or not:</p><div class="chips">' + p.gameList.map(function (g) { return '<a class="pb mini" target="_blank" rel="noopener" href="' + esc(g.link) + '">' + esc(g.name) + ' ↗</a>'; }).join('') + '</div>' : '')
     + '</div>';
-  h += '<div class="pp"><h2>Timer pages</h2><p class="note">Each timer on its own page. Nothing is saved to the Sheet. For Hagrid, pick the job and minutes here; the boys cannot change them on the timer.</p>'
-    + '<div class="grid2"><div><label class="l">Hagrid job</label><select id="eggJob" class="pin">' + optList(EGG_JOBS, P.eggJob || 'Clean your room') + '</select></div><div><label class="l">Minutes</label><select id="eggMins" class="pin">' + optList(['5', '8', '10', '12', '15', '20'], String(P.eggMins || 10)) + '</select></div></div>'
-    + '<div class="chips"><a id="eggLink" class="pb main" target="_blank" rel="noopener" href="' + esc(eggHref()) + '">🥚 Hagrid\'s Dragon Egg ↗</a><a class="pb main" target="_blank" rel="noopener" href="games/borgin-and-burkes.html">🗝️ Borgin and Burkes ↗</a></div></div>';
+  h += '<div class="pp"><h2>Job Minigame samples</h2><p class="note">Practice only. Nothing is saved.</p><div class="chips"><button class="pb main" data-try="jobs">▶ Try all 10 Job Minigames</button></div>'
+    + '<p class="note" style="margin-top:10px">Full-screen pages for Hagrid and Borgin and Burkes. Pick the job and minutes here; the boys cannot change them on the game.</p>'
+    + '<div class="grid2"><div><label class="l">Job</label><select id="timerJob" class="pin">' + optList(EGG_JOBS, P.timerJob || 'Clean your room') + '</select></div><div><label class="l">Minutes</label><select id="timerMins" class="pin">' + optList(['5', '8', '10', '12', '15', '20'], String(P.timerMins || 10)) + '</select></div></div>'
+    + '<label class="l">Your own checklist, one step per line (optional)</label><textarea id="timerSteps" class="pin" rows="3" style="width:100%;box-sizing:border-box">' + esc(P.timerSteps || '') + '</textarea>'
+    + '<div class="chips"><a id="eggLink" class="pb main" target="_blank" rel="noopener" href="' + esc(timerHref('dragon-egg')) + '">🥚 Hagrid\'s Dragon Egg ↗</a><a id="borginLink" class="pb main" target="_blank" rel="noopener" href="' + esc(timerHref('borgin-and-burkes')) + '">🗝️ Borgin and Burkes ↗</a></div>'
+    + '<p class="note" style="margin-top:10px">Grown-up preview, the whole story in 90 seconds:</p><div class="chips"><a id="eggPrev" class="pb" target="_blank" rel="noopener" href="' + esc(timerHref('dragon-egg') + '&preview=1') + '">👀 Hagrid ↗</a><a id="borginPrev" class="pb" target="_blank" rel="noopener" href="' + esc(timerHref('borgin-and-burkes') + '&preview=1') + '">👀 Borgin and Burkes ↗</a></div></div>';
   h += '<div class="pp"><h2>Games &amp; unlockables</h2><p class="note">Things in the Forbidden Forest. Lock any of them behind a badge, and it opens by itself the moment he earns it.</p>'
     + ((p.gameList || []).length ? p.gameList.map(function (g) {
       var ed = ge && ge.row === g.row;

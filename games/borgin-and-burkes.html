@@ -493,9 +493,9 @@ $('demoJob').onchange=$('demoMins').onchange=()=>{timer&&stop();assign({label:$(
 const P=new URLSearchParams(location.search),EMBED=P.get('embed')==='1'&&parent!==window,TEST=P.get('test')==='1';
 const tell=m=>{if(EMBED)parent.postMessage(Object.assign({jg:1},m),location.origin)};
 const el=(tag,html,into)=>{const e=document.createElement(tag);e.innerHTML=html;if(into)into.append(e);return e};
-el('style',`#seek,#fast,footer .demo{display:none}#finish{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:#0b0810d9;padding:16px}#finish[hidden],.setup[hidden]{display:none}
+el('style',`#seek,#fast,footer .demo{display:none}#finish{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:#0b0810d9;padding:16px}#finish[hidden]{display:none}
 #finish>div{max-width:520px;background:#f7e8c4;color:#2a1608;border:4px solid #7a4a1a;outline:4px solid #f2c14e;border-radius:16px;padding:22px 26px;text-align:center;font:700 19px/1.4 Georgia,serif}#finish button{margin:8px 4px 0;font:700 16px Georgia,serif}
-#done{background:#2e7d4b;border-color:#8fe0aa}footer{gap:6px;padding:5px 2px}footer button{padding:6px 9px;font-size:14px}footer output{font-size:20px;min-width:3.2em}.setup{border:2px dashed #a9824a;border-radius:10px;padding:8px 14px;margin-bottom:12px}.setup label{display:inline-block;margin:4px 12px 4px 0}.setup textarea{width:100%;box-sizing:border-box;font:400 15px Georgia,serif}`,document.head);
+#done{background:#2e7d4b;border-color:#8fe0aa}footer{gap:6px;padding:5px 2px}footer button{padding:6px 9px;font-size:14px}footer output{font-size:20px;min-width:3.2em}`,document.head);
 
 /* Music: the same original loop the castle's Borgin and Burkes game used. */
 let beat=null,out=null,off=false;try{off=localStorage.getItem('wizGameMusic')==='off'}catch(e){}
@@ -535,17 +535,14 @@ function reading(){timers.forEach(clearTimeout);$('envelope').hidden=true;$('let
 $('mission').onclick=()=>brief();
 
 const goRow=document.querySelector('#letter .go');
+/* The 90-second preview is for grown-ups only: the parent portal's preview links and its practice games. */
+if(P.get('preview')==='1'||TEST){const f=$('fast');f.style.display='inline-block';f.onclick=()=>{wake();running=true;turned=false;turner.disabled=false;began=Date.now();begin(90);musicStart()}}
 if(EMBED){
  assign({label:P.get('job')||'Your job',steps:P.get('steps')||''},Number(P.get('mins'))||10);brief();
  for(const[t,type]of[['↩ Pick a different game','back'],['🏰 Back to the castle','castle']]){const b=el('button','',goRow);b.textContent=t;b.onclick=()=>{musicStop();tell({type})}}
 }else{
- /* Stand-alone page: a grown-up chooses the job, checklist and minutes. */
- const setup=el('div','<b>Set up your mission</b><br>');setup.className='setup';
- const l1=el('label','Job ',setup),l2=el('label','Minutes ',setup);l1.append($('demoJob'));l2.append($('demoMins'));
- const own=el('textarea','',el('label','Or write your own checklist, one step per line (optional)<br>',setup));own.rows=3;
- $('letter').insertBefore(setup,$('letter').firstChild);
- const set=()=>{assign({label:$('demoJob').value,steps:own.value.trim()},$('demoMins').value);reset(mins*60)};
- $('demoJob').onchange=$('demoMins').onchange=own.onchange=set;
+ /* Stand-alone page: the job, checklist and minutes come from the parent portal's link. Nothing to set up here. */
+ assign({label:P.get('job')||'Clean your room',steps:P.get('steps')||''},Math.min(60,Number(P.get('mins'))||10));reset(mins*60);
 }
 })();
 </script>

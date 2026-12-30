@@ -124,9 +124,27 @@ const acts={
 async function act(id){if(busy[id])return;busy[id]=1;try{await acts[id]()}finally{setTimeout(()=>busy[id]=0,id==='window'||id==='coat'?3000:900)}}
 for(const h of hut.querySelectorAll('.hot')){h.onclick=()=>act(h.dataset.id);h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(h.dataset.id)}}}
 const cks=[...hut.querySelectorAll('.ck')];let lastShake=0;
+/* Sounds, all made here: the fire crackling, a crack each time the shell splits, and the hatching. */
+let ac=null,master=null,noise=null,popper=null,cracked=0,roar=null;
+function burstNoise(at,len,type,freq,vol,q){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type=type;f.frequency.value=freq;f.Q.value=q||1;
+ g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+Math.min(.008,len/4));g.gain.exponentialRampToValueAtTime(.0001,at+len);s.connect(f).connect(g).connect(master);s.start(at,Math.random()*1.5,len+.02)}
+function crackle(){burstNoise(ac.currentTime+.01,rnd(.008,.035),'highpass',rnd(900,3500),rnd(.05,.3));popper=setTimeout(crackle,Math.random()<.3?rnd(15,60):rnd(80,380))}
+function crack(){const t=ac.currentTime+.02;[0,.05,.085,.15].forEach((d,i)=>burstNoise(t+d,i?.04:.09,'bandpass',rnd(1600,3200),i?.6:1.1,2.5));burstNoise(t,.16,'lowpass',260,.9)}
+function chirp(at,len,from,to,vol){const o=ac.createOscillator(),g=ac.createGain(),v=ac.createOscillator(),d=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(from,at);o.frequency.exponentialRampToValueAtTime(to,at+len);
+ v.frequency.value=22;d.gain.value=from*.07;v.connect(d).connect(o.frequency);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+.05);g.gain.exponentialRampToValueAtTime(.0001,at+len);o.connect(g).connect(master);o.start(at);v.start(at);o.stop(at+len);v.stop(at+len)}
+function hatch(){const t=ac.currentTime+.02;for(let i=0;i<14;i++)burstNoise(t+i*.035+rnd(0,.02),.07,'bandpass',rnd(900,3600),1,2);burstNoise(t,.5,'lowpass',300,1.4);
+ chirp(t+.75,.35,520,1150,.22);chirp(t+1.15,.55,1100,480,.22);burstNoise(t+1.7,1.3,'bandpass',650,.8,.7)}
+function sound(on){
+ clearTimeout(popper);popper=null;if(roar){roar.stop();roar=null}if(master){master.disconnect();master=null}
+ if(!on)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=ac||new C();ac.resume();
+ if(!noise){noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ master=ac.createGain();master.gain.value=.6;master.connect(ac.destination);
+ roar=ac.createBufferSource();roar.buffer=noise;roar.loop=true;const f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.frequency.value=380;g.gain.value=.12;roar.connect(f).connect(g).connect(master);roar.start();crackle()}
 function set(p){
  p=Math.max(0,Math.min(1,p));const was=hut.classList.contains('open');
  cks.forEach(c=>c.classList.toggle('on',p>=+c.dataset.at));
+ const n=cks.filter(c=>p>=+c.dataset.at).length;if(master&&n>cracked&&p<1)crack();cracked=n;
+ if(master&&p>=1&&!was)hatch();
  $('moon').setAttribute('transform',`translate(${200-12*p} ${305-140*p})`);
  hut.classList.toggle('open',p>=1);
  if(p>=1&&!was){$('hots').querySelector('[data-id=egg]').style.display='none';burst(830,520,'#ffe27a',50,170,6,30);
@@ -137,6 +155,6 @@ function set(p){
  if(p>.15&&p<1&&!calm&&Date.now()-lastShake>5000-p*3600){lastShake=Date.now();$('rock').animate(turn([0,-3*p,3*p,-2*p,0]),600)}
 }
 set(0);
-return {set};
+return {set,sound};
 }};
 })();

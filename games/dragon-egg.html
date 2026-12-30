@@ -6,13 +6,15 @@ button,select,textarea{font:inherit}button{padding:8px 14px;border-radius:8px;bo
 #steps button{display:block;width:100%;text-align:left;margin-top:6px;background:#fff8e4;color:#2a1608;border-color:#a9824a}#steps button[aria-pressed=true]{opacity:.55;text-decoration:line-through}
 footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 0}output{font-size:34px;min-width:4.5em;color:#f6c766}#done{background:#2e7d4b;border-color:#8fe0aa;margin-right:auto}
 .veil{position:fixed;inset:0;overflow:auto;background:#140f18ee;padding:16px;z-index:2;display:flex}.card{margin:auto;max-width:640px;width:100%;box-sizing:border-box;background:#f7e8c4;color:#2a1608;border:4px solid #7a4a1a;outline:4px solid #f2c14e;border-radius:16px;padding:20px 26px;font:400 17px/1.45 Georgia,serif;text-align:center}
+.veil#setup{background:#140f1833;justify-content:flex-end}#setup .card{margin:auto 0;max-width:400px;background:#f7e8c4f2}@media(max-width:900px){#setup{justify-content:center}}
+aside:has(#job:empty){visibility:hidden}
 .card h1{margin:0 0 6px;color:#8a1620}.card textarea{width:100%;box-sizing:border-box}.card label{display:block;margin:10px 0;font-weight:700}#say{font-weight:700;font-size:20px}
 @media(max-width:900px){.wrap{display:block}aside{width:auto}}</style>
 <div class="wrap"><main><div id="host" role="img" aria-label="A dragon egg hatching in Hagrid's fireplace"></div>
-<footer><output id="clock">10:00</output><button id="done">&#10003; Whole job done!</button><button id="turn">&#9203; Time-Turner +5 min</button><button id="music"></button><button id="full">&#9974; Full screen</button></footer></main>
+<footer><output id="clock">10:00</output><button id="done">&#10003; Whole job done!</button><button id="turn">&#9203; Time-Turner +5 min</button><button id="music"></button><button id="sfx"></button><button id="full">&#9974; Full screen</button></footer></main>
 <aside><h3 id="job"></h3><div id="steps"></div></aside></div>
 <div class="veil" id="setup"><div class="card"><h1>Hagrid's Dragon Egg</h1><p>Hagrid found a dragon egg and it is sitting in his fireplace. Any minute now it will hatch, and a baby dragon in a wooden hut is a VERY bad idea. Hagrid needs your help cleaning up before Norbert arrives!</p><p><b>Hagrid-sized trips: carry 5 things or more every trip!</b></p>
-<p id="mission"></p><button id="go">&#9654; Start the timer</button></div></div>
+<p id="mission"></p><button id="go">&#9654; Start the timer</button> <button id="fast" hidden>&#128064; 90-second preview</button></div></div>
 <div class="veil" id="end" hidden><div class="card"><p id="say"></p><div id="btns"></div></div></div>
 <script>/* The Dragon Egg hearth scene for the job timer. Loaded by jobgames.js. EggScene.mount(el) returns {set(progress 0..1)}. */
 (function(){
@@ -140,9 +142,27 @@ const acts={
 async function act(id){if(busy[id])return;busy[id]=1;try{await acts[id]()}finally{setTimeout(()=>busy[id]=0,id==='window'||id==='coat'?3000:900)}}
 for(const h of hut.querySelectorAll('.hot')){h.onclick=()=>act(h.dataset.id);h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(h.dataset.id)}}}
 const cks=[...hut.querySelectorAll('.ck')];let lastShake=0;
+/* Sounds, all made here: the fire crackling, a crack each time the shell splits, and the hatching. */
+let ac=null,master=null,noise=null,popper=null,cracked=0,roar=null;
+function burstNoise(at,len,type,freq,vol,q){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type=type;f.frequency.value=freq;f.Q.value=q||1;
+ g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+Math.min(.008,len/4));g.gain.exponentialRampToValueAtTime(.0001,at+len);s.connect(f).connect(g).connect(master);s.start(at,Math.random()*1.5,len+.02)}
+function crackle(){burstNoise(ac.currentTime+.01,rnd(.008,.035),'highpass',rnd(900,3500),rnd(.05,.3));popper=setTimeout(crackle,Math.random()<.3?rnd(15,60):rnd(80,380))}
+function crack(){const t=ac.currentTime+.02;[0,.05,.085,.15].forEach((d,i)=>burstNoise(t+d,i?.04:.09,'bandpass',rnd(1600,3200),i?.6:1.1,2.5));burstNoise(t,.16,'lowpass',260,.9)}
+function chirp(at,len,from,to,vol){const o=ac.createOscillator(),g=ac.createGain(),v=ac.createOscillator(),d=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(from,at);o.frequency.exponentialRampToValueAtTime(to,at+len);
+ v.frequency.value=22;d.gain.value=from*.07;v.connect(d).connect(o.frequency);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+.05);g.gain.exponentialRampToValueAtTime(.0001,at+len);o.connect(g).connect(master);o.start(at);v.start(at);o.stop(at+len);v.stop(at+len)}
+function hatch(){const t=ac.currentTime+.02;for(let i=0;i<14;i++)burstNoise(t+i*.035+rnd(0,.02),.07,'bandpass',rnd(900,3600),1,2);burstNoise(t,.5,'lowpass',300,1.4);
+ chirp(t+.75,.35,520,1150,.22);chirp(t+1.15,.55,1100,480,.22);burstNoise(t+1.7,1.3,'bandpass',650,.8,.7)}
+function sound(on){
+ clearTimeout(popper);popper=null;if(roar){roar.stop();roar=null}if(master){master.disconnect();master=null}
+ if(!on)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=ac||new C();ac.resume();
+ if(!noise){noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ master=ac.createGain();master.gain.value=.6;master.connect(ac.destination);
+ roar=ac.createBufferSource();roar.buffer=noise;roar.loop=true;const f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.frequency.value=380;g.gain.value=.12;roar.connect(f).connect(g).connect(master);roar.start();crackle()}
 function set(p){
  p=Math.max(0,Math.min(1,p));const was=hut.classList.contains('open');
  cks.forEach(c=>c.classList.toggle('on',p>=+c.dataset.at));
+ const n=cks.filter(c=>p>=+c.dataset.at).length;if(master&&n>cracked&&p<1)crack();cracked=n;
+ if(master&&p>=1&&!was)hatch();
  $('moon').setAttribute('transform',`translate(${200-12*p} ${305-140*p})`);
  hut.classList.toggle('open',p>=1);
  if(p>=1&&!was){$('hots').querySelector('[data-id=egg]').style.display='none';burst(830,520,'#ffe27a',50,170,6,30);
@@ -153,7 +173,7 @@ function set(p){
  if(p>.15&&p<1&&!calm&&Date.now()-lastShake>5000-p*3600){lastShake=Date.now();$('rock').animate(turn([0,-3*p,3*p,-2*p,0]),600)}
 }
 set(0);
-return {set};
+return {set,sound};
 }};
 })();
 </script>
@@ -172,9 +192,11 @@ const STEPS=[
     [/bathroom/i, 'Put things away|Wipe it down|Towels in the hamper|Floor check'],
     [/laundry/i, 'Fold the shirts|Fold the pants|Match the socks|Put it all away']
   ];
-const STEPLIST=((STEPS.find(d=>d[0].test(JOB))||[0,'Get started|Keep going|Finish strong|Check your work'])[1]).split('|');
+const STEPLIST=(P.get('steps')||(STEPS.find(d=>d[0].test(JOB))||[0,'Get started|Keep going|Finish strong|Check your work'])[1]).split('|').map(x=>x.trim()).filter(Boolean);
 $('mission').innerHTML='Your job: <b></b><br>You have <b>'+MINS+(MINS===1?' minute':' minutes')+'</b>.';$('mission').querySelector('b').textContent=JOB;
 $('clock').textContent=MINS+':00';
+let snd=true;try{snd=localStorage.getItem('wizGameSounds')!=='off'}catch(e){}
+const sfxLabel=()=>$('sfx').innerHTML=snd?'&#128293; Sounds on':'&#128263; Sounds off';sfxLabel();
 let len=600,t0=0,held=0,tick=null,running=false,turned=false,ac=null,out=null,beat=null,off=false;
 try{off=localStorage.getItem('wizGameMusic')==='off'}catch(e){}
 const label=()=>$('music').innerHTML=off?'&#128263; Music off':'&#127925; Music on';label();
@@ -185,16 +207,19 @@ function music(){quietDown();if(off)return;ac=ac||new(window.AudioContext||windo
  beat=setInterval(()=>{if(next<ac.currentTime)next=ac.currentTime+.05;while(next<ac.currentTime+.4){const n=song[i%song.length];if(n!=='.')note(p(+n),next,step*1.8,'triangle',.16);if(i%4===0){const l=[0,3,4,0][Math.floor(i/8)%4];note(p(l+(i%8?4:0))-12,next,step*3.5,'sine',.14)}i++;next+=step}},100)}
 const gone=()=>(Date.now()-t0)/1000;
 function draw(){const e=running?gone():held,left=Math.max(0,Math.ceil(len-e));$('clock').textContent=left?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'0:00';scene.set(Math.min(1,e/len))}
-function run(){running=true;clearInterval(tick);tick=setInterval(draw,80);music();$('end').hidden=true}
-function pause(){held=gone();running=false;clearInterval(tick);quietDown()}
+function run(){running=true;scene.sound(snd);clearInterval(tick);tick=setInterval(draw,80);music();$('end').hidden=true}
+function pause(){held=gone();running=false;clearInterval(tick);quietDown();scene.sound(false)}
 function home(){pause();held=0;$('setup').hidden=false;$('end').hidden=true;scene.set(0)}
 function ask(text,list){$('say').textContent=text;$('btns').textContent='';for(const[t,f]of list){const b=document.createElement('button');b.textContent=t;b.onclick=f;$('btns').append(b,' ')}$('end').hidden=false}
 const resume=()=>{t0=Date.now()-held*1000;run()};
 $('go').onclick=()=>{$('job').textContent=JOB;$('steps').textContent='';for(const s of STEPLIST){const b=document.createElement('button');b.textContent=s;b.setAttribute('aria-pressed','false');b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='false');$('steps').append(b)}
  len=MINS*60;turned=false;$('turn').disabled=false;t0=Date.now();$('setup').hidden=true;run()};
+/* The 90-second preview shows only on the parent portal's preview link. */
+if(P.get('preview')==='1'){$('fast').hidden=false;$('fast').onclick=()=>{$('go').onclick();len=90;draw()}}
 $('done').onclick=()=>{pause();const win=held<len;ask('Did you carry 5 things or more on EVERY trip?',[['Yes!',()=>finish(win,true)],['Not this time',()=>finish(win,false)],['Oops, not done yet',resume]])};
 function finish(win,haul){scene.set(win?Math.min(.98,held/len):1);ask((win?'Brilliant! Even Norbert\'s impressed.':'Job done! Next time, try to beat the dragon.')+(haul?' Hagrid-sized hauling, too!':''),[['Hooray!',home],["Undo, I'm not done",resume]])}
 $('turn').onclick=()=>{if(turned||!running)return;turned=true;$('turn').disabled=true;len+=300};
 $('music').onclick=()=>{off=!off;try{localStorage.setItem('wizGameMusic',off?'off':'on')}catch(e){}label();if(running)off?quietDown():music()};
+$('sfx').onclick=()=>{snd=!snd;try{localStorage.setItem('wizGameSounds',snd?'on':'off')}catch(e){}sfxLabel();if(running)scene.sound(snd)};
 $('full').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()};
 </script>
