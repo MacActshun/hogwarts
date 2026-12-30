@@ -1041,7 +1041,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-29-1930a';
+var APP_VER = '2026-12-29-2330a';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -2246,6 +2246,8 @@ function renderOffice(p) {
     + '<p class="note" style="margin-top:10px">Wizard Duel, by reading level:</p><div class="chips"><button class="pb" data-try="duel" data-lvl="0">⭐ Pictures</button><button class="pb" data-try="duel" data-lvl="1">➕ Short words</button><button class="pb" data-try="duel" data-lvl="2">✖️ Words</button></div>'
     + ((p.gameList || []).length ? '<p class="note" style="margin-top:10px">Forbidden Forest websites, locked or not:</p><div class="chips">' + p.gameList.map(function (g) { return '<a class="pb mini" target="_blank" rel="noopener" href="' + esc(g.link) + '">' + esc(g.name) + ' ↗</a>'; }).join('') + '</div>' : '')
     + '</div>';
+  h += '<div class="pp"><h2>Timer pages</h2><p class="note">Each timer on its own page, with your choice of job, checklist and minutes. Nothing is saved to the Sheet.</p>'
+    + '<div class="chips"><a class="pb main" target="_blank" rel="noopener" href="games/dragon-egg.html">🥚 Hagrid\'s Dragon Egg ↗</a><a class="pb main" target="_blank" rel="noopener" href="games/borgin-and-burkes.html">🗝️ Borgin and Burkes ↗</a></div></div>';
   h += '<div class="pp"><h2>Games &amp; unlockables</h2><p class="note">Things in the Forbidden Forest. Lock any of them behind a badge, and it opens by itself the moment he earns it.</p>'
     + ((p.gameList || []).length ? p.gameList.map(function (g) {
       var ed = ge && ge.row === g.row;

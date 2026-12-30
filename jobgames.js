@@ -16,11 +16,11 @@
   var DEFAULT_STEPS = [
     [/unload.*dish|put away the silverware/i, 'Top rack: cups|Top rack: bowls|Top rack: everything else|Bottom rack: plates|Bottom rack: silverware|Bottom rack: everything else'],
     [/load.*dish|dishes to load/i, 'Top rack: cups|Top rack: bowls|Top rack: everything else|Bottom rack: plates|Bottom rack: silverware|Bottom rack: everything else|Close it and tell a grown-up'],
-    [/loft/i, 'All clothes into the laundry basket|Trash in the garbage|Big toys back to their spots|Small toys into their bins|Books back on the shelf|Pillows and blankets back|Floor check: look under things'],
+    [/loft/i, 'All clothes into their drawers|Trash in the garbage|Big toys back to their spots|Small toys into their bins|Books back on the shelf|Pillows and blankets back|Floor check: look under things'],
     [/living room/i, 'Plates, cups and food to the kitchen|Trash in the garbage|Toys back up to the loft|Pillows and blankets back on the couch|Push furniture back to its spot|Floor check'],
     [/table/i, 'Dishes to the counter|Food put away or thrown out|Wipe the table|Push in the chairs|Sweep under the table'],
     [/stair/i, 'Grab everything on the stairs|Carry each thing where it goes|Check every step, top to bottom'],
-    [/room/i, 'Clothes in the hamper|Trash in the garbage|Toys put away|Make the bed|Floor check'],
+    [/room/i, 'Clothes in their drawers|Trash in the garbage|Toys put away|Make the bed|Floor check'],
     [/bathroom/i, 'Put things away|Wipe it down|Towels in the hamper|Floor check'],
     [/laundry/i, 'Fold the shirts|Fold the pants|Match the socks|Put it all away']
   ];
@@ -332,9 +332,32 @@
       var id = b.dataset.pick; if (!id) return;
       if (id === '__rand') id = open[Math.floor(Math.random() * open.length)];
       if (open.indexOf(id) < 0) { say('That one is still locked. Keep winning to unlock it!'); return; }
-      rules(item, opts, gameById(id));
+      if (id === 'borgin') mapGame(item, opts); else rules(item, opts, gameById(id));
     };
   }
+  /* Borgin and Burkes is its own page (games/), shown full screen over the castle. It sends back what happened. */
+  var VER = document.currentScript ? (document.currentScript.src.split('v=')[1] || '') : '', heard = null;
+  function mapGame(item, opts) {
+    var q = 'embed=1&v=' + VER + '&job=' + encodeURIComponent(item.label) + '&mins=' + opts.mins + (item.steps ? '&steps=' + encodeURIComponent(item.steps) : '') + (opts.test ? '&test=1' : '');
+    var sent = false;
+    el.onclick = null;
+    el.innerHTML = '<iframe title="Borgin and Burkes" allow="fullscreen; autoplay" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0" src="games/borgin-and-burkes.html?' + q + '"></iframe>';
+    var frame = el.firstChild;
+    frame.onload = function () { try { frame.contentWindow.focus(); } catch (e) {} };
+    unhear();
+    heard = function (e) {
+      var m = e.data;
+      if (e.origin !== location.origin || e.source !== frame.contentWindow || !m || !m.jg) return;
+      if (m.type === 'done') { if (!sent) { sent = true; try { opts.onDone(m.result, 'borgin', opts.mins, !!m.turned, m.bonus || ''); } catch (x) {} } return; }
+      unhear();
+      if (m.type === 'back') return picker(item, opts);
+      close();
+      if (m.type === 'castle') { var b = document.createElement('button'); b.setAttribute('data-castle', '1'); document.body.appendChild(b); b.click(); b.remove(); }
+    };
+    window.addEventListener('message', heard);
+  }
+  function unhear() { if (heard) window.removeEventListener('message', heard); heard = null; }
+
   function rules(item, opts, g) {
     el.innerHTML = '<div class="jgw">' + jobTop(item) + '<h2>' + g.em + ' ' + g.name + '</h2><p class="story" style="font-size:18px">' + esc(g.intro) + '</p>'
       + '<svg class="scene" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc(g.name) + '"></svg>'
