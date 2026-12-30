@@ -9,7 +9,8 @@ footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 0}out
 .veil#setup{background:#140f1833}#setup .card{margin:auto auto 0;max-width:900px;padding:12px 26px}#setup .card h1{font-size:26px}#setup .card p{margin:6px 0}
 aside:has(#job:empty){visibility:hidden}
 .card h1{margin:0 0 6px;color:#8a1620}.card textarea{width:100%;box-sizing:border-box}.card label{display:block;margin:10px 0;font-weight:700}#say{font-weight:700;font-size:20px}
-@media(max-width:900px){.wrap{display:block}aside{width:auto}}</style>
+footer{flex-wrap:nowrap;gap:clamp(4px,.6vw,10px)}footer button{white-space:nowrap;font-size:clamp(11px,1.15vw,16px);padding:8px clamp(5px,.8vw,14px)}footer output{font-size:clamp(20px,2.6vw,34px);min-width:3.3em}
+@media(max-width:900px){.wrap{display:block}aside{width:auto}footer{flex-wrap:wrap}}</style>
 <div class="wrap"><main><div id="host" role="img" aria-label="A dragon egg hatching in Hagrid's fireplace"></div>
 <footer><output id="clock">10:00</output><button id="done">&#10003; Whole job done!</button><button id="turn">&#9203; Time-Turner +5 min</button><button id="music"></button><button id="sfx"></button><button id="full">&#9974; Full screen</button></footer></main>
 <aside><h3 id="job"></h3><div id="steps"></div></aside></div>
