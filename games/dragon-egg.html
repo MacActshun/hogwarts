@@ -177,7 +177,7 @@ async function act(id){if(busy[id])return;busy[id]=1;blip(id);try{await acts[id]
 for(const h of hut.querySelectorAll('.hot')){h.onpointerenter=()=>wiggle(h.dataset.id,h);h.onclick=()=>act(h.dataset.id);h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(h.dataset.id)}}}
 const cks=[...hut.querySelectorAll('.ck')];let lastShake=0;
 /* Sounds, all made here: the fire crackling, a crack each time the shell splits, and the hatching. */
-let ac=null,master=null,noise=null,popper=null,cracked=0,roar=null;
+let ac=null,master=null,noise=null,popper=null,cracked=0;
 function burstNoise(at,len,type,freq,vol,q,out){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type=type;f.frequency.value=freq;f.Q.value=q||1;
  g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+Math.min(.008,len/4));g.gain.exponentialRampToValueAtTime(.0001,at+len);s.connect(f).connect(g).connect(out||master);s.start(at,Math.random()*1.5,len+.02)}
 function crackle(){burstNoise(ac.currentTime+.01,rnd(.008,.035),'highpass',rnd(900,3500),rnd(.05,.3));popper=setTimeout(crackle,Math.random()<.3?rnd(15,60):rnd(80,380))}
@@ -189,10 +189,10 @@ function hatch(){const t=ac.currentTime+.02;for(let i=0;i<14;i++)burstNoise(t+i*
 function ready(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;ac=ac||new C();ac.resume();
  if(!noise){noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return true}
 function sound(on){
- clearTimeout(popper);popper=null;if(roar){roar.stop();roar=null}if(master){master.disconnect();master=null}
+ clearTimeout(popper);popper=null;if(master){master.disconnect();master=null}
  if(!on||!ready())return;
  master=ac.createGain();master.gain.value=.6;master.connect(ac.destination);
- roar=ac.createBufferSource();roar.buffer=noise;roar.loop=true;const f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.frequency.value=380;g.gain.value=.12;roar.connect(f).connect(g).connect(master);roar.start();crackle()}
+ crackle()}
 function set(p){
  p=Math.max(0,Math.min(1,p));const was=hut.classList.contains('open');
  cks.forEach(c=>c.classList.toggle('on',p>=+c.dataset.at));
