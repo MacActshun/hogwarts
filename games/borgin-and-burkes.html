@@ -141,7 +141,7 @@ function member(x,y,i,pop){
 }
 function broom(x,y,a){put('broom',x,y+22,44,{r:a+2.9});return;g.save();g.translate(x,y);g.rotate(a);g.strokeStyle='#1c0d08';g.lineWidth=8;g.beginPath();g.moveTo(-34,0);g.lineTo(14,0);g.stroke();g.strokeStyle='#9a6330';g.lineWidth=4;g.stroke();
  g.fillStyle='#d9a441';g.strokeStyle='#1c0d08';g.lineWidth=2;g.beginPath();g.moveTo(10,-4);g.lineTo(38,-13);g.lineTo(34,0);g.lineTo(38,13);g.lineTo(10,4);g.closePath();g.fill();g.stroke();g.restore()}
-function owl(x,y,s,flap){put(flap>0?'owlUp':'owlDown',x,y+34*s,72*s);return;g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#c8a070';g.strokeStyle='#2a1a10';g.lineWidth=2;
+function owl(x,y,s,flap,left){put(flap>0?'owlUp':'owlDown',x,y+34*s,72*s,{flip:left});return;g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#c8a070';g.strokeStyle='#2a1a10';g.lineWidth=2;
  for(const k of[-1,1]){g.beginPath();g.moveTo(k*6,0);g.quadraticCurveTo(k*22,-16+flap*16,k*34,-4+flap*14);g.quadraticCurveTo(k*20,4,k*6,8);g.fill();g.stroke()}
  g.beginPath();g.ellipse(0,2,11,14,0,0,7);g.fill();g.stroke();circle(-4,-4,4,'#fff');circle(4,-4,4,'#fff');circle(-4,-4,2,'#111');circle(4,-4,2,'#111');circle(0,2,2.5,'#e8a030');g.restore()}
 const SWEETS=['#ff4d6d','#ffd23a','#4cd6ff','#8cff6a','#c77dff','#ff9a3a'];
@@ -164,7 +164,7 @@ function effect(u){
   label('WHOOSH!',c[0]+60,c[1]-95,30,'#ffd23a')
  }
  if(kind==='owls'){
-  for(let i=0;i<5;i++){const a=now*2.4+i*1.26,x=c[0]+Math.cos(a)*(48+i*7),y=c[1]-55+Math.sin(a*1.7)*40;owl(x,y,.8+rnd(i)*.35,Math.sin(now*14+i))}
+  for(let i=0;i<5;i++){const a=now*2.4+i*1.26,x=c[0]+Math.cos(a)*(48+i*7),y=c[1]-55+Math.sin(a*1.7)*40;owl(x,y,.8+rnd(i)*.35,Math.sin(now*14+i),Math.sin(a)>0)}
   for(let i=0;i<26;i++){const t=(now*.6+rnd(i))%1,x=c[0]+(rnd(i,2)-.5)*170+Math.sin(t*9+i)*14,y=c[1]-130+t*140;g.save();g.translate(x,y);g.rotate(Math.sin(t*8+i));g.globalAlpha=on;g.fillStyle='#fff4d8';g.strokeStyle='#4a2c10';g.lineWidth=1.5;g.fillRect(-9,-6,18,12);g.strokeRect(-9,-6,18,12);g.beginPath();g.moveTo(-9,-6);g.lineTo(0,1);g.lineTo(9,-6);g.stroke();circle(0,1,2.5,'#b3262a',on);g.restore()}
   label('HOOT! HOOT!',c[0],c[1]-145,28,'#fff0c8')
  }
@@ -324,17 +324,17 @@ function hedwig(u){if(!IMG.noOwl.complete)return;g.drawImage(IMG.noOwl,80,60,70,
 /* The visitors. Only one is ever on the map, chosen at random. */
 const VISITS={
  courier:u=>put('courier',lerp(-90,1800,u),250+Math.sin(u*9)*35,135,{r:Math.sin(now*3)*.04}),
- florist:u=>stroll('florist',u,[380,305],[640,292],112,-1),
+ florist:u=>stroll('florist',u,[380,305],[640,292],112,1),
  shopper:u=>stroll('shopper',u,[575,720],[830,706],112,1),
  reader:u=>stroll('news',u,[185,602],[380,590],112,1,3),
  icecream:u=>stroll('boy',u,[690,300],[430,310],108,-1),
- cart:u=>{stroll('cart',u,[420,305],[650,298],118,-1,1.5);if(Math.sin(now*4)>.6)label('ding!',lerp(420,650,u)+52,190,22,'#fff0a0')},
+ cart:u=>{stroll('cart',u,[420,305],[650,298],118,1,1.5);if(Math.sin(now*4)>.6)label('ding!',lerp(420,650,u)+52,190,22,'#fff0a0')},
  trunk:u=>stroll('trunk',u,[600,724],[840,704],88,1,9),
  violin:u=>{put('violin',560,330+Math.sin(now*2)*9,105,{a:fade(u),r:Math.sin(now*3)*.09});for(let i=0;i<3;i++){const t=(now*.6+i/3)%1;label(i%2?'\u266b':'\u266a',605+t*70,240-t*60+Math.sin(t*9)*8,30,`rgba(255,240,170,${fade(u)*(1-t)})`)}},
  frog:u=>{const hops=u*6,x=lerp(880,1220,u),air=Math.abs(Math.sin(hops*3.1416));put('frog',x,735-air*55+u*15,52,{a:fade(u),r:Math.cos(hops*3.1416)*-.18})},
  cat:u=>stroll('cat',u,[590,878],[900,878],88,1,2),
  raven:u=>put('raven',lerp(1760,1080,u),215+Math.sin(u*12)*30,92+Math.sin(now*12)*7,{flip:true}),
- ghost:u=>put('ghost',lerp(1150,1350,u),600+Math.sin(now*1.6)*14,135,{a:.75*fade(u),flip:true}),
+ ghost:u=>put('ghost',lerp(1150,1350,u),600+Math.sin(now*1.6)*14,135,{a:.75*fade(u)}),
  letter:u=>put('letter',lerp(140,520,u),170+Math.sin(u*14)*40,62,{a:fade(u),r:Math.sin(now*5)*.15}),
  books:u=>put('books',660,500-Math.sin(u*3.1416)*55+Math.sin(now*2.4)*6,86,{a:fade(u),r:Math.sin(now*1.7)*.08}),
  watering:u=>put('can',590,715,112,{a:fade(u),r:Math.sin(now*3)*.02}),
