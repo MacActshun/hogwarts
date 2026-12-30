@@ -219,13 +219,18 @@ function alarm(ac,k,t){
  if(k==='here'){hiss(ac,t,500,1400,.9,.35);tone(ac,t,90,220,.9,'sawtooth',.14);for(const d of[1,1.18]){tone(ac,t+d,1568,1560,.6,'sine',.25);tone(ac,t+d,2093,2085,.45,'sine',.14)}
   tone(ac,t+1.7,110,38,1.2,'sine',.6);tone(ac,t+4,130,45,.35,'sine',.8);hiss(ac,t+4,300,90,.25,.5);for(const f of[110,131,156])tone(ac,t+1.75,f,f*.97,2.4,'sawtooth',.11)}
 }
-/* A soft murmur, like someone talking, when new words show up. The Death Eater sounds lower. */
-function talk(who,text){if(quiet||!timer||!audio)return;const t=audio.currentTime+.06,base=/eater/i.test(who)?105:190,n=Math.max(4,Math.min(9,Math.round(text.length/9)));
- for(let i=0,at=t;i<n;i++){const o=audio.createOscillator(),f=audio.createBiquadFilter(),g=audio.createGain(),len=.06+Math.random()*.05,pitch=base*(.85+Math.random()*.4);
-  o.type='sawtooth';o.frequency.setValueAtTime(pitch,at);o.frequency.linearRampToValueAtTime(pitch*(.9+Math.random()*.2),at+len);
-  f.type='bandpass';f.Q.value=4;f.frequency.value=[500,700,900,1150][Math.random()*4|0];
-  g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.09,at+.015);g.gain.exponentialRampToValueAtTime(.0001,at+len);
-  o.connect(f).connect(g).connect(audio.destination);o.start(at);o.stop(at+len+.02);at+=len+.025+(Math.random()<.2?.09:0)}}
+/* A voice for whoever is talking, so you know new words are up. DA: a "psst" and quick high chatter.
+   Death Eater: a low boom and a slow growl. Narrator: a bright chime and a calm storyteller. Owl: hoo-hoo. */
+function talk(who,text){if(quiet||!timer||!audio)return;const ac=audio,t=ac.currentTime+.06,size=Math.round(text.length/10);
+ const voice=(at,len,f0,f1,type,freq,q,vol)=>{const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,at);o.frequency.exponentialRampToValueAtTime(f1,at+len);
+  f.type='bandpass';f.frequency.value=freq;f.Q.value=q;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+.02);g.gain.exponentialRampToValueAtTime(.0001,at+len);o.connect(f).connect(g).connect(ac.destination);o.start(at);o.stop(at+len+.02)};
+ if(/eater/i.test(who)){tone(ac,t,95,42,.9,'sine',.55);
+  for(let i=0,at=t+.3;i<Math.max(3,Math.min(6,size));i++,at+=.27)voice(at,.24,72+Math.random()*22,58,'sawtooth',[260,330,420][i%3],3,.4)}
+ else if(/narrator/i.test(who)){[1047,1319,1568].forEach((f,i)=>tone(ac,t+i*.09,f,f,.7,'sine',.13));
+  for(let i=0,at=t+.4;i<Math.max(4,Math.min(7,size));i++,at+=.14){const p=150+(i%3)*22;voice(at,.12,p,p*.93,'triangle',[520,720,880][i%3],2,.3)}}
+ else if(/owl/i.test(who)){[0,.45].forEach(d=>tone(ac,t+d,470,390,.34,'sine',.3))}
+ else{hiss(ac,t,5200,3200,.2,.22);
+  for(let i=0,at=t+.24;i<Math.max(5,Math.min(9,size));i++,at+=.085){const p=300+Math.random()*130;voice(at,.065,p,p*1.12,'square',[1100,1500,1900][Math.random()*3|0],5,.16)}}}
 let was=0;
 function clockSounds(){const step=elapsed-was,ran=step>0&&step<1.5;
  if(ran&&!quiet&&audio){if(length>30&&was<length-30&&elapsed>=length-30)alarm(audio,'warn',audio.currentTime+.05);if(was<length&&elapsed>=length)alarm(audio,'here',audio.currentTime+.05)}
