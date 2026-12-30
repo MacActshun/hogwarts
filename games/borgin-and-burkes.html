@@ -405,11 +405,13 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 setMax(false);
 function frame(ms){
  now=calm?0:ms/1000;const p=elapsed/length,h=where(p);kind=h.k;const d=D[kind];g.clearRect(0,0,1706,922);
- lights(p);lanterns();ambient(h.u!==null);smoke();
+ lights(p);lanterns();smoke();
  work(p);
  g.save();g.translate(842,292);g.rotate(-.04);g.fillStyle='#5a2a8a';g.strokeStyle='#f2c14e';g.lineWidth=3;g.beginPath();g.roundRect(-52,-19,104,34,8);g.fill();g.stroke();label("ZONKO'S",0,7,19,'#fff0a0');g.restore();
  /* footprints */
  for(let s=18,i=0;s<h.dist-20;s+=24,i++){const a=at(MAIN,s),b=at(MAIN,s+4),an=Math.atan2(b[1]-a[1],b[0]-a[0]),o=i%2?8:-8;g.save();g.translate(a[0],a[1]);g.rotate(an);g.fillStyle='#3a2010';g.globalAlpha=.66;g.beginPath();g.ellipse(2,o,7,4,0,0,7);g.arc(-8,o,3,0,7);g.fill();g.restore()}
+ /* visitors are drawn after the footsteps, so they walk in front of them */
+ ambient(h.u!==null);
  /* spotlight on the ambush */
  if(h.u!==null){const dim=.45*Math.min(1,h.u*12,(1-h.u)*12),[cx,cy]=kind==='gate'?[1140,540]:[d.c[0],d.c[1]-30],q=g.createRadialGradient(cx,cy,170,cx,cy,460);q.addColorStop(0,'rgba(10,5,20,0)');q.addColorStop(1,`rgba(10,5,20,${dim})`);g.fillStyle=q;g.fillRect(0,0,1706,922)}
  if(h.u!==null&&kind==='swamp')effect(h.u);
