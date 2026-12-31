@@ -720,6 +720,7 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 #cupCel .cuprow.cwin{background:var(--glow);color:#fff}
 #cupCel button{margin-top:14px;min-height:52px;padding:0 30px;border-radius:999px;border:3px solid var(--trim);background:var(--main);color:#fff;font-family:inherit;font-weight:900;font-size:21px;cursor:pointer}
 body.rv-pics #cupCel .cuprow span.hn{display:none}
+.savebar{position:fixed;left:50%;bottom:14px;transform:translate(-50%,160%);z-index:9000;display:flex;align-items:center;gap:10px;max-width:min(680px,94vw);width:max-content;padding:10px 12px 10px 16px;border-radius:16px;background:#2A170C;border:2px solid #F6C766;box-shadow:0 10px 30px rgba(0,0,0,.5);color:#FBE8C8;transition:transform .25s}.savebar.on{transform:translate(-50%,0)}.savebar .sbt{display:flex;flex-direction:column;font-weight:800;line-height:1.2}.savebar small{font-weight:600;color:#CFC3E0;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.savebar .pb.go{background:#2E9E5A;border-color:#7CE0A0;color:#fff;font-size:17px}
 </style>
 </head>
 <body>
@@ -1053,7 +1054,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-30-1550a';
+var APP_VER = '2026-12-31-1530';
 setInterval(function () {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
@@ -1761,14 +1762,40 @@ function unlock(pin) {
 var P = { deedBoy: null, dutyBoy: null, dutyDay: 'today', dutyTime: 'After school' };
 /* Instant saves: the screen changes right away, Google saves in the background (one at a time, in order).
    If a save fails, the page reloads the real numbers and says so. */
-function pbg(fn, args, msg, instant) {
-  P.chain = P.chain || Promise.resolve();
-  saveStart(); if (msg) P.doneMsg = P.doneMsg ? 'All saved' : msg;
+/* Changes wait in a list on this page and go to the castle together when you tap 💾 Save: one trip, one wait. */
+var FN_LABEL = { approveRow: 'OK a job', rejectRow: 'Send back', markDone: 'Job checked off', markSelf: 'No-reminder +5', doneNoPoints: 'Done, no points', addPoints: 'Points', takePoints: 'Points taken', goodDeed: 'Good deed', setGamePicks: 'Minigames' };
+function qadd(fn, args, label, key) {
+  P.q = P.q || [];
+  if (key) P.q = P.q.filter(function (x) { return x.key !== key; });   /* tapping + three times is one change, not three */
+  P.q.push({ fn: fn, args: args, key: key, label: label || (fn === 'saveSetting' ? String(args[1]).replace(/^Timer extra time: /, 'Extra time: ') : '') || FN_LABEL[fn] || fn });
+  saveBar();
+}
+function saveBar() {
+  var n = (P.q || []).length, el = document.getElementById('saveBarEl');
+  if (!el) { el = document.createElement('div'); el.id = 'saveBarEl'; el.className = 'savebar'; document.body.appendChild(el); }
+  if (!n && !P.qSaving) { el.classList.remove('on'); return; }
+  var names = (P.q || []).map(function (x) { return x.label; }).filter(Boolean), uniq = names.filter(function (x, i) { return names.indexOf(x) === i; }).slice(-3);
+  el.innerHTML = P.qSaving ? '<span class="sbt">🦉 Saving ' + P.qSaving + ' change' + (P.qSaving > 1 ? 's' : '') + '… one trip, hang on</span>'
+    : '<span class="sbt"><b>' + n + ' change' + (n > 1 ? 's' : '') + ' not saved yet</b><small>' + esc(uniq.join(' · ')) + '</small></span><button class="pb" data-qdrop="1">↩ Undo all</button><button class="pb go" data-qsave="1">💾 Save</button>';
+  el.classList.add('on');
+}
+function qflush() {
+  var list = P.q || []; if (!list.length || P.qSaving) return;
+  P.q = []; P.qSaving = list.length; P.busy = (P.busy || 0) + 1; P.epoch = (P.epoch || 0) + 1; saveBar(); updSync();
+  google.script.run.withSuccessHandler(function (pp) {
+    var n = P.qSaving, errs = (pp && pp.batchErrors) || []; P.qSaving = 0; P.busy--; P.saving = {}; P.doneMsg = null;
+    if (pp) showOffice(pp, {}); saveBar(); updSync();
+    ptoast(errs.length ? (n - errs.length) + ' saved. ' + errs.length + ' didn\'t: ' + errs[0] : 'All ' + n + ' change' + (n > 1 ? 's' : '') + ' saved', !!errs.length);
+  }).withFailureHandler(function () { P.q = list.concat(P.q || []); P.qSaving = 0; P.busy--; P.saving = {}; saveBar(); updSync(); jobsRedraw(); ptoast('Couldn\'t reach the castle. Your changes are still waiting. Tap 💾 Save again.', true); })
+    .batch(S.pin, list.map(function (x) { return [x.fn, x.args]; }));
+}
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-qsave],[data-qdrop]'); if (!b) return;
+  if (b.dataset.qsave) qflush(); else { P.q = []; P.saving = {}; P.skipped = {}; saveBar(); ptoast('Changes thrown away'); refreshOffice(true); } });
+window.addEventListener('beforeunload', function (e) { if ((P.q || []).length || P.qSaving) { e.preventDefault(); e.returnValue = ''; } });
+function pbg(fn, args, msg, instant, key) {
   try { if (instant) instant(); } catch (e) {}
-  P.chain = P.chain.then(function () { return new Promise(function (res) {
-    google.script.run.withSuccessHandler(function () { res(); saveDone(); })
-      .withFailureHandler(function (e) { res(); saveDone(e.message || 'try again'); })[fn].apply(null, [S.pin].concat(args));
-  }); });
+  qadd(fn, [S.pin].concat(args), msg, key);
+  if (msg && !P.inSubmit) ptoast(msg + ' · tap 💾 Save when done');
 }
 /* A tapped row stays where it is, marked Saving, until the Sheet has answered and a fresh copy is loaded. Older answers are thrown away, so nothing bounces. */
 function saveStart() { P.busy = (P.busy || 0) + 1; P.epoch = (P.epoch || 0) + 1; ptoast('Saving to the castle… please wait', 'wait'); updSync(); }
@@ -1813,7 +1840,7 @@ function gamesOn(b) {
 }
 function saveGames(b, list, msg) {
   var t = P.data.timers = P.data.timers || {}; t[b] = t[b] || {}; t[b].picks = list.length ? list : null;
-  pbg('setGamePicks', [b, list.join(',')], msg, function () { var y = window.scrollY; renderOffice(P.data); window.scrollTo(0, y); });
+  pbg('setGamePicks', [b, list.join(',')], msg, function () { var y = window.scrollY; renderOffice(P.data); window.scrollTo(0, y); }, 'picks|' + b);
 }
 /* Pick first, then Submit: taps only mark a choice; nothing is saved until Submit. */
 function selBtn(k, act, label, cls, title) {
@@ -1832,6 +1859,7 @@ function selBar() {
   return n ? '<div class="selbar"><button class="pb main" id="selGo">Submit ' + n + (n > 1 ? ' choices' : ' choice') + '</button><button class="pb" id="selClear">Clear</button></div>' : '';
 }
 function selSubmit() {
+  P.inSubmit = true;
   var sel = P.sel || {}, pts = P.ptsEdit || {}, checks = {}, skips = {}, rejects = [], today = (P.data && P.data.today) || '';
   var waiting = {}; ((P.data && P.data.pending) || []).forEach(function (r) { waiting[r.boy + '|' + r.ref] = r; });
   Object.keys(sel).forEach(function (k) {
@@ -1852,7 +1880,7 @@ function selSubmit() {
   rejects.sort(function (a, b) { return b[0] - a[0]; }).forEach(function (r) { pbg('rejectRow', r, null); });
   Object.keys(checks).forEach(function (g) { var c = checks[g]; jobCheck(c.boy, c.ids, c.star, c.pts); });
   Object.keys(skips).forEach(function (b) { jobSkip(b, skips[b]); });
-  P.sel = {}; P.ptsEdit = {}; P.doneMsg = 'All saved'; jobsRedraw();
+  P.sel = {}; P.ptsEdit = {}; P.inSubmit = false; jobsRedraw(); qflush();
 }
 document.addEventListener('input', function (e) { var t = e.target; if (t.classList && t.classList.contains('okpts') && t.dataset.pk) { P.ptsEdit = P.ptsEdit || {}; P.ptsEdit[t.dataset.pk] = t.value; } });
 /* Today's jobs card body: redrawn on its own so loading a list never disturbs anything you're typing elsewhere. */
@@ -1921,7 +1949,9 @@ function jobChain(fn, args) { saveStart(); P.chain = (P.chain || Promise.resolve
   google.script.run.withSuccessHandler(function () { res(); saveDone(); }).withFailureHandler(function (e) { res(); saveDone(e.message || 'try again'); })[fn].apply(null, args); }); }); }
 function jobCheck(boy, ids, withSelf, ptsBy) {
   /* Always look at his latest list first: if he checked it off on his Chromebook a moment ago, we approve his check-off instead of toggling it away. */
-  ids.forEach(function (id) { markSaving(boy + '|done|' + id); }); saveStart(); jobsRedraw();
+  ids.forEach(function (id) { markSaving(boy + '|done|' + id); });
+  if (P.jobs[boy]) { jobApply(boy, ids, withSelf, ptsBy); jobsRedraw(); return; }
+  saveStart(); jobsRedraw();
   google.script.run.withSuccessHandler(function (st) { P.jobs[boy] = st; jobApply(boy, ids, withSelf, ptsBy); saveDone(); })
     .withFailureHandler(function () { saveDone('couldn\'t reach the castle'); }).getState(boy, '');
 }
@@ -1929,18 +1959,19 @@ function jobCheck(boy, ids, withSelf, ptsBy) {
 function jobSkip(boy, ids) {
   P.skipped = P.skipped || {};
   (ids || ((P.jobs[boy] || {}).slots || []).reduce(function (all, sl) { return all.concat(sl.items.filter(function (it) { return !it.done || it.wait; }).map(function (it) { return it.id; })); }, [])).forEach(function (id) { markSaving(boy + '|done|' + id); });
-  saveStart(); jobsRedraw();
-  google.script.run.withSuccessHandler(function (st) {
+  var go = function (st) {
     P.jobs[boy] = st; var n = 0;
     st.slots.forEach(function (sl) { sl.items.forEach(function (it) {
       if (ids && ids.indexOf(it.id) < 0) return; if (it.done && !it.wait) return;
-      if (!it.done) jobChain('toggleDone', [boy, it.id, 'Skipped: ' + it.label, 0]);
+      if (!it.done) pbg('markDone', [boy, it.id, 'Skipped: ' + it.label, 0], null);
       pbg('doneNoPoints', [0, 'done|' + it.id], null);
       P.skipped[it.id] = 1; n++;
     }); });
-    if (n) P.doneMsg = 'Skipped ' + n + ' job' + (n > 1 ? 's' : '') + ' for ' + boy + '. No points.';
-    saveDone();
-  }).withFailureHandler(function () { saveDone('couldn\'t reach the castle'); }).getState(boy, '');
+    jobsRedraw();
+  };
+  if (P.jobs[boy]) return go(P.jobs[boy]);
+  saveStart(); jobsRedraw();
+  google.script.run.withSuccessHandler(function (st) { go(st); saveDone(); }).withFailureHandler(function () { saveDone('couldn\'t reach the castle'); }).getState(boy, '');
 }
 function jobPts(boy, id, it) { var el = document.querySelector('[data-jpts="' + CSS.escape(boy + '|' + id) + '"]'), v = el ? Math.max(0, Math.round(Number(el.value) || 0)) : null; return v == null || isNaN(v) ? Number(it.pts) || 0 : v; }
 function jobApply(boy, ids, withSelf, ptsBy) {
@@ -1950,12 +1981,12 @@ function jobApply(boy, ids, withSelf, ptsBy) {
     if (withSelf) {
       if (it.self) return;
       var sp = ptsOf(id, it); if (!it.done || it.wait) total += sp; total += 5;
-      jobChain('toggleSelf', [boy, id, it.label, sp]);       /* logs the job (if needed) and the +5 */
+      pbg('markSelf', [boy, id, it.label, sp], null);       /* logs the job (if needed) and the +5 */
       pbg('approveRow', [0, 'done|' + id, sp], null); pbg('approveRow', [0, 'self|' + id], null);
     } else {
       if (it.done && !it.wait) return;
       var dp = ptsOf(id, it); total += dp;
-      if (!it.done) jobChain('toggleDone', [boy, id, it.label, dp]);
+      if (!it.done) pbg('markDone', [boy, id, it.label, dp], null);
       pbg('approveRow', [0, 'done|' + id, dp], null);
       if (it.self) { pbg('approveRow', [0, 'self|' + id], null); total += 5; }
     }
@@ -1985,6 +2016,8 @@ function bumpHouse(h, n) { (P.data.houses || []).forEach(function (x) { if (x.ho
 function hideRow(t) { var r = t.closest('.pend, .prow'); if (r) { r.style.transition = 'opacity .25s'; r.style.opacity = '0'; setTimeout(function () { r.style.display = 'none'; }, 250); } }
 function prun(fn, args, msg) {
   var btn = P.lastBtn, sec = btn && btn.closest('.pp'), secIdx = sec ? Array.prototype.indexOf.call(document.querySelectorAll('#office .pp'), sec) : -1, label = btn ? btn.textContent : '';
+  qadd(fn, [S.pin].concat(args), msg); if (btn) { btn.classList.add('flash'); setTimeout(function () { btn.classList.remove('flash'); }, 900); }
+  ptoast((msg || 'Added') + ' · tap 💾 Save when done'); return;
   if (btn) btn.classList.add('busy');
   ptoast('Saving… the owl is on its way', 'wait'); P.busy = (P.busy || 0) + 1; P.epoch = (P.epoch || 0) + 1;
   google.script.run.withSuccessHandler(function (p) { P.busy--; P.lastSync = Date.now();
@@ -2176,10 +2209,11 @@ function officeTyping() {
 }
 function refreshOffice(force) {
   if (!S.pin || $('office').style.display === 'none' || !$('parent').classList.contains('on')) return;
+  if ((P.q || []).length || P.qSaving) return;
   if (!force && (P.busy > 0 || officeTyping() || document.visibilityState === 'hidden')) return;
   var el = $('psync'); if (el && force) el.textContent = 'Checking with the owls…';
   if (P.busy > 0) return;
-  loadOffice(function (p, jobs) { if (!force && officeTyping()) return; P.saving = {}; showOffice(p, jobs); }, function () {});
+  loadOffice(function (p, jobs) { if ((P.q || []).length || P.qSaving || (!force && officeTyping())) return; P.saving = {}; showOffice(p, jobs); }, function () {});
 }
 function startAutoRefresh() {
   P.lastSync = Date.now();
@@ -2488,11 +2522,13 @@ $('office').addEventListener('click', function (e) {
     else pbg('addPoints', [gh, signed, gy, par ? gw : ''], msg, function () { bumpHouse(gh, signed); });
     if (from) pbg('takePoints', [from, gp, gy], msg, function () { bumpHouse('Gryffindor', -gp); });
   }
-  else if (t.dataset.tset) { pbg('saveSetting', [t.dataset.tset, t.dataset.tv], 'Saved'); }
+  else if (t.dataset.tset) { var tk = t.dataset.tset, tv = Number(t.dataset.tv), tm = P.data.timers || (P.data.timers = {});
+    Object.keys(tm).forEach(function (bn) { if (tk === 'Timer minutes') tm[bn].mins = tv; else if (tk === 'Wins in a row to unlock a game') tm[bn].need = tv; else if (tk === 'Timer extra time: ' + bn) tm[bn].mult = tv; });
+    pbg('saveSetting', [tk, t.dataset.tv], null, null, 'set|' + tk); var ty = window.scrollY; renderOffice(P.data); window.scrollTo(0, ty); }
   else if (t.dataset.gpick) { var gb = t.dataset.gboy, gl = gamesOn(gb), gi = gl.indexOf(t.dataset.gpick); if (gi >= 0) { if (gl.length === 1) { ptoast('Leave at least one game on', true); return; } gl.splice(gi, 1); } else gl.push(t.dataset.gpick); saveGames(gb, GIDS.filter(function (id) { return gl.indexOf(id) >= 0; }), 'Saved ' + gb + '\'s games'); }
   else if (t.dataset.gall) { saveGames(t.dataset.gall, GIDS.slice(), 'All games on for ' + t.dataset.gall); }
-  else if (t.dataset.gwin) { var wb = t.dataset.gwin, wa = String(P.data.timerAll || '').split(',').map(function (x) { return x.trim(); }).filter(String); if (wa.indexOf(wb) >= 0) { wa.splice(wa.indexOf(wb), 1); P.data.timerAll = wa.join(', '); pbg('saveSetting', ['Timer: all games unlocked for', P.data.timerAll], null); } saveGames(wb, [], wb + ' now unlocks games by winning'); }
-  else if (t.dataset.tall) { var ta = String(P.data.timerAll || '').split(',').map(function (x) { return x.trim(); }).filter(String), tb = t.dataset.tall, ti = ta.indexOf(tb); if (ti >= 0) ta.splice(ti, 1); else ta.push(tb); P.data.timerAll = ta.join(', '); pbg('saveSetting', ['Timer: all games unlocked for', ta.join(', ')], ti >= 0 ? 'Games locked again for ' + tb : 'All games open for ' + tb); }
+  else if (t.dataset.gwin) { var wb = t.dataset.gwin, wa = String(P.data.timerAll || '').split(',').map(function (x) { return x.trim(); }).filter(String); if (wa.indexOf(wb) >= 0) { wa.splice(wa.indexOf(wb), 1); P.data.timerAll = wa.join(', '); pbg('saveSetting', ['Timer: all games unlocked for', P.data.timerAll], null, null, 'set|Timer: all games unlocked for'); } saveGames(wb, [], wb + ' now unlocks games by winning'); }
+  else if (t.dataset.tall) { var ta = String(P.data.timerAll || '').split(',').map(function (x) { return x.trim(); }).filter(String), tb = t.dataset.tall, ti = ta.indexOf(tb); if (ti >= 0) ta.splice(ti, 1); else ta.push(tb); P.data.timerAll = ta.join(', '); pbg('saveSetting', ['Timer: all games unlocked for', ta.join(', ')], ti >= 0 ? 'Games locked again for ' + tb : 'All games open for ' + tb, null, 'set|Timer: all games unlocked for'); var ty2 = window.scrollY; renderOffice(P.data); window.scrollTo(0, ty2); }
   else if (t.dataset.hch) { P.hcHouse = t.dataset.hch; renderOffice(P.data); }
   else if (t.dataset.hcm) { P.hcMode = t.dataset.hcm; renderOffice(P.data); }
   else if (t.id === 'hcGo') {
@@ -2565,18 +2601,16 @@ $('office').addEventListener('click', function (e) {
   else if (t.dataset.slyd) {
     var cur = Number(P.data.slyDaily) || 0, nv = t.dataset.slyd === 'off' ? 0 : Math.max(0, Math.min(100, cur + Number(t.dataset.slyd)));
     P.data.slyDaily = nv; $('slyDailyN').textContent = nv; /* show it right away, save in the background */
-    clearTimeout(P.slyT); P.slyT = setTimeout(function () { google.script.run.withSuccessHandler(function (pp) { P.data = pp; renderOffice(pp); ptoast('Slytherin now sneaks in ' + nv + ' points each evening'); }).saveSetting(S.pin, 'Slytherin points per day', nv); }, 700);
+    qadd('saveSetting', [S.pin, 'Slytherin points per day', nv], 'Slytherin nightly points', 'set|Slytherin points per day');
   }
   else if (t.id === 'calRefresh') { prun('refreshCalendar', [], 'Calendar refreshed. Reload a castle page to see it.'); }
   else if (t.id === 'stSave' || t.id === 'stClear') {
     var clr = t.id === 'stClear', sv = [['Prophet headline', clr ? '' : $('sHead').value.trim()], ['Prophet byline', clr ? '' : $('sBy').value.trim()], ['Prophet story', clr ? '' : $('sStory').value.trim()], ['Prophet story shows until', clr ? '' : $('sUntil').value]];
-    t.classList.add('busy'); ptoast(clr ? 'Clearing the front page…' : 'Sending it to the printing press…', 'wait');
-    (function nx(i) { if (i >= sv.length) { t.classList.remove('busy'); ptoast(clr ? 'Front page cleared' : 'Story is on the front page'); renderOffice(P.data); return; } google.script.run.withSuccessHandler(function (pp) { P.data = pp; nx(i + 1); }).saveSetting(S.pin, sv[i][0], sv[i][1]); })(0);
+    sv.forEach(function (x) { qadd('saveSetting', [S.pin, x[0], x[1]], clr ? 'Clear front page' : 'Front page story', 'set|' + x[0]); }); ptoast((clr ? 'Front page will clear' : 'Story ready') + ' · tap 💾 Save when done');
   }
   else if (t.id === 'sSave') {
     var vals = [['Daily Prophet riddle', $('sRiddle').value], ['Riddle answer', $('sAnswer').value], ['Owl letter', $('sLetter').value], ["This week's prize", $('sPrize').value]];
-    t.classList.add('busy'); ptoast('Saving… the owl is on its way', 'wait');
-    (function next(i) { if (i >= vals.length) { t.classList.remove('busy'); t.classList.add('flash'); ptoast('Saved'); return; } google.script.run.withSuccessHandler(function (p) { P.data = p; next(i + 1); }).saveSetting(S.pin, vals[i][0], vals[i][1]); })(0);
+    vals.forEach(function (x) { qadd('saveSetting', [S.pin, x[0], x[1]], 'Riddle, letter and prize', 'set|' + x[0]); }); t.classList.add('flash'); ptoast('Ready · tap 💾 Save when done');
   }
   else if (t.dataset.undo) prun('undoRow', [Number(t.dataset.undo), t.dataset.reason], 'Undone');
   else if (t.dataset.dwand) prun('setDestinedWand', [t.dataset.dboy, t.dataset.dwand], 'The ' + t.dataset.dwand + ' wand will choose ' + t.dataset.dboy);
