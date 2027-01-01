@@ -1058,7 +1058,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2027-01-01-0930';
+var APP_VER = '2027-01-01-1105';
 /* Update check: a tiny version.txt every 90 s; the whole page only every 15 min as a backup. Skipped while the tab is hidden. */
 var VER_N = 0;
 setInterval(function () {
@@ -1239,7 +1239,7 @@ var CUP_COL = { Gryffindor: { main: '#AE0001', trim: '#EEBA30', glow: 'rgba(238,
   Hufflepuff: { main: '#372E29', trim: '#FFDB00', glow: 'rgba(255,219,0,.5)', c: ['#FFDB00', '#ECB939', '#372E29', '#111111', '#FFF3A0'] } };
 var CUP_LINE = { Gryffindor: 'Brave work, wizards! The cup is ours!', Slytherin: 'Those sneaky snakes did it… Next week, Gryffindor takes it back!', Ravenclaw: 'Wit beyond measure! Next week, Gryffindor!', Hufflepuff: 'Hard work pays off! Next week, Gryffindor!' };
 function maybeCup() {
-  var c = S.st && S.st.cup; if (!c || !c.week || !c.winner || !S.boy || $('cupCel') && $('cupCel').classList.contains('on')) return;
+  var c = S.st && !S.st._saved && S.st.cup; if (!c || !c.week || !c.winner || !S.boy || $('cupCel') && $('cupCel').classList.contains('on')) return;
   var wk = new Date(c.week + 'T12:00:00'), td = new Date((S.st.today || '') + 'T12:00:00');
   if (isNaN(wk) || isNaN(td) || td < wk || td - wk > 6.5 * 864e5) return; /* his first visit any day of the new week (Sunday to Saturday) */
   var k = 'cupSeen_' + S.boy; try { if (localStorage.getItem(k) === c.week) return; } catch (e) {}
@@ -3446,7 +3446,7 @@ if (!S.boy) { try { S.boy = localStorage.getItem('wizBoy') || ''; } catch (e) {}
 if (START_PAGE === 'parent') { load(); openParent(); }
 else {
   var first = ['owlery', 'hall', 'classes', 'ror', 'profile'].indexOf(START_PAGE) >= 0 ? START_PAGE : 'home';
-  try { var ci = JSON.parse(localStorage.getItem('wizImg') || 'null'); if (ci) applyImages(ci); var cs = JSON.parse(localStorage.getItem('wizSt_' + (S.boy || localStorage.getItem('wizBoy') || '')) || 'null'); if (cs && cs.today === cs.dateKey && (cs.boys || []).some(function (k) { return k.name === cs.boy && k.sorted; })) { S.st = cs; S.boy = cs.boy; hideTrain(); show(first); S.early = true; } } catch (e) {}
+  try { var ci = JSON.parse(localStorage.getItem('wizImg') || 'null'); if (ci) applyImages(ci); var cs = JSON.parse(localStorage.getItem('wizSt_' + (S.boy || localStorage.getItem('wizBoy') || '')) || 'null'); if (cs && cs.today === cs.dateKey && (cs.boys || []).some(function (k) { return k.name === cs.boy && k.sorted; })) { cs._saved = true; S.st = cs; S.boy = cs.boy; hideTrain(); show(first); S.early = true; } } catch (e) {}
   load(function () { var b0 = S.st && boyObj(); if (b0 && !b0.sorted && !$('parent').classList.contains('on')) { S.onboard = true; show('home'); openSorting(); hideTrain(); loadImages(); return; } hideTrain(); if (!S.early) show(first); loadImages(); onboard(); });
 }
 setInterval(function () { if (S.view !== 'owlery' && !document.hidden) load(); }, 5 * 60 * 1000);
