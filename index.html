@@ -1054,7 +1054,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-31-2315';
+var APP_VER = '2027-01-01-0915';
 /* Update check: a tiny version.txt every 90 s; the whole page only every 15 min as a backup. Skipped while the tab is hidden. */
 var VER_N = 0;
 setInterval(function () {
@@ -1096,12 +1096,19 @@ function submitCodeGate() {
 var LOCKED = !!START_BOY; /* a boy's own Chromebook link: no switching to brothers */
 var API = 'https://script.google.com/macros/s/AKfycbxcwoXtRdD8lu1aTJvM4lT9V5w4UK5Zs9TSOzhvVmJ0Xh3e-JpoE2k3FLFJ-Oz7LznA/exec';
 /* Talks to the family Sheet through Apps Script, without any Google sign-in. */
+/* The Pensieve's photo list is big (about 90 KB) and rarely changes, so quick refreshes and saves skip it and keep the copy
+   already here. A full copy comes on the first load, when the boy changes, and every 5 minutes. */
+var MEMS_AT = 0;
+function liteOk() { return !!(window.S && S.st && S.st.memories && Date.now() - MEMS_AT < 300000) || undefined; }
+function keepMems(r) { if (!r || typeof r !== 'object' || !window.S) return; var st = r.boy ? r : (r.state && r.state.boy ? r.state : null); if (!st) return;
+  if (st.memories === undefined) { if (S.st && S.st.boy === st.boy) st.memories = S.st.memories; } else MEMS_AT = Date.now(); }
 window.google = { script: { run: (function mk(ok, fail) {
   var o = { withSuccessHandler: function (f) { return mk(f, fail); }, withFailureHandler: function (f) { return mk(ok, f); } };
   return new Proxy(o, { get: function (t, k) { return t[k] || function () {
     var args = Array.prototype.slice.call(arguments);
-    fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: k, args: args, code: kidCode(typeof args[0] === 'string' && args[0] ? args[0] : (window.S && S.boy) || START_BOY) }) })
+    fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: k, args: args, lite: liteOk(), code: kidCode(typeof args[0] === 'string' && args[0] ? args[0] : (window.S && S.boy) || START_BOY) }) })
       .then(function (r) { return r.json(); })
+      .then(function (j) { keepMems(j && j.result); return j; })
       .then(function (j) { if (j.error && /^CODE_(NEEDED|WRONG)$/.test(j.error)) { showCodeGate(j.error === 'CODE_WRONG'); return; } if (j.error) { if (fail) fail({ message: j.error }); } else if (ok) ok(j.result); })
       .catch(function (e) { if (fail) fail(e); });
   }; } });
