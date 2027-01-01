@@ -86,7 +86,8 @@ const N=STEPS.length,TRIPS_MAX=2,NEED=N<=3?1:2;document.querySelector('.tripsMax
 
 /* ---------- places in the picture ---------- */
 const LANE_V=700,LANE_H=800,V0=470,V1=1470,H0=640,H1=1560,CUP={x:470,y:640};
-const PET={x:44,y:612},DUD={x:314,y:612};   /* the inside edges of the kitchen doorframe */
+const PET={x:36,y:612},DUD={x:318,y:612};   /* just behind the kitchen doorframe; the frame is drawn back over them */
+const JAMBS=[[0,120,43,500],[309,120,42,500]];
 const SLOT={x:1688,y:362};
 
 /* ---------- sound (made on the fly, no files) ---------- */
@@ -163,6 +164,8 @@ function frame(now){requestAnimationFrame(frame);
  const [pm,dm]=mood();
  spr(IM.pet[pm],PET.x,PET.y);
  spr(IM.dud[dm],DUD.x,DUD.y);
+ /* the doorframe in front of them, so they really peek around it */
+ const sx=IM.hall.naturalWidth/W;for(const j of JAMBS)g.drawImage(IM.hall,j[0]*sx,j[1]*sx,j[2]*sx,j[3]*sx,j[0],j[1],j[2],j[3]);
  /* Uncle Vernon creeps down the hall in short, heavy bursts */
  const vTarget=V0+(V1-V0)*vfrac;
  if(trip){const e=now-trip.t0,seq=[[0,0],[1,170],[2,380],[3,560],[4,760],[5,980]];let k=0;for(let i=0;i<seq.length;i++)if(e>=seq[i][1])k=i;
