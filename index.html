@@ -1054,13 +1054,17 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-31-1530';
+var APP_VER = '2026-12-31-1900';
+/* Update check: a tiny version.txt every 90 s; the whole page only every 15 min as a backup. Skipped while the tab is hidden. */
+var VER_N = 0;
 setInterval(function () {
-  fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
-    var m = t.match(/var APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
+  if (document.visibilityState === 'hidden') return;
+  var full = ++VER_N % 10 === 0, base = location.pathname.replace(/[^\/]*$/, '');
+  fetch((full ? location.pathname : base + 'version.txt') + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+    var m = full ? t.match(/var APP_VER = '([^']+)'/) : [0, String(t).trim()]; if (!m || !m[1] || m[1] === APP_VER || (!full && m[1] < APP_VER)) return;
     /* update on its own, but only when nobody is in the middle of something */
     var ae = document.activeElement, typing = ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae.value;
-    var busy = typing || (window.WQ && (WQ.busy || WQ.list.length)) || (window.P && P.busy > 0) || document.querySelector('.modal.on, #codeGate.on, .calm.on, #sorting.on, #arcade.on, #jg.on');
+    var busy = typing || (window.WQ && (WQ.busy || WQ.list.length)) || (window.P && (P.busy > 0 || (P.q || []).length || P.qSaving)) || document.querySelector('.modal.on, #codeGate.on, .calm.on, #sorting.on, #arcade.on, #jg.on');
     if (busy) return;
     try { sessionStorage.setItem('wizUpdated', '1'); } catch (e) {}
     location.reload();
@@ -1801,7 +1805,7 @@ function pbg(fn, args, msg, instant, key) {
 function saveStart() { P.busy = (P.busy || 0) + 1; P.epoch = (P.epoch || 0) + 1; ptoast('Saving to the castle… please wait', 'wait'); updSync(); }
 function saveDone(fail) { P.busy--; if (fail) P.saveFail = fail; if (!P.busy) settle(); }
 function loadOffice(ok, fail) {
-  var ep = P.epoch || 0, kids = P.jobsKids || [], jobs = {}, data = null, left = kids.length + 1, bad = false;
+  var ep = P.epoch || 0, kids = P.tab === 'today' ? (P.jobsKids || []) : [], jobs = {}, data = null, left = kids.length + 1, bad = false;
   function done() { if (--left || ep !== (P.epoch || 0) || P.busy) return; if (bad) fail(); else ok(data, jobs); }
   google.script.run.withSuccessHandler(function (p) { data = p; done(); }).withFailureHandler(function () { bad = true; done(); }).parentState(S.pin);
   kids.forEach(function (k) { google.script.run.withSuccessHandler(function (st) { jobs[k] = st; done(); }).withFailureHandler(function () { jobs[k] = (P.jobs || {})[k]; done(); }).getState(k, ''); });
@@ -1945,8 +1949,6 @@ function jobDay(k) {
 function jobsRedraw() { var el = document.getElementById('jobsBody'); if (el) el.innerHTML = jobsBody(); paintCounts(); }
 /* Parent checks off a kid's job: log it the same way his page would, then approve it. withSelf also adds the +5 no-reminder bonus. */
 function jobFind(boy, id) { var st = P.jobs[boy], f = null; if (st) st.slots.forEach(function (sl) { sl.items.forEach(function (x) { if (x.id === id) f = x; }); }); return f; }
-function jobChain(fn, args) { saveStart(); P.chain = (P.chain || Promise.resolve()).then(function () { return new Promise(function (res) {
-  google.script.run.withSuccessHandler(function () { res(); saveDone(); }).withFailureHandler(function (e) { res(); saveDone(e.message || 'try again'); })[fn].apply(null, args); }); }); }
 function jobCheck(boy, ids, withSelf, ptsBy) {
   /* Always look at his latest list first: if he checked it off on his Chromebook a moment ago, we approve his check-off instead of toggling it away. */
   ids.forEach(function (id) { markSaving(boy + '|done|' + id); });
@@ -2018,16 +2020,6 @@ function prun(fn, args, msg) {
   var btn = P.lastBtn, sec = btn && btn.closest('.pp'), secIdx = sec ? Array.prototype.indexOf.call(document.querySelectorAll('#office .pp'), sec) : -1, label = btn ? btn.textContent : '';
   qadd(fn, [S.pin].concat(args), msg); if (btn) { btn.classList.add('flash'); setTimeout(function () { btn.classList.remove('flash'); }, 900); }
   ptoast((msg || 'Added') + ' · tap 💾 Save when done'); return;
-  if (btn) btn.classList.add('busy');
-  ptoast('Saving… the owl is on its way', 'wait'); P.busy = (P.busy || 0) + 1; P.epoch = (P.epoch || 0) + 1;
-  google.script.run.withSuccessHandler(function (p) { P.busy--; P.lastSync = Date.now();
-    if (fn === 'resetDay' && !P.busy) { P.jobs = {}; P.jobsLoading = {}; }
-    var y = window.scrollY; renderOffice(p); window.scrollTo(0, y);
-    if (msg) ptoast(msg);
-    var s2 = secIdx >= 0 ? document.querySelectorAll('#office .pp')[secIdx] : null;
-    if (s2) { s2.classList.add('saved'); setTimeout(function () { s2.classList.remove('saved'); }, 900);
-      var same = Array.prototype.filter.call(s2.querySelectorAll('.pb'), function (b) { return b.textContent === label; })[0]; if (same) same.classList.add('flash'); }
-  }).withFailureHandler(function (e) { P.busy--; if (btn) btn.classList.remove('busy'); ptoast(e.message || 'Something went wrong. Try again.', true); })[fn].apply(null, [S.pin].concat(args));
 }
 function ptoast(m, err) {
   var el = document.getElementById('ptoastEl');
@@ -2218,7 +2210,7 @@ function refreshOffice(force) {
 function startAutoRefresh() {
   P.lastSync = Date.now();
   if (P.timer) return;
-  P.timer = setInterval(function () { refreshOffice(false); }, 20000);
+  P.timer = setInterval(function () { refreshOffice(false); }, 60000);
   setInterval(updSync, 5000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') refreshOffice(false); });
 }
