@@ -120,7 +120,7 @@ function musicStart(){musicStop();if(musicOff)return;wake();if(!audio)return;mou
  const sc=[0,2,4,5,7,9,11],mel='4 . 2 . 0 2 4 4 4 . 3 . 1 . . . 3 3 3 . 4 . 6 6 . 5 4 2 0 . . .'.split(' '),step=60/140/2,pitch=d=>60+12*Math.floor(d/7)+sc[d%7];let i=0,next=audio.currentTime+.1;
  beat=setInterval(()=>{if(next<audio.currentTime)next=audio.currentTime+.05;while(next<audio.currentTime+.4){const n=mel[i%mel.length];if(n!=='.')mnote(pitch(+n),next,step*1.6,'triangle',.12);if(i%4===0)mnote(pitch([0,3,4,3][Math.floor(i/8)%4])-12,next,step*3,'sine',.12);next+=step;i++}},100)}
 function mnote(m,at,len,type,vol){if(!mout)return;const o=audio.createOscillator(),a=audio.createGain();o.type=type;o.frequency.value=440*Math.pow(2,(m-69)/12);a.gain.setValueAtTime(.0001,at);a.gain.exponentialRampToValueAtTime(vol,at+.02);a.gain.exponentialRampToValueAtTime(.0001,at+len);o.connect(a).connect(mout);o.start(at);o.stop(at+len+.05)}
-function say(t){if(quiet)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+function say(t){if(quiet||P.get('talk')==='0')return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
 
 /* ---------- the race ---------- */
 let phase='brief',dur=MINS*60,vfrac=0,lastT=0,turned=false,ticked=[],harryX=CUP.x,harryY=CUP.y,harryRun=0,exitT=0,

@@ -706,6 +706,9 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 #eggSnitch svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 .4cqw rgba(255,215,90,.8))}
 @keyframes snitchFly{0%{left:-4%;top:9%;opacity:1}4%{top:4%}8%{top:11%}12%{top:5%}16%{left:104%;top:8%;opacity:1}16.1%,100%{left:104%;opacity:0}}
 #eggLantern{position:absolute;left:93.2%;top:75.5%;width:5.8%;height:12.5%;border:0;background:transparent;cursor:pointer;border-radius:1cqw;z-index:2}
+/* Talking switch for the read-aloud boys */
+#talkBtn{position:fixed;right:14px;bottom:56px;z-index:8500;display:flex;align-items:center;gap:8px;min-height:60px;padding:6px 18px 6px 10px;border-radius:999px;border:3px solid #EEBA30;background:#AE0001;color:#fff;font:900 20px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer}
+#talkBtn .ti{font-size:32px;line-height:1}#talkBtn.off{background:#3A3550;border-color:#9A93B8;color:#E8E4F4}#talkBtn[hidden]{display:none}
 /* House Cup celebration */
 #cupCel{position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,rgba(10,8,25,.55),rgba(5,4,14,.92));font-family:inherit}
 #cupCel.on{display:flex}
@@ -1058,7 +1061,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2027-01-01-1105';
+var APP_VER = '2027-01-01-1115';
 /* Update check: a tiny version.txt every 90 s; the whole page only every 15 min as a backup. Skipped while the tab is hidden. */
 var VER_N = 0;
 setInterval(function () {
@@ -1216,20 +1219,41 @@ function show(view) {
 /* Read-aloud voice for Jack and Ethan. */
 var VOICE = null;
 function rv() { var v = S.st && boyObj() && boyObj().view; return v === 'Pictures' ? 'pics' : v === 'Short words' ? 'short' : ''; }
+/* Talking switch: a big button on the boy's screens turns the voice off on this computer. */
+function talkOff() { try { return !!S.boy && localStorage.getItem('wizTalk_' + S.boy) === 'off'; } catch (e) { return false; } }
+var SPK_T = null, SPK_KEEP = null;
 function speak(t, force) {
-  if (!t || !('speechSynthesis' in window)) return; if (!force && !rv()) return;
+  if (!t || !('speechSynthesis' in window)) return; if (!force && !rv()) return; if (talkOff()) return;
   try {
     var u = new SpeechSynthesisUtterance(String(t).replace(/[✦★⭐✓✕✉️🦉📜⚔️🔊]/g, ' ').replace(/\s+/g, ' ').trim()); if (!u.text) return;
     if (!VOICE) { var vs = speechSynthesis.getVoices(); VOICE = vs.filter(function (v) { return /en-US/.test(v.lang) && /Google|Samantha|female/i.test(v.name); })[0] || vs.filter(function (v) { return /^en/.test(v.lang); })[0] || null; }
     if (VOICE) u.voice = VOICE; u.rate = rv() === 'pics' ? .85 : .95; u.pitch = 1.08;
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
+    /* Chrome garbles speech when a new line starts in the same instant the old one is cut off, and its online voices stop after about 15 seconds. */
+    speechSynthesis.cancel(); clearTimeout(SPK_T); clearInterval(SPK_KEEP);
+    SPK_T = setTimeout(function () {
+      if (talkOff()) return; speechSynthesis.speak(u);
+      if (VOICE && !VOICE.localService) SPK_KEEP = setInterval(function () { if (!speechSynthesis.speaking) return clearInterval(SPK_KEEP); speechSynthesis.pause(); speechSynthesis.resume(); }, 10000);
+    }, 80);
   } catch (e) {}
+}
+function drawTalk() {
+  var b = $('talkBtn'); if (!b) { b = document.createElement('button'); b.id = 'talkBtn'; b.type = 'button'; document.body.appendChild(b); b.onclick = toggleTalk; }
+  var on = !!(S.st && S.boy && rv()) && !$('parent').classList.contains('on'), off = talkOff();
+  b.hidden = !on; b.classList.toggle('off', off);
+  b.innerHTML = '<span class="ti">' + (off ? '🔇' : '🔊') + '</span><span class="tl">' + (off ? 'Talking off' : 'Talking on') + '</span>';
+  b.setAttribute('aria-label', off ? 'Talking is off. Tap to turn talking on.' : 'Talking is on. Tap to turn talking off.');
+}
+function toggleTalk() {
+  var off = !talkOff();
+  try { localStorage.setItem('wizTalk_' + S.boy, off ? 'off' : 'on'); } catch (e) {}
+  clearTimeout(SPK_T); clearInterval(SPK_KEEP); try { speechSynthesis.cancel(); } catch (e) {}
+  drawTalk(); if (!off) speak('Talking is on!', true);
 }
 if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = function () { VOICE = null; };
 document.addEventListener('click', function (e) {
   if (!S.st || !rv() || $('parent').classList.contains('on')) return;
   var sb = e.target.closest && e.target.closest('.sayb:not(.hallref)'); if (sb) { e.preventDefault(); e.stopPropagation(); speak(sb.dataset.say); return; }
-  var el = e.target.closest && e.target.closest('[data-say],button,a,.tile'); if (!el || el.dataset.go || el.id === 'kidCard' || el.dataset.jtile || el.dataset.jhold) return;
+  var el = e.target.closest && e.target.closest('[data-say],button,a,.tile'); if (!el || el.dataset.go || el.id === 'kidCard' || el.id === 'talkBtn' || el.dataset.jtile || el.dataset.jhold) return;
   var t = el.dataset.say || el.getAttribute('aria-label') || el.textContent || ''; if (t.trim()) speak(t.trim().slice(0, 160));
 }, true);
 /* ---------- House Cup celebration: the first visit after the Saturday 9 PM reset ---------- */
@@ -1397,7 +1421,7 @@ var ROOM_SAY = { home: 'The castle', owlery: 'The Owlery. Your jobs!', hall: 'Th
 var SLOT_ORDER = ['Before school', 'Saturday morning', 'Sunday morning', 'After school', 'Afternoon', 'Then play hard', 'After dinner'];
 function sortSlots(st) { if (st && st.slots) st.slots.sort(function (a, b) { var x = SLOT_ORDER.indexOf(a.time), y = SLOT_ORDER.indexOf(b.time); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); }); return st; }
 function render() {
-  sortSlots(S.st);
+  sortSlots(S.st); drawTalk();
   if (S.st) setTimeout(startHints, 0);
   if (S.st) setTimeout(maybeCup, 900);
   if (!S.st) return;

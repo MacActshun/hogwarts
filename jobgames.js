@@ -387,7 +387,7 @@
   var VER = document.currentScript ? (document.currentScript.src.split('v=')[1] || '') : '', heard = null;
   function mapGame(item, opts, id) {
     var pg = PAGES[id || 'borgin'];
-    var q = 'embed=1&v=' + VER + '&job=' + encodeURIComponent(item.label) + '&mins=' + opts.mins + (item.steps ? '&steps=' + encodeURIComponent(item.steps) : '') + (opts.test ? '&test=1' : '');
+    var q = 'embed=1&v=' + VER + '&job=' + encodeURIComponent(item.label) + '&mins=' + opts.mins + (item.steps ? '&steps=' + encodeURIComponent(item.steps) : '') + (opts.test ? '&test=1' : '') + (function () { try { return localStorage.getItem('wizTalk_' + opts.boy) === 'off' ? '&talk=0' : ''; } catch (e) { return ''; } })();
     var sent = false;
     el.onclick = null;
     el.innerHTML = '<iframe title="' + pg.title + '" allow="fullscreen; autoplay" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0" src="games/' + pg.page + '.html?' + q + '"></iframe>';
