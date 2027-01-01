@@ -289,3 +289,6 @@ $('music').onclick=()=>{off=!off;try{localStorage.setItem('wizGameMusic',off?'of
 $('sfx').onclick=()=>{snd=!snd;try{localStorage.setItem('wizGameSounds',snd?'on':'off')}catch(e){}sfxLabel();if(running)scene.sound(snd)};
 $('full').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()};
 </script>
+<script>/* Debug for checking animations in Safari: ?slowmo=1 plays every animation at 1/6 speed; ?demo=umbrella starts the game and zaps the umbrella every few seconds. */
+(function(){var q=new URLSearchParams(location.search);if(q.get('slowmo')==='1'){setInterval(function(){try{(document.getAnimations?document.getAnimations():[]).forEach(function(a){a.playbackRate=1/6});var h=document.getElementById('host');if(h&&h.shadowRoot&&h.shadowRoot.getAnimations)h.shadowRoot.getAnimations().forEach(function(a){a.playbackRate=1/6})}catch(e){}},50)}
+if(q.get('demo')==='umbrella'){setTimeout(function(){var g=document.getElementById('go');if(g)g.click();setInterval(function(){var h=document.getElementById('host'),u=h&&h.shadowRoot&&h.shadowRoot.querySelector('[data-id="umbrella"]');if(u)u.dispatchEvent(new MouseEvent('click',{bubbles:true}))},q.get('slowmo')==='1'?9000:3000)},1500)}})();</script>

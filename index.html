@@ -1054,7 +1054,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-31-2250';
+var APP_VER = '2026-12-31-2255';
 /* Update check: a tiny version.txt every 90 s; the whole page only every 15 min as a backup. Skipped while the tab is hidden. */
 var VER_N = 0;
 setInterval(function () {
@@ -3439,5 +3439,8 @@ else {
 setInterval(function () { if (S.view !== 'owlery' && !document.hidden) load(); }, 5 * 60 * 1000);
 </script>
 <div id="dive"><div class="dvBg"></div><div class="dvMist"></div><div class="dvVortex"></div><div class="dvMem"></div><p id="diveCap"></p><div class="dvBar"><button id="diveSwirl">🌀 Swirl another memory</button><button id="diveOut">↩ Rise out of the Pensieve</button></div></div>
+<script>/* Debug for checking animations in Safari: ?slowmo=1 plays every animation at 1/6 speed; ?demo=umbrella starts the game and zaps the umbrella every few seconds. */
+(function(){var q=new URLSearchParams(location.search);if(q.get('slowmo')==='1'){setInterval(function(){try{(document.getAnimations?document.getAnimations():[]).forEach(function(a){a.playbackRate=1/6});var h=document.getElementById('host');if(h&&h.shadowRoot&&h.shadowRoot.getAnimations)h.shadowRoot.getAnimations().forEach(function(a){a.playbackRate=1/6})}catch(e){}},50)}
+if(q.get('demo')==='umbrella'){setTimeout(function(){var g=document.getElementById('go');if(g)g.click();setInterval(function(){var h=document.getElementById('host'),u=h&&h.shadowRoot&&h.shadowRoot.querySelector('[data-id="umbrella"]');if(u)u.dispatchEvent(new MouseEvent('click',{bubbles:true}))},q.get('slowmo')==='1'?9000:3000)},1500)}})();</script>
 </body>
 </html>
