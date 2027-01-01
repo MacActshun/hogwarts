@@ -2,6 +2,7 @@
    window.JobGames.open(item, opts)  item = {id,label,pts,steps}, opts = {mins, info, boy, onDone(result, game, mins, turned)} */
 (function () {
   var GAMES = [
+    {"id": "letters", "em": "✉️", "name": "Race to the Letters", "story": "A letter for Harry just dropped through the mail slot, and Uncle Vernon is coming for it!", "rule": "Every step you finish moves Harry closer.", "why": "Uncle Vernon walks slowly but he never stops. Harry only moves when you finish a step and tap it.", "intro": "Letters keep arriving for Harry, and Uncle Vernon won't let him read a single one. One more just dropped through the mail slot. Race Uncle Vernon to it!", "rules": ["Uncle Vernon is the timer. He creeps down the hall toward the door.", "Finish a step and tap it: Harry dashes closer to the letter.", "Finish steps quickly to fill up Accidental Magic and trip Uncle Vernon!"], "win": "Harry snatches the letter!", "lose": "Uncle Vernon got the letter this time.", "bonus": {"name": "No Dursley grumbling", "q": "Did you finish without complaining even once?", "pts": 5}},
     { id: 'gringotts', why: "Goblins put everything EXACTLY where it belongs. No stuffing things under the bed or in a closet. Every toy, book and sock goes in its real home.", intro: "You are riding a goblin cart deep under Gringotts, down twisty tracks toward your vault. Goblins put everything EXACTLY where it belongs. Can you?", rules: ["The cart is your timer. It rattles down toward the vault door.", "Goblin rule: everything goes in its own spot. No stuffing things in closets!", "Finish before you reach the vault for +5 Beat the Clock."], bonus: { name: "Vault Keeper", q: "Did you put every single thing in its real spot?", pts: 5 }, name: 'Gringotts Cart Ride', em: '🏦', story: 'The cart is rattling down the tracks deep under Gringotts toward your vault. Finish before you reach the vault door.', rule: 'Faster than a goblin cart!', win: 'The cart stops right as you finish. Griphook looks impressed.', lose: 'The cart reached the vault! Keep going!' },
     { id: 'fluffy', why: "The harp only plays while you move. Don't sit down, don't lie on the floor, don't stop. Keep your feet going until the job is done.", intro: "You have to sneak past Fluffy, the giant three-headed dog. A magic harp is playing to keep him asleep, but the music is slowing down, and Fluffy is starting to stir.", rules: ["The harp is your timer. The music slows and Fluffy's heads lift.", "Keep moving! If you stop, the music stops.", "Finish before all three heads wake up for +5 Beat the Clock."], bonus: { name: "Keep-Moving Bonus", q: "Did you keep moving the whole time, no sitting down?", pts: 5 }, name: "Fluffy's Lullaby", em: '🐶', story: 'A magic harp is playing to keep Fluffy asleep, but the music is slowing down. Finish before the harp stops and all three heads wake up.', rule: 'Keep moving! The music only lasts while you work.', win: 'Fluffy snores on. All three heads are dreaming of dog biscuits.', lose: 'GRRRR! All three heads are awake! Keep going!' },
     { id: 'cloak', why: "The Cloak hides you, but it can't hide noise! No talking, no stomping, no banging doors or toys. Close drawers gently. If Mrs. Norris hears you, she'll come running.", intro: "Gryffindor threw a secret party in an empty classroom last night, and now the room is a disaster. Filch and Mrs. Norris are prowling the halls. You are under the Invisibility Cloak, but the Cloak's magic is wearing thin!", rules: ["The Cloak is your timer. It wears thin from your feet up.", "Silent cleaning: no talking, no stomping, no banging.", "Finish before Mrs. Norris spots you for +5 Beat the Clock."], bonus: { name: "Cloak of Silence", q: "Did you stay silent the WHOLE time?", pts: 5 }, name: 'The Invisibility Cloak', em: '🧥', story: 'Gryffindor threw a secret party in an empty classroom, and the room is a disaster. Clean it under the Cloak before Filch and Mrs. Norris find it.', rule: 'Silent cleaning: no talking, no stomping, no banging!', win: 'Mrs. Norris sniffs the air... finds nothing... and walks away. Mischief managed!', lose: 'MRRROW! Mrs. Norris spotted you! Keep going, finish the job.' },
@@ -339,23 +340,25 @@
       var id = b.dataset.pick; if (!id) return;
       if (id === '__rand') id = open[Math.floor(Math.random() * open.length)];
       if (open.indexOf(id) < 0) { say('That one is locked. Dad or Mom can switch it on.'); return; }
-      if (id === 'borgin') mapGame(item, opts); else rules(item, opts, gameById(id));
+      if (PAGES[id]) mapGame(item, opts, id); else rules(item, opts, gameById(id));
     };
   }
-  /* Borgin and Burkes is its own page (games/), shown full screen over the castle. It sends back what happened. */
+  /* Some games are their own page (games/), shown full screen over the castle. They send back what happened. */
+  var PAGES = { borgin: { page: 'borgin-and-burkes', title: 'Borgin and Burkes' }, letters: { page: 'letter-race', title: 'Race to the Letters' } };
   var VER = document.currentScript ? (document.currentScript.src.split('v=')[1] || '') : '', heard = null;
-  function mapGame(item, opts) {
+  function mapGame(item, opts, id) {
+    var pg = PAGES[id || 'borgin'];
     var q = 'embed=1&v=' + VER + '&job=' + encodeURIComponent(item.label) + '&mins=' + opts.mins + (item.steps ? '&steps=' + encodeURIComponent(item.steps) : '') + (opts.test ? '&test=1' : '');
     var sent = false;
     el.onclick = null;
-    el.innerHTML = '<iframe title="Borgin and Burkes" allow="fullscreen; autoplay" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0" src="games/borgin-and-burkes.html?' + q + '"></iframe>';
+    el.innerHTML = '<iframe title="' + pg.title + '" allow="fullscreen; autoplay" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0" src="games/' + pg.page + '.html?' + q + '"></iframe>';
     var frame = el.firstChild;
     frame.onload = function () { try { frame.contentWindow.focus(); } catch (e) {} };
     unhear();
     heard = function (e) {
       var m = e.data;
       if (e.origin !== location.origin || e.source !== frame.contentWindow || !m || !m.jg) return;
-      if (m.type === 'done') { if (!sent) { sent = true; try { opts.onDone(m.result, 'borgin', opts.mins, !!m.turned, m.bonus || ''); } catch (x) {} } return; }
+      if (m.type === 'done') { if (!sent) { sent = true; try { opts.onDone(m.result, id || 'borgin', opts.mins, !!m.turned, m.bonus || ''); } catch (x) {} } return; }
       unhear();
       if (m.type === 'back') return picker(item, opts);
       close();

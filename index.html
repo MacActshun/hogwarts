@@ -1054,7 +1054,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-31-2000';
+var APP_VER = '2026-12-31-2130';
 /* Update check: a tiny version.txt every 90 s; the whole page only every 15 min as a backup. Skipped while the tab is hidden. */
 var VER_N = 0;
 setInterval(function () {
@@ -1320,6 +1320,8 @@ function timerHref(page) {
     document.getElementById('borginLink').href = timerHref('borgin-and-burkes');
     document.getElementById('eggPrev').href = timerHref('dragon-egg') + '&preview=1';
     document.getElementById('borginPrev').href = timerHref('borgin-and-burkes') + '&preview=1';
+    document.getElementById('lettersLink').href = timerHref('letter-race');
+    document.getElementById('lettersPrev').href = timerHref('letter-race') + '&preview=1';
   });
 });
 function tryGame(kind, lvl) {
@@ -1837,7 +1839,7 @@ function paintCounts() {
   if (!i) { i = document.createElement('i'); tab.appendChild(i); } i.textContent = n || '⏳';
 }
 /* Which minigames each person can play. Picks win over the unlock-by-winning rule. */
-var GIDS = ['gringotts', 'fluffy', 'cloak', 'egg', 'burrow', 'borgin', 'howler', 'mandrake', 'knightbus', 'lake'];
+var GIDS = ['letters', 'gringotts', 'fluffy', 'cloak', 'egg', 'burrow', 'borgin', 'howler', 'mandrake', 'knightbus', 'lake'];
 function gamesOn(b) {
   var t = ((P.data && P.data.timers) || {})[b] || {}, all = String((P.data || {}).timerAll || '').split(',').map(function (x) { return x.trim(); }).indexOf(b) >= 0;
   if (t.picks && t.picks.length) return t.picks.slice();
@@ -2285,12 +2287,12 @@ function renderOffice(p) {
     + '<div class="prow"><b>Hufflepuff · McKay</b><span style="font-weight:900">' + house('Hufflepuff') + '</span><button class="pb" data-h="Hufflepuff" data-p="5">+5</button><button class="pb" data-h="Hufflepuff" data-p="10">+10</button>' + gtOpen('Hufflepuff') + '</div>' + gtFor('Hufflepuff')
     + '<div class="prow" style="flex-wrap:wrap;border:1px dashed #3FB59A"><b>Slytherin · secret</b><span style="font-weight:900">' + house('Slytherin') + '</span><div style="display:flex;gap:6px;width:100%"><button class="pb sly" data-h="Slytherin" data-p="-5">−5</button><button class="pb sly" data-h="Slytherin" data-p="5">+5</button><button class="pb sly" data-h="Slytherin" data-p="10">+10</button><button class="pb sly" data-h="Slytherin" data-p="25">+25</button>' + gtOpen('Slytherin') + '</div>' + gtFor('Slytherin') + '<div style="display:flex;align-items:center;gap:6px;width:100%;margin-top:6px;flex-wrap:wrap"><span style="font-size:13px;color:#9FD8B8">Every evening at 8 PM, Slytherin sneaks in</span><button class="pb mini" data-slyd="-5" aria-label="5 fewer each evening">−</button><b id="slyDailyN" style="min-width:34px;text-align:center;font-size:16px">' + (p.slyDaily || 0) + '</b><button class="pb mini" data-slyd="5" aria-label="5 more each evening">+</button><span style="font-size:13px;color:#9FD8B8">points' + (p.slyDaily ? '' : ' (off)') + '</span>' + (p.slyDaily ? '<button class="pb mini" data-slyd="off">Turn off</button>' : '') + '</div></div></div>';
   /* Job timers: how long, extra time per kid, and which games each person can play */
-  var TG = ['Gringotts Cart', "Fluffy's Lullaby", 'Invisibility Cloak', 'Dragon Egg', 'The Burrow', 'Borgin and Burkes', 'Howler', 'Mandrakes', 'Knight Bus', 'Second Task'];
+  var TG = ['Race to the Letters', 'Gringotts Cart', "Fluffy's Lullaby", 'Invisibility Cloak', 'Dragon Egg', 'The Burrow', 'Borgin and Burkes', 'Howler', 'Mandrakes', 'Knight Bus', 'Second Task'];
   var tms = p.timers || {}, tAny = tms[boys[0]] || {};
   h += '<div class="pp"><h2>Job Minigames</h2><p class="note">Big jobs get a ⏳ Begin button and a story game. Finish before time runs out for +5 Beat the Clock. Each kid has one ⏳ Time-Turner (+5 min) per job. Set a single job\'s time in the Sheet\'s Everyday Duties tab, column G (0 = no timer), and its helper steps in column H.</p>'
     + '<div class="fix"><div><b>Minutes for each job</b><span>Every timed job uses this unless column G says otherwise.</span></div><div style="display:flex;gap:6px;align-items:center"><button class="pb mini" data-tset="Timer minutes" data-tv="' + Math.max(1, (tAny.mins || 10) - 1) + '">−</button><b style="min-width:2.2em;text-align:center;font-size:20px">' + (tAny.mins || 10) + '</b><button class="pb mini" data-tset="Timer minutes" data-tv="' + ((tAny.mins || 10) + 1) + '">＋</button></div></div>'
     + boys.map(function (b) { var t = tms[b] || {}, m = t.mult || 1, picked = !!(t.picks && t.picks.length), on = gamesOn(b);
-      return '<div class="fix col"><div><b>' + esc(b) + '</b><span>' + on.length + ' of 10 games on</span></div>'
+      return '<div class="fix col"><div><b>' + esc(b) + '</b><span>' + on.length + ' of ' + GIDS.length + ' games on</span></div>'
         + '<div class="gpicks">' + GIDS.map(function (id, n) { var is = on.indexOf(id) >= 0; return '<button class="pb mini gp' + (is ? ' on' : '') + '" data-gpick="' + id + '" data-gboy="' + esc(b) + '" aria-pressed="' + is + '">' + esc(TG[n]) + '<small>' + (is ? 'ON' : 'OFF') + '</small></button>'; }).join('') + '</div>'
         + '<div class="chips"><button class="pb mini" data-gall="' + esc(b) + '">All on</button></div>'
         + '<div class="chips"><span style="align-self:center;font-size:13px;color:#CFC3E0">Extra time</span>' + [1, 1.25, 1.5, 2].map(function (x) { return '<button class="pb mini' + (m === x ? ' on' : '') + '" data-tset="Timer extra time: ' + esc(b) + '" data-tv="' + x + '">' + x + '×</button>'; }).join('')
@@ -2402,16 +2404,16 @@ function renderOffice(p) {
   var lockOpts = [['', '🔓 Open (no lock)']].concat(BADGES.map(function (x) { return [x[0], '🔒 ' + x[0]]; }));
   /* Parent test play: every game, with nothing saved. */
   h += '<div class="pp"><h2>Try the games</h2><p class="note">Practice only. No jobs are checked off and no points are given.</p>'
-    + '<div class="chips"><button class="pb main" data-try="jobs">⏳ All 10 Job Minigames</button><button class="pb" data-try="dash">🌲 Forbidden Forest Dash</button><button class="pb" data-try="chase">⚡ Snitch Chase</button></div>'
+    + '<div class="chips"><button class="pb main" data-try="jobs">⏳ All 11 Job Minigames</button><button class="pb" data-try="dash">🌲 Forbidden Forest Dash</button><button class="pb" data-try="chase">⚡ Snitch Chase</button></div>'
     + '<p class="note" style="margin-top:10px">Wizard Duel, by reading level:</p><div class="chips"><button class="pb" data-try="duel" data-lvl="0">⭐ Pictures</button><button class="pb" data-try="duel" data-lvl="1">➕ Short words</button><button class="pb" data-try="duel" data-lvl="2">✖️ Words</button></div>'
     + ((p.gameList || []).length ? '<p class="note" style="margin-top:10px">Forbidden Forest websites, locked or not:</p><div class="chips">' + p.gameList.map(function (g) { return '<a class="pb mini" target="_blank" rel="noopener" href="' + esc(g.link) + '">' + esc(g.name) + ' ↗</a>'; }).join('') + '</div>' : '')
     + '</div>';
   h += '<div class="pp"><h2>Job Minigame samples</h2><p class="note">Practice only. Nothing is saved.</p><div class="chips"><button class="pb main" data-try="jobs">▶ Try all 10 Job Minigames</button></div>'
-    + '<p class="note" style="margin-top:10px">Full-screen pages for Hagrid and Borgin and Burkes. Pick the job and minutes here; the boys cannot change them on the game.</p>'
+    + '<p class="note" style="margin-top:10px">Full-screen pages for Hagrid, Borgin and Burkes, and Race to the Letters. Pick the job and minutes here; the boys cannot change them on the game.</p>'
     + '<div class="grid2"><div><label class="l">Job</label><select id="timerJob" class="pin">' + optList(EGG_JOBS, P.timerJob || 'Clean your room') + '</select></div><div><label class="l">Minutes</label><select id="timerMins" class="pin">' + optList(['5', '8', '10', '12', '15', '20'], String(P.timerMins || 10)) + '</select></div></div>'
     + '<label class="l">Your own checklist, one step per line (optional)</label><textarea id="timerSteps" class="pin" rows="3" style="width:100%;box-sizing:border-box">' + esc(P.timerSteps || '') + '</textarea>'
-    + '<div class="chips"><a id="eggLink" class="pb main" target="_blank" rel="noopener" href="' + esc(timerHref('dragon-egg')) + '">🥚 Hagrid\'s Dragon Egg ↗</a><a id="borginLink" class="pb main" target="_blank" rel="noopener" href="' + esc(timerHref('borgin-and-burkes')) + '">🗝️ Borgin and Burkes ↗</a></div>'
-    + '<p class="note" style="margin-top:10px">Grown-up preview, the whole story in 90 seconds:</p><div class="chips"><a id="eggPrev" class="pb" target="_blank" rel="noopener" href="' + esc(timerHref('dragon-egg') + '&preview=1') + '">👀 Hagrid ↗</a><a id="borginPrev" class="pb" target="_blank" rel="noopener" href="' + esc(timerHref('borgin-and-burkes') + '&preview=1') + '">👀 Borgin and Burkes ↗</a></div></div>';
+    + '<div class="chips"><a id="eggLink" class="pb main" target="_blank" rel="noopener" href="' + esc(timerHref('dragon-egg')) + '">🥚 Hagrid\'s Dragon Egg ↗</a><a id="borginLink" class="pb main" target="_blank" rel="noopener" href="' + esc(timerHref('borgin-and-burkes')) + '">🗝️ Borgin and Burkes ↗</a><a id="lettersLink" class="pb main" target="_blank" rel="noopener" href="' + esc(timerHref('letter-race')) + '">✉️ Race to the Letters ↗</a></div>'
+    + '<p class="note" style="margin-top:10px">Grown-up preview, the whole story in 90 seconds:</p><div class="chips"><a id="eggPrev" class="pb" target="_blank" rel="noopener" href="' + esc(timerHref('dragon-egg') + '&preview=1') + '">👀 Hagrid ↗</a><a id="borginPrev" class="pb" target="_blank" rel="noopener" href="' + esc(timerHref('borgin-and-burkes') + '&preview=1') + '">👀 Borgin and Burkes ↗</a><a id="lettersPrev" class="pb" target="_blank" rel="noopener" href="' + esc(timerHref('letter-race') + '&preview=1') + '">👀 Race to the Letters ↗</a></div></div>';
   h += '<div class="pp"><h2>Games &amp; unlockables</h2><p class="note">Things in the Forbidden Forest. Lock any of them behind a badge, and it opens by itself the moment he earns it.</p>'
     + ((p.gameList || []).length ? p.gameList.map(function (g) {
       var ed = ge && ge.row === g.row;
