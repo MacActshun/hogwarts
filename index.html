@@ -1054,7 +1054,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-31-1900';
+var APP_VER = '2026-12-31-2000';
 /* Update check: a tiny version.txt every 90 s; the whole page only every 15 min as a backup. Skipped while the tab is hidden. */
 var VER_N = 0;
 setInterval(function () {
@@ -1229,7 +1229,8 @@ var CUP_COL = { Gryffindor: { main: '#AE0001', trim: '#EEBA30', glow: 'rgba(238,
 var CUP_LINE = { Gryffindor: 'Brave work, wizards! The cup is ours!', Slytherin: 'Those sneaky snakes did it… Next week, Gryffindor takes it back!', Ravenclaw: 'Wit beyond measure! Next week, Gryffindor!', Hufflepuff: 'Hard work pays off! Next week, Gryffindor!' };
 function maybeCup() {
   var c = S.st && S.st.cup; if (!c || !c.week || !c.winner || !S.boy || $('cupCel') && $('cupCel').classList.contains('on')) return;
-  if (S.st.today !== c.week) return; /* only on the day the new week starts: Sunday */
+  var wk = new Date(c.week + 'T12:00:00'), td = new Date((S.st.today || '') + 'T12:00:00');
+  if (isNaN(wk) || isNaN(td) || td < wk || td - wk > 6.5 * 864e5) return; /* his first visit any day of the new week (Sunday to Saturday) */
   var k = 'cupSeen_' + S.boy; try { if (localStorage.getItem(k) === c.week) return; } catch (e) {}
   if (document.querySelector('.modal.on, #codeGate.on, .calm.on, #sorting.on, #arcade.on, #jg.on') || $('parent').classList.contains('on')) { setTimeout(maybeCup, 4000); return; }
   showCup(c, k);
