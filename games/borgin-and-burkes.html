@@ -410,7 +410,7 @@ function closeup(p,h){if(!document.body.classList.contains('max'))return;const z
  cam=cam?[cam[0]+(t[0]-cam[0])*.08,cam[1]+(t[1]-cam[1])*.08]:t.slice();
  const x=Math.max(0,Math.min(1706-W,cam[0]-W/2)),y=Math.max(0,Math.min(922-H,cam[1]-H/2)),k=img.naturalWidth/1706;
  q.clearRect(0,0,z.width,z.height);q.drawImage(img,x*k,y*k,W*k,H*k,0,0,z.width,z.height);q.drawImage($('c'),x,y,W,H,0,0,z.width,z.height)}
-function setMax(on){document.body.classList.toggle('max',on);$('max').textContent=on?'Exit full screen':'\u26f6 Maximize';cam=null}
+/* Keep the screen awake while maximized. */ let wlock=null; function awakeMax(on){if(!on){if(wlock){try{wlock.release()}catch(e){}wlock=null}return} if(wlock||!navigator.wakeLock||document.visibilityState!=='visible')return;navigator.wakeLock.request('screen').then(l=>{wlock=l;l.addEventListener('release',()=>{if(wlock===l)wlock=null})}).catch(()=>{})} document.addEventListener('visibilitychange',()=>{if(document.body.classList.contains('max'))awakeMax(true)}); function setMax(on){document.body.classList.toggle('max',on);awakeMax(on);$('max').textContent=on?'Exit full screen':'\u26f6 Maximize';cam=null}
 $('max').onclick=()=>{const on=!document.body.classList.contains('max');setMax(on);
  try{const r=on?document.documentElement.requestFullscreen():document.fullscreenElement&&document.exitFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}};
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)setMax(false)});

@@ -40,11 +40,23 @@ aside h3{margin:0 0 4px;color:#8a1620;font:700 19px Georgia,serif}aside p{margin
 #fast{display:none}
 #finish>div{max-width:540px;background:#f7e8c4;color:#2a1608;border:4px solid #7a4a1a;outline:4px solid #f2c14e;border-radius:16px;padding:22px 26px;text-align:center;font:700 19px/1.4 Georgia,serif}
 #finish button{margin:8px 4px 0}
+#fcard{display:none}
+body.big{overflow:hidden;background:#000}body.big .wrap{display:block;max-width:none;padding:0}body.big footer,body.big aside{display:none}
+body.big #stage{position:fixed;inset:0;aspect-ratio:auto;border-radius:0;box-shadow:none}body.big #stage canvas{object-fit:contain}body.big .jobtop{display:none}
+body.big #story{position:fixed;left:50%;top:12px;transform:translateX(-50%);width:min(760px,calc(100vw - 24px));box-sizing:border-box;margin:0;z-index:3;opacity:.95}
+body.big #fcard{display:flex;flex-direction:column;gap:8px;position:fixed;right:16px;bottom:16px;z-index:4;width:min(340px,calc(100vw - 32px));box-sizing:border-box;padding:12px 14px;border-radius:16px;background:#f7e8c4f2;color:#2a1608;border:3px solid #7a4a1a;box-shadow:0 8px 30px #000a}
+body.big.fleft #fcard{right:auto;left:16px}
+#fcard .fhd{display:flex;align-items:center;gap:8px}#fcard .fjob{flex:1;font:700 13px Georgia,serif;letter-spacing:.08em;text-transform:uppercase;color:#8a1620}#fcard .fmv{padding:2px 10px}
+#fcard .fclock{font:900 40px Georgia,serif;color:#8a1620;line-height:1;font-variant-numeric:tabular-nums}
+#fcard .fstep{display:flex;gap:10px;align-items:center;text-align:left;background:#f6c766;border-color:#8a5a10;font-size:19px;padding:12px}#fcard .fstep .bx{flex:none;width:26px;height:26px;border-radius:7px;border:3px solid currentColor}
+#fcard .fstep.all{background:#2e7d4b;color:#fff;border-color:#8fe0aa;cursor:default}#fcard .fmeta{font:400 13px Georgia,serif}
+#fcard .frow{display:flex;gap:6px;flex-wrap:wrap}#fcard .frow button{flex:1;font-size:14px;padding:8px 6px}#fcard #fmagic[hidden]{display:none}
+#fcard .glow{box-shadow:0 0 0 4px #f6c766;animation:fglow 1s ease-in-out infinite alternate}@keyframes fglow{to{box-shadow:0 0 0 8px #f6c76655}}
 </style></head><body>
 <div class="wrap"><main>
 <div id="stage"><canvas id="c" width="1860" height="846" aria-label="Harry and Uncle Vernon racing down the hall to the letters"></canvas><div class="jobtop"><span>YOUR JOB</span><b class="jobName"></b></div></div>
 <div id="story" aria-live="polite"></div>
-<footer><output id="clock">10:00</output><button id="done">✓ Whole job done!</button><button id="magic" disabled>⚡ Accidental Magic</button><button id="turner">⏳ Time-Turner +5 min</button><button id="music"></button><button id="sound"></button><button id="letterBtn">📜 The story</button><button id="quit">✕ Stop</button></footer>
+<footer><output id="clock">10:00</output><button id="done">✓ Whole job done!</button><button id="magic" disabled>⚡ Accidental Magic</button><button id="turner">⏳ Time-Turner +5 min</button><button id="music"></button><button id="sound"></button><button id="letterBtn">📜 The story</button><button id="max" title="Fill the screen with the race. A small card shows the step you're on.">⛶ Big screen</button><button id="quit">✕ Stop</button></footer>
 </main>
 <aside><h3>✓ <span class="jobName"></span></h3><p>Tap each step when you finish it. Every step moves Harry closer to the letters!</p><div id="steps"></div>
 <div class="meter" id="meter"></div></aside></div>
@@ -62,6 +74,7 @@ aside h3{margin:0 0 4px;color:#8a1620;font:700 19px Georgia,serif}aside p{margin
 <p class="minsLine"></p>
 <div class="gobar"><button id="go">▶ Start the race!</button><button id="fast">👀 90-second preview</button></div>
 </div></div>
+<div id="fcard"><div class="fhd"><span class="fjob">✉️ <span class="jobName"></span></span><button class="fmv" id="fmove" title="Move this card to the other side" aria-label="Move this card">⇆</button></div><div class="fclock" id="fclock"></div><button class="fstep" id="fstep"></button><div class="fmeta" id="fmeta"></div><div class="frow"><button id="fmagic" hidden>⚡ Accidental Magic</button><button id="fdone">✓ Whole job done!</button><button id="fsmall">⤡ Small screen</button></div></div>
 <div id="finish" hidden><div><p></p><span></span></div></div>
 
 <script>
@@ -166,6 +179,7 @@ function frame(now){requestAnimationFrame(frame);
  const left=Math.max(0,Math.ceil((1-vfrac)*dur));$('clock').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
  if(phase==='run'&&!vernonWon&&left===60&&!frame.warned){frame.warned=true;story('One minute! Uncle Vernon is almost at the door!');say('One minute left!')}
  if(phase!=='run')frame.warned=false;
+ syncCard();
  if(!IM.hall.complete)return;
  g.drawImage(phase==='brief'?IM.intro:IM.hall,0,0,W,H);
  if(phase==='brief')return;
@@ -207,7 +221,28 @@ requestAnimationFrame(frame);
 /* ---------- finishing ---------- */
 function ask(text,buttons){$('finish').hidden=false;$('finish').querySelector('p').textContent=text;const box=$('finish').querySelector('span');box.textContent='';for(const[t,f]of buttons){const b=document.createElement('button');b.textContent=t;b.onclick=f;box.append(b)}}
 function send(){if(sent)return;sent=true;clearTimeout(sendLater);tell({type:'done',result,turned,bonus})}
-function close(type){send();musicStop();phase='brief';$('finish').hidden=true;if(EMBED)tell({type});else{$('brief').hidden=false;$('go').textContent='▶ Start the race!'}}
+/* Big screen: only the race fills the screen, a small card shows the step Harry needs next, and the screen stays awake. */
+let lock=null,cardKey='';
+function awake(on){if(!on){if(lock){try{lock.release()}catch(e){}lock=null}return}
+ if(lock||!navigator.wakeLock||document.visibilityState!=='visible')return;navigator.wakeLock.request('screen').then(l=>{lock=l;l.addEventListener('release',()=>{if(lock===l)lock=null})}).catch(()=>{})}
+function setBig(on){document.body.classList.toggle('big',on);cardKey='';
+ try{if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen){const r=document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}
+  else if(!on&&document.fullscreenElement){const x=document.exitFullscreen();if(x&&x.catch)x.catch(()=>{})}}catch(e){}
+ awake(on)}
+function syncCard(){if(!document.body.classList.contains('big'))return;$('fclock').textContent=$('clock').textContent;
+ const nx=nextStep(),key=nx+'|'+magicReady+'|'+$('magic').disabled;if(key===cardKey)return;cardKey=key;
+ const f=$('fstep');if(nx>=0){f.className='fstep';f.innerHTML='<span class="bx"></span>';f.append(STEPS[nx]);$('fmeta').textContent='Step '+(doneCount()+1)+' of '+N+' · tap it when it\'s done';$('fdone').classList.remove('glow')}
+ else{f.className='fstep all';f.textContent='🎉 Every step is done!';$('fmeta').textContent='Tap "Whole job done!" when it all looks right.';$('fdone').classList.add('glow')}
+ const can=!$('magic').disabled;$('fmagic').hidden=!can;$('fmagic').classList.toggle('glow',can)}
+$('max').onclick=()=>{wake();setBig(!document.body.classList.contains('big'))};
+$('fsmall').onclick=()=>setBig(false);
+$('fmove').onclick=()=>document.body.classList.toggle('fleft');
+$('fstep').onclick=()=>{const nx=nextStep();if(nx>=0)tapStep(nx)};
+$('fmagic').onclick=()=>$('magic').click();
+$('fdone').onclick=()=>$('done').click();
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('big'))setBig(false)});
+document.addEventListener('visibilitychange',()=>{if(document.body.classList.contains('big'))awake(true)});
+function close(type){setBig(false);send();musicStop();phase='brief';$('finish').hidden=true;if(EMBED)tell({type});else{$('brief').hidden=false;$('go').textContent='▶ Start the race!'}}
 const resume=()=>{clearTimeout(sendLater);sent=true;$('finish').hidden=true;phase='run';lastT=performance.now();musicStart();story('Okay! Uncle Vernon is still coming. Keep going!')};
 $('done').onclick=()=>{if(phase!=='run')return;result=vernonWon?'late':'win';phase='ask';musicStop();
  ask('No Dursley grumbling: did you finish without complaining even once?',[['Yes! Claim the +5',()=>wrap('No Dursley grumbling')],['Not this time',()=>wrap('')],['Oops, not done yet',resume]])};

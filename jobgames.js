@@ -261,10 +261,49 @@
     + '#jg .clock{font-size:40px;font-weight:900;color:#F6C766;min-width:120px}#jg .rule{flex:1;font-size:17px;font-weight:800;color:#9FE8C0}'
     + '#jg .steps{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}#jg .steps{flex-direction:column}#jg .st{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:2px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);font:inherit;font-weight:800;font-size:17px;color:#CFC3E0;cursor:pointer}#jg .st .bx{flex:none;width:28px;height:28px;border-radius:8px;border:3px solid currentColor;display:grid;place-items:center;font-size:20px}#jg .st.now{background:#F6C766;border-color:#F6C766;color:#2A170C;font-size:20px}#jg .st.past{color:#7CE0A0;border-color:rgba(124,224,160,.4);text-decoration:line-through}'
     + '#jg .btns{display:flex;gap:10px;flex-wrap:wrap}#jg button{font-family:inherit;font-weight:900;font-size:18px;border-radius:14px;padding:12px 18px;border:2px solid #6A5AA8;background:#241C48;color:#F3E6CF;cursor:pointer}'
+    + '#jg .fcard{display:none}#jg .jgw.full{width:100vw;height:100vh;max-height:none;padding:0;border:0;border-radius:0;position:relative;overflow:hidden;background:#000}#jg .jgw.full>*:not(.scene):not(.fcard){display:none}#jg .jgw.full .scene{position:absolute;inset:0;width:100%;height:100%;border-radius:0}'
+    + '#jg .jgw.full .fcard{display:flex;flex-direction:column;gap:8px;position:absolute;right:16px;bottom:16px;width:min(340px,calc(100vw - 32px));box-sizing:border-box;padding:12px 14px;border-radius:16px;background:rgba(22,17,44,.92);border:2px solid #F6C766;box-shadow:0 8px 30px rgba(0,0,0,.6)}#jg .jgw.full.fleft .fcard{right:auto;left:16px}'
+    + '#jg .fhd{display:flex;align-items:center;gap:8px}#jg .fjob{flex:1;font-size:13px;font-weight:900;letter-spacing:.08em;color:#F6C766;text-transform:uppercase}#jg .fcard .fmv{padding:2px 10px;font-size:16px;border-radius:10px}#jg .fclock{font-size:44px;font-weight:900;color:#F6C766;line-height:1}'
+    + '#jg .fcard .fstep{display:flex;align-items:center;gap:10px;text-align:left;background:#F6C766;border-color:#F6C766;color:#2A170C;font-size:20px;padding:12px}#jg .fstep .bx{flex:none;width:28px;height:28px;border-radius:8px;border:3px solid currentColor}#jg .fcard .fstep.all{background:#2E9E5B;border-color:#7CE0A0;color:#fff;cursor:default}'
+    + '#jg .fmeta{font-size:13px;font-weight:800;color:#CFC3E0}#jg .fmsg{font-size:15px;font-weight:900;color:#F6C766}#jg .fmsg:empty{display:none}#jg .frow{display:flex;gap:8px}#jg .frow button{flex:1;font-size:15px;padding:10px 8px}#jg .frow .go.glow{box-shadow:0 0 0 4px #F6C766;animation:jgglow 1s ease-in-out infinite alternate}@keyframes jgglow{to{box-shadow:0 0 0 8px rgba(246,199,102,.35)}}'
     + '#jg .go{background:#2E9E5B;border-color:#7CE0A0;flex:1}#jg .tt{background:#3A2A6A}#jg .tt[disabled]{opacity:.4;cursor:default}'
     + '#jg .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:10px 0}#jg .pk{text-align:left;padding:12px;font-size:16px;line-height:1.25}#jg .pk small{display:block;font-size:12px;font-weight:700;color:#A99CC6;margin-top:4px}#jg .pk.lock{opacity:.5}'
     + '#jg .msg{font-size:22px;font-weight:900;color:#F6C766;margin:8px 0}#jg .jobtop{display:flex;flex-direction:column;align-items:center;margin:-4px 0 10px;padding:8px 12px;border-radius:14px;background:#F6C766;color:#2A170C;text-align:center}#jg .jobtop span{font-size:12px;font-weight:900;letter-spacing:.15em}#jg .jobtop b{font-size:24px;line-height:1.15}#jg .ruleban{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:#7A1C1C;border:2px solid #F6C766;color:#FFF;font-size:19px;font-weight:900;text-align:center}#jg .bigrule{margin:12px 0;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,#7A1C1C,#4A0E0E);border:3px solid #F6C766;text-align:center}#jg .brh{font-size:15px;font-weight:900;letter-spacing:.2em;color:#F6C766}#jg .brt{font-size:26px;font-weight:900;color:#FFF;margin:4px 0 8px;line-height:1.2}#jg .brw{font-size:17px;font-weight:700;color:#FBE8C8;line-height:1.45}#jg .gname{flex:1;text-align:right;font-weight:900;color:#E8DCF8;font-size:17px}#jg .rl{margin:0 0 10px 22px;padding:0;font-size:18px;font-weight:800;line-height:1.5}#jg .bonusbox{margin:6px 0 10px;padding:10px 14px;border-radius:12px;background:rgba(246,199,102,.12);border:2px solid rgba(246,199,102,.5);font-size:16px;font-weight:700}';
-  var el, st = null, tick = null;
+  var el, st = null, tick = null, lock = null;
+  /* Big screen: only the picture fills the screen, a small card shows the step they're on, and the screen stays awake. */
+  function awake(on) {
+    if (!on) { if (lock) { try { lock.release(); } catch (e) {} lock = null; } return; }
+    if (lock || !navigator.wakeLock || document.visibilityState !== 'visible') return;
+    navigator.wakeLock.request('screen').then(function (l) { lock = l; l.addEventListener('release', function () { if (lock === l) lock = null; }); }).catch(function () {});
+  }
+  function isBig() { return !!(el && el.querySelector('.jgw.full')); }
+  function setBig(on) {
+    var w = el && el.querySelector('.jgw'); if (!w) { awake(false); return; }
+    w.classList.toggle('full', on);
+    var sc = w.querySelector('.scene');
+    if (sc && sc.shadowRoot) { var sv = sc.shadowRoot.querySelector('svg'); if (sv) { sv.style.width = on ? '100%' : ''; sv.style.height = on ? '100%' : ''; } }
+    else if (sc && sc.setAttribute) sc.setAttribute('preserveAspectRatio', on && innerWidth / innerHeight < 1.5 ? 'xMidYMid meet' : 'xMidYMid slice');
+    try {
+      if (on && !document.fullscreenElement && el.requestFullscreen) { var r = el.requestFullscreen(); if (r && r.catch) r.catch(function () {}); }
+      else if (!on && document.fullscreenElement) { var x = document.exitFullscreen(); if (x && x.catch) x.catch(function () {}); }
+    } catch (e) {}
+    awake(on); syncCard();
+  }
+  document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && isBig()) setBig(false); });
+  document.addEventListener('visibilitychange', function () { if (isBig()) awake(true); });
+  function syncCard() {
+    var c = el && el.querySelector('.fcard'); if (!c || !st) return;
+    var n = st.steps.length, f = c.querySelector('.fstep'), m = c.querySelector('.fmeta'), d = c.querySelector('.frow .go');
+    if (!n) { f.hidden = true; m.textContent = ''; d.classList.add('glow'); return; }
+    f.hidden = false;
+    if (st.cur >= 0) { f.className = 'fstep'; f.innerHTML = '<span class="bx"></span><span>' + esc(st.steps[st.cur]) + '</span>'; m.textContent = 'Step ' + (st.ticked.filter(Boolean).length + 1) + ' of ' + n + ' · tap it when it\'s done'; d.classList.remove('glow'); }
+    else { f.className = 'fstep all'; f.textContent = '🎉 Every step is done!'; m.textContent = 'Tap "Whole job done!" when it all looks right.'; d.classList.add('glow'); }
+  }
+  function toggleStep(i) {
+    st.ticked[i] = !st.ticked[i]; drawSteps();
+    if (st.ticked[i]) { if (st.cur >= 0) say('Nice! Next: ' + st.steps[st.cur]); else { $('.msg').textContent = 'Every step is checked! Tap "Whole job done!" when it all looks right.'; say('Every step is done! Tap whole job done when it all looks right.'); } }
+    else { $('.msg').textContent = ''; say('Okay, back to: ' + st.steps[i]); }
+  }
   function $(q) { return el.querySelector(q); }
   /* Background music: original loops made in the browser, one mood per game. No files, no ads.
      [beats per minute, home note, scale, voice, phrase A, phrase B]  numbers are scale steps, . is a rest */
@@ -316,7 +355,7 @@
   function fmt(sec) { sec = Math.max(0, Math.ceil(sec)); return Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2); }
   function gameById(id) { return GAMES.filter(function (g) { return g.id === id; })[0] || GAMES[0]; }
   function eggSound(on) { var b = el && el.querySelector('.scene'); if (b && b._egg && b._egg.sound) b._egg.sound(on); }
-  function close() { eggSound(false); musicStop(); clearInterval(tick); tick = null; st = null; if (el) { el.classList.remove('on'); el.innerHTML = ''; } }
+  function close() { setBig(false); eggSound(false); musicStop(); clearInterval(tick); tick = null; st = null; if (el) { el.classList.remove('on'); el.innerHTML = ''; } }
 
   /* Only a parent opens games: the ON switches in the parent portal. With nothing picked it is just Dragon Egg, unless "all games" is set. Listed in book order. */
   function openGames(info) {
@@ -387,10 +426,13 @@
     st = { item: item, opts: opts, g: g, steps: steps, t0: Date.now(), dur: dur, turned: false, cur: 0, ticked: [], over: false, warned: false };
     el.innerHTML = '<div class="jgw">' + jobTop(item) + '<div class="ruleban">⚡ THE RULE: ' + esc(g.rule) + '</div>'
       + '<svg class="scene" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc(g.name) + ' timer"></svg>'
-      + '<div class="bar"><span class="clock" aria-live="off"></span><span class="gname">' + g.em + ' ' + esc(g.name) + '</span><button class="mus" data-music="1">' + musicLabel() + '</button></div>'
+      + '<div class="bar"><span class="clock" aria-live="off"></span><span class="gname">' + g.em + ' ' + esc(g.name) + '</span><button class="mus" data-music="1">' + musicLabel() + '</button><button class="mus" data-big="1" title="Fill the screen with the picture. A small card shows the step you\'re on.">⛶ Big screen</button></div>'
       + '<div class="steps">' + steps.map(function (s, i) { return '<button class="st" data-i="' + i + '"><span class="bx"></span>' + esc(s) + '</button>'; }).join('') + '</div>'
       + '<div class="msg" aria-live="polite"></div>'
-      + '<div class="btns"></div></div>';
+      + '<div class="btns"></div>'
+      + '<div class="fcard"><div class="fhd"><span class="fjob">' + g.em + ' ' + esc(item.label) + '</span><button class="fmv" data-fmove="1" title="Move this card to the other side" aria-label="Move this card">⇆</button></div><div class="fclock"></div>'
+      + '<button class="fstep" data-fstep="1"></button><div class="fmeta"></div><div class="fmsg"></div>'
+      + '<div class="frow"><button class="go" data-done="1">✓ Whole job done!</button><button data-big="0">⤡ Small screen</button></div></div></div>';
     playButtons(); bindPlay(); drawSteps(); musicStart(g.id); paint(g, 0); eggSound(true);
     say(steps.length ? 'Go! First: ' + steps[0] : 'Go!');
     clearInterval(tick); tick = setInterval(frame, 80); frame();
@@ -401,16 +443,15 @@
     var next = -1;
     el.querySelectorAll('.st').forEach(function (b) { var i = +b.dataset.i, done = st.ticked[i]; if (!done && next < 0) next = i; b.classList.toggle('past', !!done); b.querySelector('.bx').textContent = done ? '✓' : ''; });
     el.querySelectorAll('.st').forEach(function (b) { b.classList.toggle('now', +b.dataset.i === next); });
-    st.cur = next;
+    st.cur = next; syncCard();
   }
   function bindPlay() {
     el.onclick = function (e) {
       var b = e.target.closest('button'); if (!b || !st) return;
-      if (b.classList.contains('st')) {
-        var i = +b.dataset.i; st.ticked[i] = !st.ticked[i]; drawSteps();
-        if (st.ticked[i]) { if (st.cur >= 0) say('Nice! Next: ' + st.steps[st.cur]); else { $('.msg').textContent = 'Every step is checked! Tap "Whole job done!" when it all looks right.'; say('Every step is done! Tap whole job done when it all looks right.'); } }
-        else { $('.msg').textContent = ''; say('Okay, back to: ' + st.steps[i]); }
-      }
+      if (b.classList.contains('st')) toggleStep(+b.dataset.i);
+      else if (b.dataset.fstep) { if (st.cur >= 0) toggleStep(st.cur); }
+      else if (b.dataset.big) setBig(b.dataset.big === '1');
+      else if (b.dataset.fmove) el.querySelector('.jgw').classList.toggle('fleft');
       else if (b.dataset.music) { try { localStorage.setItem('wizGameMusic', muted() ? 'on' : 'off'); } catch (x) {} b.textContent = musicLabel(); if (muted()) musicStop(); else musicStart(musicId); }
       else if (b.dataset.tt && !st.turned) { st.turned = true; st.dur += 300; b.disabled = true; st.over = false; $('.msg').textContent = 'You turned the Time-Turner. 5 more minutes!'; say('You turned the Time-Turner. Five more minutes!'); }
       else if (b.dataset.done) askBonus();
@@ -428,13 +469,14 @@
     var left = st.dur - T, p = Math.min(1, T / st.dur);
     paint(st.g, p);
     $('.clock').textContent = left > 0 ? fmt(left) : '0:00';
+    var fc = el.querySelector('.fclock'); if (fc) { fc.textContent = $('.clock').textContent; var fm = el.querySelector('.fmsg'), mt = $('.msg').textContent; if (fm.textContent !== mt) fm.textContent = mt; }
     if (!st.warned && left <= 60 && left > 0) { st.warned = true; say('One minute left!' + (st.g.id === 'borgin' ? ' Look high, look low, look under things!' : '')); }
     if (left <= 0 && !st.over) { st.over = true; $('.msg').textContent = st.g.lose; say(st.g.lose); }
   }
   function opts_mins() { return st.opts.mins; }
   function report(result, bonus) { try { st.opts.onDone(result, st.g.id, st.opts.mins, st.turned, bonus || ''); } catch (e) {} }
   function askBonus() {
-    st.win = st.dur - (Date.now() - st.t0) / 1000 > 0; clearInterval(tick);
+    setBig(false); st.win = st.dur - (Date.now() - st.t0) / 1000 > 0; clearInterval(tick);
     var g = st.g;
     el.querySelector('.btns').innerHTML = '<button class="go" data-bon="yes">🎁 Yes! Claim +' + g.bonus.pts + '</button><button data-bon="no">Not this time</button><button data-undo="1">↩ Oops, not done yet</button>';
     $('.msg').innerHTML = '🎁 ' + esc(g.bonus.name) + ': ' + esc(g.bonus.q) + '<br><span style="font-size:15px;color:#CFC3E0">Be honest! Mom or Dad will check.</span>';

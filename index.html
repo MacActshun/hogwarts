@@ -557,6 +557,10 @@ a.ccard:hover,a.ccard:focus-visible{border-color:#D9A441;box-shadow:0 0 1.2cqw r
 @media (max-width:520px){.ptlf{display:none!important}.ptls{display:inline!important}#psync{display:none}.kidl{display:none}.pnavtop{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.pnavtop .pb.mini{flex:none;padding:0 8px}.ptab{font-size:11px;padding:6px 2px 8px}.ptab .pti{font-size:18px}.ptabs{margin:0 -14px;padding:0 4px;gap:0}}
 .ptabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 10px}
 .ptabs::-webkit-scrollbar{display:none}
+/* Phones: once you scroll, the office bar shrinks to one slim row of tabs. */
+@media (max-width:700px){.pnav.slim{padding-top:2px;padding-bottom:2px}.pnav.slim .pnavtop{display:none}.pnav.slim .ptab{padding:3px 2px 4px;font-size:10px;gap:0}.pnav.slim .ptab .pti{font-size:15px}}
+/* Phones: every job row is the same shape. Job name on top, then points, Done, +5 and Skip in one even row. */
+@media (max-width:620px){#jobsBody .fix{flex-direction:column;align-items:stretch;gap:8px}#jobsBody .jact{display:grid;grid-template-columns:62px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;justify-content:stretch}#jobsBody .jact>*{width:100%;min-width:0;box-sizing:border-box;margin:0}#jobsBody .jact .pb{padding:0 4px;white-space:nowrap}#jobsBody .jact .jdone{text-align:center;align-self:center}}
 .ptab{position:relative;flex:1 1 0;min-width:52px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 8px 9px;border:0;border-bottom:3px solid transparent;background:transparent;color:#BFB3DA;font:800 12.5px 'Nunito',sans-serif;cursor:pointer;transition:color .15s ease,border-color .15s ease,background .15s ease;border-radius:10px 10px 0 0}
 .ptab .pti{font-size:20px;line-height:1.1;filter:grayscale(.5);transition:filter .15s ease,transform .15s ease}
 .ptab:hover{color:#F3E6CF;background:rgba(255,255,255,.05)}
@@ -1054,7 +1058,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2027-01-01-0915';
+var APP_VER = '2027-01-01-0930';
 /* Update check: a tiny version.txt every 90 s; the whole page only every 15 min as a backup. Skipped while the tab is hidden. */
 var VER_N = 0;
 setInterval(function () {
@@ -2118,7 +2122,9 @@ function arrangeOffice(p) {
       var badge = t[0] === 'today' && (pend || runs) ? '<i>' + (pend || '⏳') + '</i>' : '';
       return '<button class="ptab' + (P.tab === t[0] ? ' on' : '') + '" role="tab" aria-selected="' + (P.tab === t[0]) + '" data-ptab="' + t[0] + '" title="' + esc(t[3]) + '"><span class="pti">' + t[1] + '</span><span class="ptl"><span class="ptlf">' + t[2] + '</span><span class="ptls">' + (t[5] || t[2]) + '</span></span>' + badge + '</button>';
     }).join('') + '</div></div>';
+  if (!window.__slimNav) { window.__slimNav = 1; var slimOn = false; window.addEventListener('scroll', function () { var y = window.scrollY || 0, n = document.querySelector('.pnav'); if (!n) return; if (!slimOn && y > 90) slimOn = true; else if (slimOn && y < 20) slimOn = false; n.classList.toggle('slim', slimOn); }, { passive: true }); }
   var frag = document.createElement('div'); frag.innerHTML = nav;
+  setTimeout(function () { var n = document.querySelector('.pnav'); if (n && (window.scrollY || 0) > 90) n.classList.add('slim'); }, 0);
   OFFICE_TABS.forEach(function (t) {
     var pane = document.createElement('section'); pane.className = 'ppane' + (P.tab === t[0] ? ' on' : ''); pane.dataset.pane = t[0];
     var peek = t[4] && boys.length ? '<span class="peek">Peek at ' + boys.map(function (b) { return '<a target="_blank" rel="noopener" href="?boy=' + encodeURIComponent(b) + '&page=' + t[4] + '" title="Opens ' + esc(b) + '\'s ' + esc(t[2]) + ' in a new tab">' + esc(b) + '\'s ↗</a>'; }).join(' ') + '</span>' : '';
