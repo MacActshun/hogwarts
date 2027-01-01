@@ -1054,7 +1054,7 @@ body.rv-pics #cupCel .cuprow span.hn{display:none}
 var QS = new URLSearchParams(location.search);
 var START_PAGE = QS.get('page') || 'home';
 var START_BOY = QS.get('boy') || '';
-var APP_VER = '2026-12-31-2130';
+var APP_VER = '2026-12-31-2230';
 /* Update check: a tiny version.txt every 90 s; the whole page only every 15 min as a backup. Skipped while the tab is hidden. */
 var VER_N = 0;
 setInterval(function () {
@@ -3167,7 +3167,11 @@ function pourVial(name) {
   var fly = fv.animate([{ transform: 'none' }, { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(2.1) rotate(-10deg)', offset: 0.55 }, { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(2.1) rotate(-128deg)' }], { duration: 1100, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
   var cork = fv.querySelector('.vcork'); if (cork) cork.animate([{ transform: 'none', opacity: 1 }, { transform: 'none', opacity: 1, offset: 0.45 }, { transform: 'translate(-10px,-26px) rotate(-40deg)', opacity: 0 }], { duration: 1000, easing: 'ease-out', fill: 'forwards' });
   fly.onfinish = function () {
-    var vr = fv.getBoundingClientRect(), mx = vr.left + vr.width * 0.28, my = vr.top + vr.height * 0.62, cx = pr.left + pr.width / 2, cy = pr.top + pr.height * 0.5;
+    /* Where the bottle's mouth ends up, worked out from the tilt itself (Safari and Chrome measure a tilted box differently).
+       The mouth is at (50%, 25%) of the bottle, it tilts around (50%, 30%), then grows 2.1x and turns -128 degrees. */
+    var th = -128 * Math.PI / 180, vx = 0, vy = (0.25 - 0.30) * r.height * 2.1;
+    var mx = r.left + r.width * 0.5 + tx + (vx * Math.cos(th) - vy * Math.sin(th)), my = r.top + r.height * 0.3 + ty + (vx * Math.sin(th) + vy * Math.cos(th));
+    pr = pens.getBoundingClientRect(); var cx = pr.left + pr.width / 2, cy = pr.top + pr.height * 0.5;
     var st = document.createElement('div'); st.id = 'pourStream'; document.body.appendChild(st);
     var len = Math.hypot(cx - mx, cy - my), ang = Math.atan2(cy - my, cx - mx) * 180 / Math.PI - 90;
     st.style.cssText = 'left:' + mx + 'px;top:' + my + 'px;height:' + len + 'px;transform:rotate(' + ang + 'deg) scaleY(0)';

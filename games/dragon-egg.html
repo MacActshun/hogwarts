@@ -32,6 +32,25 @@ function burst(x,y,color,n=14,spread=80,r=4,up=0){if(calm)return;for(let i=0;i<n
 function puffs(x,y,n=6,color='#fff3dc'){if(calm)return;for(let i=0;i<n;i++){const c=el('circle',{cx:x+rnd(-8,8),cy:y,r:rnd(7,15),fill:color});
  fly(c,[{transform:'translate(0,0) scale(.4)',opacity:0,transformOrigin:`${x}px ${y}px`},{opacity:.45,offset:.25},{transform:`translate(${rnd(-24,24)}px,${rnd(-120,-60)}px) scale(1.5)`,opacity:0,transformOrigin:`${x}px ${y}px`}],1700,i*180)}}
 function patch(id,on){const i=0;const p=hut.querySelector(`.patch[clip-path="url(#p-${id})"]`);if(p)p.style.display=on?'inline':'none'}
+/* Safari measures an SVG part's pivot (transform-origin) from the part's own box; Chrome measures it from the whole picture.
+   So for the picture parts that move (m-umbrella, m-kettle, ...) the pivot is written into the movement itself:
+   move to the pivot, turn, move back. Every browser draws that the same way. */
+(function(){const A=Element.prototype.animate;if(!A||A.__piv)return;
+ const px=v=>/^-?[\d.]+$/.test(v)?v+'px':v;
+ function fix(el,frames){
+  if(!el.__pivChecked){el.__pivChecked=1;const m=/transform-origin:\s*(-?[\d.]+)px\s+(-?[\d.]+)px/.exec(el.getAttribute('style')||'');
+   if(m&&/^m-/.test(el.id||'')){el.__piv=[+m[1],+m[2]];el.style.transformOrigin='0 0';el.style.transformBox='view-box'}}
+  const o=el.__piv;if(!o||!Array.isArray(frames))return frames;
+  const has=k=>frames.some(f=>f[k]!=null&&f[k]!=='none');const hT=has('translate'),hR=has('rotate'),hS=has('scale'),hX=has('transform');
+  return frames.map(f=>{const g=Object.assign({},f);let t='';
+   if(hT){const p=String(g.translate||'0 0').trim().split(/\s+/);t+='translate('+px(p[0])+','+px(p[1]||'0')+') '}
+   t+='translate('+o[0]+'px,'+o[1]+'px) ';
+   if(hR)t+='rotate('+(g.rotate||'0deg')+') ';
+   if(hS)t+='scale('+String(g.scale||'1').trim().split(/\s+/).join(',')+') ';
+   if(hX&&g.transform&&g.transform!=='none')t+=g.transform+' ';
+   t+='translate('+(-o[0])+'px,'+(-o[1])+'px)';
+   delete g.translate;delete g.rotate;delete g.scale;g.transform=t;return g})}
+ Element.prototype.animate=function(frames,opts){return A.call(this,fix(this,frames),opts)};Element.prototype.animate.__piv=1})();
 async function move(id,frames,ms,easing='ease-in-out'){if(calm)return;patch(id,true);await $('m-'+id).animate(frames,{duration:ms,easing}).finished;patch(id,false)}
 const turn=(a)=>a.map(d=>({transform:`rotate(${d}deg)`}));
 /* The kettle floats to the mug, pours, and floats home. It mirrors on the way so the spout faces the cup. */
